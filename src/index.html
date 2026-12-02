@@ -920,6 +920,32 @@ body{font-weight:500}
 .ckcoin{margin:0;font:900 20px var(--f-fun,var(--f-ui));color:#8A6100}
 .ckov .icons{display:flex;justify-content:center;gap:14px}
 .cktap{font:700 13px var(--f-ui);color:var(--green)}
+
+/* v34: recipe mode icons, title-style start card */
+.ckico{width:1.22em;height:1.22em;margin:-.11em;display:inline-block;vertical-align:-.2em;pointer-events:none;-webkit-user-drag:none}
+.ckti{position:relative;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 18px 22px;box-sizing:border-box;border-radius:30px;
+  background:radial-gradient(120% 70% at 50% 0%,#FFF4C9 0%,#FFE1B8 45%,#FFC994 100%);box-shadow:0 8px 0 #E9A06A,0 18px 40px rgba(80,30,0,.3);text-align:center}
+.ckspot{position:relative;width:180px;height:180px;display:flex;align-items:center;justify-content:center;margin-top:-4px}
+.ckspot .rays{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.75) 0 12deg,rgba(255,255,255,0) 12deg 30deg);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:ckrays 14s linear infinite}
+.ckspot::before{content:"";position:absolute;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#FFE9C2);box-shadow:0 6px 0 #EDB27C,0 0 0 6px rgba(255,255,255,.6)}
+.ckspot .dish{position:relative;font-size:84px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;animation:ckbig 1.8s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(90,40,0,.25))}
+.cknum{position:absolute;top:8px;right:14px;width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#FF9A4D,#E8641B);color:#fff;font:900 22px/44px var(--f-fun,var(--f-ui));box-shadow:0 3px 0 #B84A0F,0 0 0 3px #fff;transform:rotate(8deg)}
+@keyframes ckrays{to{transform:rotate(360deg)}}
+.ckti .endtitle{font-size:34px;line-height:1.05;margin:0}
+.ckstars.sm{font-size:24px;letter-spacing:2px;margin-top:-6px}
+.ckorb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ckorb span{position:relative;width:52px;height:52px;border-radius:18px;background:#fff;box-shadow:0 4px 0 rgba(200,120,50,.35);display:flex;align-items:center;justify-content:center;font-size:32px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;animation:ckpopin .45s cubic-bezier(.2,.9,.3,1.4) both}
+.ckorb sup{position:absolute;right:-6px;top:-6px;background:#E8641B;color:#fff;border-radius:10px;font:900 11px/18px var(--f-ui);padding:0 5px;box-shadow:0 0 0 2px #fff}
+@keyframes ckpopin{from{transform:scale(.2) translateY(10px);opacity:0}}
+.ckhowi{display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(255,255,255,.65);border-radius:16px;padding:8px 10px;font-size:22px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
+.ckhowi b{font:900 16px var(--f-ui);color:#C2510E}
+.ckhowi i{width:2px;height:22px;background:rgba(194,81,14,.25);margin:0 4px}
+.ckhowi span{display:flex;align-items:center}
+.ckplay{width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 30%,#3CC274,#1F9D55 60%,#178246);box-shadow:0 6px 0 #0F6B37,0 0 0 6px rgba(255,255,255,.85),0 12px 24px rgba(0,0,0,.2);color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;animation:ckpulse 1.3s ease-in-out infinite;margin-top:4px}
+.ckplay span{margin-left:6px;font-family:var(--f-ui)}
+.ckplay:active{transform:translateY(4px);box-shadow:0 2px 0 #0F6B37,0 0 0 6px rgba(255,255,255,.85)}
+@keyframes ckpulse{50%{transform:scale(1.07)}}
 </style>
 </head>
 <body>
@@ -1104,6 +1130,20 @@ function vnote(type,f,t,d,v,att){const o=ac.createOscillator(),g=ac.createGain()
 function noise(t,d,v,hp){if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.25|0,ac.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;f.type="highpass";f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(f).connect(g).connect(ac.destination);src.start(t);src.stop(t+d+.02)}
 function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.18)}
+// v34: recipe mode tune, a cheerful kitchen waltz in F (3/4, 6 eighths per bar). Phrases A A B A, 8 bars each.
+const CW_A=[72,0,69,0,72,74, 77,0,0,0,76,74, 72,0,70,0,67,0, 70,0,0,0,0,0, 70,0,67,0,70,72, 76,0,0,0,74,72, 74,0,72,0,69,0, 72,0,0,0,0,0];
+const CW_B=[74,0,77,0,74,0, 70,0,0,0,74,72, 72,0,69,0,65,0, 69,0,0,0,72,74, 76,0,72,0,67,0, 70,0,0,0,76,74, 72,0,0,0,69,0, 65,0,0,0,0,0];
+const CW_F=[41,[57,60,65]],CW_C=[36,[55,58,64]],CW_Bb=[46,[58,62,65]];
+const CW_CA=[CW_F,CW_F,CW_C,CW_C,CW_C,CW_C,CW_F,CW_F],CW_CB=[CW_Bb,CW_Bb,CW_F,CW_F,CW_C,CW_C,CW_F,CW_F];
+function playCook(n,t,dt){
+  const bar=Math.floor(n/6)%32,st=n%6,ph=Math.floor(bar/8),useB=ph===2,b=bar%8;
+  const mel=useB?CW_B:CW_A,ch=(useB?CW_CB:CW_CA)[b];
+  const note=mel[b*6+st];
+  if(note){vnote("square",mf(note),t,dt*1.9,.014,.02);vnote("sawtooth",mf(note)*1.004,t,dt*1.9,.007,.03);vnote("triangle",mf(note-12),t,dt*1.5,.01,.01)}
+  if(st===0){vnote("triangle",mf(ch[0]),t,dt*1.8,.06,.008);kick(t,.07)}
+  if(st===2||st===4){for(const m of ch[1])vnote("square",mf(m),t,dt*.6,.008,.005);noise(t,.05,.02,5200)}
+  if(st===3&&b%2)vnote("triangle",mf(ch[0]+7),t,dt*.9,.035,.008);
+}
 function playStep(n,t,dt){
   const bar=(n>>3)&15,st=n&7,sec=(bar>>2)&1,b=bar&3;   // 4 phrases of 4 bars: A A B A
   const useB=((bar>>2)===2);const mel=useB?MEL_B:MEL_A,ch=(useB?CH_B:CH_A)[b];
@@ -1119,8 +1159,8 @@ function playStep(n,t,dt){
 function musicTick(){
   if(!musicOn||!ac||(CKON?(CK.paused||CK.over):(S.over||S.paused))){musicNext=0;return}
   const now=ac.currentTime;if(!musicNext||musicNext<now-.1)musicNext=now+.06;
-  const dt=60/124/2/(S.rushT>0?1.3:S.time<=10?1.15:1);
-  while(musicNext<now+.25){try{playStep(musicStep,musicNext,dt)}catch(e){}musicStep++;musicNext+=dt}
+  const dt=CKON?60/168/2/(CK.time<=10&&!CK.relax?1.15:1):60/124/2/(S.rushT>0?1.3:S.time<=10?1.15:1);
+  while(musicNext<now+.25){try{(CKON?playCook:playStep)(musicStep,musicNext,dt)}catch(e){}musicStep++;musicNext+=dt}
 }
 function startMusic(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}if(!musicTimer)musicTimer=setInterval(musicTick,80)}
 const sfx={
@@ -2657,7 +2697,12 @@ const CK_NEW={"Guanciale":["🥓","et"],"Parmesan":["🧀","sut"],"Karabiber":["
   "Soya filizi":["🌱","sebze"],"Un":["🌾","temel"],"Mozzarella":["🧀","sut"],"Fesleğen":["🌿","sebze"],"Kırmızı mercimek":["🫘","temel"],
   "Kaşar peyniri":["🧀","sut"],"Yoğurt":["🥛","sut"],"Tuz":["🧂","temel"],
   "Pecorino":["🧀","sut"],"Misket limonu":["🍋","meyve"],"Mısır tortillası":["🫓","firin"],"Pul biber":["🌶️","temel"]};
-function ckIng(n){const p=PRODUCTS.find(x=>x[1]===n);if(p)return {e:p[0],k:n,n:p[3],g:ckGroup(p[2]),ing:1};const x=CK_NEW[n];return {e:x[0],k:n,n:T(n),g:ckGroup(x[1]),ing:1}}
+// v34: hand-drawn icons for ingredients that have no fitting emoji
+const CK_SVG={"Karabiber": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"59\" rx=\"17\" ry=\"3\" fill=\"#000\" opacity=\".12\"/> <rect x=\"29\" y=\"2\" width=\"6\" height=\"7\" rx=\"3\" fill=\"#5D3A1E\"/> <path d=\"M20 12c0-3 5-5 12-5s12 2 12 5v3H20z\" fill=\"#7A4B27\"/> <path d=\"M22 15h20l-2 9c3 3 4 8 4 13 0 7-2 13-3 18H23c-1-5-3-11-3-18 0-5 1-10 4-13z\" fill=\"#9C6234\"/> <path d=\"M22 15h7l-1 9c-3 4-4 8-4 13 0 7 1 13 2 18h-3c-1-5-3-11-3-18 0-5 1-10 4-13z\" fill=\"#B97C46\"/> <rect x=\"19\" y=\"54\" width=\"26\" height=\"4\" rx=\"2\" fill=\"#5D3A1E\"/> <rect x=\"21\" y=\"22\" width=\"22\" height=\"3\" rx=\"1.5\" fill=\"#5D3A1E\" opacity=\".55\"/> <circle cx=\"10\" cy=\"54\" r=\"4.2\" fill=\"#2B211B\"/><circle cx=\"9\" cy=\"52.6\" r=\"1.2\" fill=\"#6B5A4E\"/> <circle cx=\"53\" cy=\"55\" r=\"4\" fill=\"#2B211B\"/><circle cx=\"52\" cy=\"53.7\" r=\"1.1\" fill=\"#6B5A4E\"/> <circle cx=\"57\" cy=\"47.5\" r=\"3.4\" fill=\"#3A2C22\"/><circle cx=\"56.2\" cy=\"46.4\" r=\"1\" fill=\"#6B5A4E\"/> </svg>", "Erişte": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"58\" rx=\"25\" ry=\"4\" fill=\"#000\" opacity=\".12\"/> <ellipse cx=\"32\" cy=\"40\" rx=\"27\" ry=\"17\" fill=\"#F4E3B5\"/> <g fill=\"none\" stroke=\"#E2C27E\" stroke-width=\"2.6\" stroke-linecap=\"round\"> <path d=\"M9 38c5-6 9 4 14-2s9 5 14-1 9 5 13-1 6 2 6 2\"/> <path d=\"M8 44c5-5 9 4 14-1s9 5 14 0 9 4 14-1 6 2 6 2\"/> <path d=\"M12 50c4-4 8 3 12-1s9 4 13 0 8 3 12-1\"/> <path d=\"M13 31c4-4 8 3 12-1s9 4 13 0 8 3 12-1\"/> </g> <g fill=\"none\" stroke=\"#FFF6DD\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".9\"> <path d=\"M12 35c4-4 8 3 12-1s8 4 12 0\"/><path d=\"M14 47c4-3 7 3 11 0s8 3 12 0\"/> </g> <path d=\"M28 23h8l2 34h-12z\" fill=\"#D9534F\"/><path d=\"M28 23h3l-1 34h-4z\" fill=\"#E87672\"/> </svg>", "Misket limonu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"58\" rx=\"24\" ry=\"3.5\" fill=\"#000\" opacity=\".12\"/> <ellipse cx=\"25\" cy=\"34\" rx=\"19\" ry=\"18\" fill=\"#5DA831\"/> <ellipse cx=\"20\" cy=\"27\" rx=\"7\" ry=\"5\" fill=\"#8FCB5A\" opacity=\".8\"/> <path d=\"M41 22c3-4 8-5 11-4-2 3-6 5-11 4z\" fill=\"#3E8A23\"/> <circle cx=\"45\" cy=\"42\" r=\"15\" fill=\"#4E9A2A\"/> <circle cx=\"45\" cy=\"42\" r=\"12.5\" fill=\"#E9F7C9\"/> <circle cx=\"45\" cy=\"42\" r=\"11\" fill=\"#B6E06B\"/> <g stroke=\"#E9F7C9\" stroke-width=\"1.6\"><path d=\"M45 31v22M34 42h22M37.2 34.2l15.6 15.6M52.8 34.2 37.2 49.8\"/></g> <circle cx=\"45\" cy=\"42\" r=\"2\" fill=\"#E9F7C9\"/> </svg>", "Kırmızı mercimek": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"58\" rx=\"26\" ry=\"4\" fill=\"#000\" opacity=\".12\"/> <ellipse cx=\"32\" cy=\"33\" rx=\"25\" ry=\"8\" fill=\"#E8833A\"/> <g fill=\"#F4A259\"><circle cx=\"20\" cy=\"31\" r=\"2.6\"/><circle cx=\"27\" cy=\"29\" r=\"2.6\"/><circle cx=\"35\" cy=\"30\" r=\"2.6\"/><circle cx=\"43\" cy=\"31\" r=\"2.6\"/><circle cx=\"24\" cy=\"35\" r=\"2.6\"/><circle cx=\"31\" cy=\"34\" r=\"2.6\"/><circle cx=\"39\" cy=\"35\" r=\"2.6\"/><circle cx=\"47\" cy=\"34\" r=\"2.4\"/><circle cx=\"16\" cy=\"34\" r=\"2.2\"/></g> <g fill=\"#D36A22\"><circle cx=\"23\" cy=\"31.5\" r=\"1.6\"/><circle cx=\"31\" cy=\"30.5\" r=\"1.6\"/><circle cx=\"40\" cy=\"32.5\" r=\"1.6\"/><circle cx=\"35\" cy=\"35.5\" r=\"1.4\"/></g> <path d=\"M7 34c0 12 11 22 25 22s25-10 25-22c-4 4-14 7-25 7S11 38 7 34z\" fill=\"#3F7FBF\"/> <path d=\"M7 34c4 4 14 7 25 7s21-3 25-7c0 3-1 5-2 7-5 3-14 5-23 5S14 44 9 41c-1-2-2-4-2-7z\" fill=\"#5B9BD5\"/> <path d=\"M14 44c3 4 9 7 14 8\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\" opacity=\".5\"/> </svg>", "Pul biber": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"59\" rx=\"17\" ry=\"3\" fill=\"#000\" opacity=\".12\"/> <rect x=\"17\" y=\"5\" width=\"30\" height=\"11\" rx=\"3\" fill=\"#C62828\"/> <rect x=\"17\" y=\"5\" width=\"30\" height=\"4\" rx=\"2\" fill=\"#E53935\"/> <g fill=\"#8E1B1B\" opacity=\".5\"><rect x=\"21\" y=\"9\" width=\"2\" height=\"7\"/><rect x=\"26\" y=\"9\" width=\"2\" height=\"7\"/><rect x=\"31\" y=\"9\" width=\"2\" height=\"7\"/><rect x=\"36\" y=\"9\" width=\"2\" height=\"7\"/><rect x=\"41\" y=\"9\" width=\"2\" height=\"7\"/></g> <path d=\"M19 16h26v4c3 2 4 5 4 8v24c0 3-3 6-6 6H21c-3 0-6-3-6-6V28c0-3 1-6 4-8z\" fill=\"#E8F1F5\" opacity=\".9\"/> <path d=\"M17 30h30v22c0 3-2 5-5 5H22c-3 0-5-2-5-5z\" fill=\"#C0392B\"/> <g fill=\"#E86A3A\"><path d=\"M21 34l3 1-2 2z\"/><path d=\"M29 33l3 2-3 1z\"/><path d=\"M38 34l3 0-1 3z\"/><path d=\"M24 42l3 1-2 2z\"/><path d=\"M33 41l3 1-3 2z\"/><path d=\"M41 43l2 2-3 0z\"/><path d=\"M27 50l3 0-2 2z\"/><path d=\"M36 49l3 1-3 1z\"/></g> <g fill=\"#F2C14E\"><circle cx=\"26\" cy=\"38\" r=\"1\"/><circle cx=\"35\" cy=\"37\" r=\"1\"/><circle cx=\"30\" cy=\"46\" r=\"1\"/><circle cx=\"40\" cy=\"51\" r=\"1\"/><circle cx=\"22\" cy=\"48\" r=\"1\"/></g> <path d=\"M20 22v28\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" opacity=\".6\"/> </svg>", "Yoğurt": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"58\" rx=\"23\" ry=\"3.5\" fill=\"#000\" opacity=\".12\"/> <path d=\"M10 25h44l-5 28c-1 3-3 4-6 4H21c-3 0-5-1-6-4z\" fill=\"#3F7FBF\"/> <path d=\"M10 25h10l3 32h-2c-3 0-5-1-6-4z\" fill=\"#5B9BD5\"/> <path d=\"M13 35h38l-2 11H15z\" fill=\"#fff\"/> <path d=\"M24 40.5c2-3 5-3 8 0s6 3 8 0\" stroke=\"#3F7FBF\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M8 25c0-5 11-9 24-9s24 4 24 9c0 2-11 4-24 4S8 27 8 25z\" fill=\"#2F6AA6\"/> <path d=\"M11 24c0-3 9-6 21-6s21 3 21 6c-4 2-12 3-21 3s-17-1-21-3z\" fill=\"#FAFAF3\"/> <path d=\"M24 21c3-6 8-8 12-6 3 1 2 4-1 5 4 0 7 1 8 2-6 2-13 2-19-1z\" fill=\"#FFFFFF\" stroke=\"#E6E6DA\" stroke-width=\"1\"/> </svg>", "Mozzarella": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"58\" rx=\"26\" ry=\"4\" fill=\"#000\" opacity=\".12\"/> <circle cx=\"22\" cy=\"40\" r=\"16\" fill=\"#FBFBF6\" stroke=\"#D9D6C4\" stroke-width=\"2\"/> <circle cx=\"44\" cy=\"43\" r=\"13\" fill=\"#F4F4EC\" stroke=\"#D2CFBC\" stroke-width=\"2\"/> <ellipse cx=\"17\" cy=\"33\" rx=\"6\" ry=\"4\" fill=\"#fff\"/> <ellipse cx=\"40\" cy=\"37\" rx=\"5\" ry=\"3\" fill=\"#fff\"/> <path d=\"M10 46c4 6 12 8 19 6\" stroke=\"#E2E2D6\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M36 52c4 3 11 3 15-1\" stroke=\"#DADACC\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M38 22c4-10 15-12 20-9-2 9-11 13-20 9z\" fill=\"#3E9B3A\"/> <path d=\"M38 22c6-3 12-6 18-8\" stroke=\"#2C7A2A\" stroke-width=\"1.6\" fill=\"none\"/> </svg>", "Un": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"59\" rx=\"22\" ry=\"3.5\" fill=\"#000\" opacity=\".12\"/> <path d=\"M17 14c4 2 26 2 30 0l3 6c4 9 5 20 3 30-1 5-4 8-9 8H24c-5 0-8-3-9-8-2-10-1-21 3-30z\" fill=\"#EFE2C6\"/> <path d=\"M17 14l1 6c-3 9-4 20-2 30 1 5 3 7 6 8h-2c-3-1-5-3-6-8-2-10-1-21 3-30z\" fill=\"#E0CFAA\"/> <path d=\"M16 13c5-4 27-4 32 0-2 3-6 4-16 4s-14-1-16-4z\" fill=\"#F8F1E1\"/> <path d=\"M21 12c2-2 6-4 11-4s9 2 11 4\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/> <path d=\"M18 17c5 2 23 2 28 0\" stroke=\"#C9A66B\" stroke-width=\"2.2\" fill=\"none\"/> <g fill=\"#D9A441\"><path d=\"M32 26v20\" stroke=\"#B8862B\" stroke-width=\"2\"/> <ellipse cx=\"28.5\" cy=\"31\" rx=\"2.4\" ry=\"4\" transform=\"rotate(-30 28.5 31)\"/><ellipse cx=\"35.5\" cy=\"31\" rx=\"2.4\" ry=\"4\" transform=\"rotate(30 35.5 31)\"/> <ellipse cx=\"28.5\" cy=\"37\" rx=\"2.4\" ry=\"4\" transform=\"rotate(-30 28.5 37)\"/><ellipse cx=\"35.5\" cy=\"37\" rx=\"2.4\" ry=\"4\" transform=\"rotate(30 35.5 37)\"/> <ellipse cx=\"32\" cy=\"25\" rx=\"2.2\" ry=\"3.6\"/></g> </svg>", "Pecorino": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"57\" rx=\"27\" ry=\"4\" fill=\"#000\" opacity=\".12\"/> <path d=\"M5 30v14c0 6 12 11 27 11s27-5 27-11V30z\" fill=\"#7A5A32\"/> <ellipse cx=\"32\" cy=\"30\" rx=\"27\" ry=\"11\" fill=\"#F3E3B3\"/> <path d=\"M32 30 59 30c0 6-12 11-27 11z\" fill=\"#8B6A3E\"/> <path d=\"M32 30h27v14c0 6-12 11-27 11V41c15 0 27-5 27-11z\" fill=\"#EBD597\"/> <path d=\"M32 30l27 0c0 6-12 11-27 11z\" fill=\"#F7EBC4\"/> <g fill=\"#E2C77F\"><circle cx=\"20\" cy=\"27\" r=\"1.6\"/><circle cx=\"27\" cy=\"23\" r=\"1.3\"/><circle cx=\"14\" cy=\"32\" r=\"1.3\"/><circle cx=\"44\" cy=\"35\" r=\"1.3\"/><circle cx=\"48\" cy=\"44\" r=\"1.4\"/><circle cx=\"39\" cy=\"48\" r=\"1.2\"/></g> <path d=\"M5 33c0 6 12 11 27 11\" stroke=\"#5E4224\" stroke-width=\"1.5\" fill=\"none\" opacity=\".5\"/> </svg>", "Mısır tortillası": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"> <ellipse cx=\"32\" cy=\"57\" rx=\"28\" ry=\"4\" fill=\"#000\" opacity=\".12\"/> <ellipse cx=\"32\" cy=\"46\" rx=\"28\" ry=\"8\" fill=\"#D9A43E\"/> <ellipse cx=\"32\" cy=\"42\" rx=\"28\" ry=\"8\" fill=\"#E8B84F\"/> <ellipse cx=\"32\" cy=\"38\" rx=\"28\" ry=\"8\" fill=\"#D9A43E\"/> <ellipse cx=\"32\" cy=\"34\" rx=\"28\" ry=\"8\" fill=\"#F2CB66\"/> <g fill=\"#B87A22\" opacity=\".7\"><ellipse cx=\"18\" cy=\"33\" rx=\"3\" ry=\"1.6\"/><ellipse cx=\"30\" cy=\"30\" rx=\"2.4\" ry=\"1.3\"/><ellipse cx=\"42\" cy=\"35\" rx=\"3\" ry=\"1.5\"/><ellipse cx=\"26\" cy=\"37\" rx=\"2\" ry=\"1.1\"/><ellipse cx=\"47\" cy=\"31\" rx=\"2\" ry=\"1.1\"/><ellipse cx=\"36\" cy=\"38.5\" rx=\"1.6\" ry=\".9\"/></g> <path d=\"M10 32c6-4 16-6 26-5\" stroke=\"#FFE59A\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".8\"/> </svg>"};
+const CK_ICO={};for(const k in CK_SVG)CK_ICO[k]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(CK_SVG[k]);
+function ckH(g){return g.ic?`<img class="ckico" src="${CK_ICO[g.ic]}" alt="" draggable="false">`:g.e}
+function ckFxIcon(g){if(!g.ic)return;const f=$("fx").lastElementChild;if(f&&f.classList.contains("fly"))f.innerHTML=ckH(g)}
+function ckIng(n){const ic=CK_SVG[n]?n:null;const p=PRODUCTS.find(x=>x[1]===n);if(p)return {e:p[0],ic,k:n,n:p[3],g:ckGroup(p[2]),ing:1};const x=CK_NEW[n];return {e:x[0],ic,k:n,n:T(n),g:ckGroup(x[1]),ing:1}}
 const CK_REC=[ // ingredient lists follow each dish's original recipe; nothing else goes on the shelves
   ["🍳","Menemen",["Domates","Biber","Yumurta","Tereyağı","Pul biber"]],
   ["🍽️","Carbonara",["Makarna","Yumurta","Guanciale","Pecorino","Karabiber"]],
@@ -2729,30 +2774,31 @@ function ckStart(c){
   CK.timer=setInterval(ckTick,1000);
 }
 function ckIntro(){
-  const L=CK.L,first=!store.get("ckPlayed",false);
-  const how=first?`<div class="ckhow"><p><span>👆🍅➜🧺</span>${T("Malzemeyi sürükle, doğru reyon sepetine bırak.")}</p><p><span>🍅🍅🍅</span>${T("Sepette aynı 3 malzeme buluşunca yemeğe eklenir.")}</p><p><span>✅⏱️</span>${T("Süre bitmeden yemeği tamamla!")}</p></div>`:"";
-  ckOverlay(`<div class="card"><p class="ckpre">${T("Bölüm {n}",{n:CK.c})}</p><div class="ckbig">${L.dish}</div><h2 class="endtitle">${L.name}</h2>
-    <div class="ckgrid">${L.ings.map(g=>`<div><span>${g.e}${g.need>1?`<sup>×${g.need}</sup>`:""}</span>${g.n}</div>`).join("")}</div>${how}
-    <button class="btn" id="ckGo">${T("Dokun ve başla")}</button></div>`);
+  const L=CK.L,first=!store.get("ckPlayed",false),best=ckSave().s[CK.c]||0;
+  const how=first?`<div class="ckhowi"><span>👆${ckH(L.ings[0])}</span><b>➜</b><span>🧺</span><i></i><span>${ckH(L.ings[0])}${ckH(L.ings[0])}${ckH(L.ings[0])}</span><b>➜</b><span>${L.dish}</span><i></i><span>⏱️</span></div>`:"";
+  ckOverlay(`<div class="ckti"><div class="ckspot"><i class="rays"></i><span class="dish">${L.dish}</span><b class="cknum">${CK.c}</b></div>
+    <h2 class="endtitle">${L.name}</h2>${best?`<div class="ckstars sm">${ckStarsHtml(best)}</div>`:""}
+    <div class="ckorb">${L.ings.map((g,i)=>`<span style="animation-delay:${(i*.08).toFixed(2)}s">${ckH(g)}${g.need>1?`<sup>×${g.need}</sup>`:""}</span>`).join("")}</div>${how}
+    <button class="ckplay" id="ckGo" aria-label="${T("Dokun ve başla")}"><span>▶</span></button></div>`);
   $("ckGo").onclick=()=>{store.set("ckPlayed",true);ckCloseOv();CK.paused=false;CK.started=true;CK.idle=0;tone(784,.08,"triangle");tone(1046,.12,"triangle",.1,.08)};
 }
 function ckOverlay(h){let o=$("ckOv");if(!o){o=document.createElement("div");o.id="ckOv";o.className="ckov";$("ckGame").appendChild(o)}o.innerHTML=h;o.hidden=false;return o}
 function ckCloseOv(){const o=$("ckOv");if(o)o.hidden=true}
 function ckRenderRec(){
   const L=CK.L,done=L.ings.filter(g=>CK.got[g.k]>=g.need).length;
-  $("ckIngs").innerHTML=L.ings.map(g=>`<div class="ckchip${CK.got[g.k]>=g.need?" done":""}" data-k="${g.k}"><span class="ce">${g.e}</span><span class="dots">${Array.from({length:g.need},(_,i)=>`<i class="${i<CK.got[g.k]?"on":""}"></i>`).join("")}</span></div>`).join("");
+  $("ckIngs").innerHTML=L.ings.map(g=>`<div class="ckchip${CK.got[g.k]>=g.need?" done":""}" data-k="${g.k}"><span class="ce">${ckH(g)}</span><span class="dots">${Array.from({length:g.need},(_,i)=>`<i class="${i<CK.got[g.k]?"on":""}"></i>`).join("")}</span></div>`).join("");
   const p=$("ckPan");p.classList.toggle("p1",done>0&&done<L.ings.length/2);p.classList.toggle("p2",done>=L.ings.length/2);
 }
 function ckRenderShelf(fresh){
   const n=CK.L.V/3;let h="";
   for(let r=0;r<3;r++){h+=`<div class="ckrow" style="--n:${n}">`;
-    for(let j=0;j<n;j++){const i=r*n+j,it=CK.shelf[i];h+=`<div class="ckslot">${it?`<span class="ckit${fresh&&fresh.has(i)?" pop":""}${CK.sel===i?" sel":""}" data-s="${i}">${it.e}</span>`:""}</div>`}
+    for(let j=0;j<n;j++){const i=r*n+j,it=CK.shelf[i];h+=`<div class="ckslot">${it?`<span class="ckit${fresh&&fresh.has(i)?" pop":""}${CK.sel===i?" sel":""}" data-s="${i}">${ckH(it)}</span>`:""}</div>`}
     h+="</div>"}
   $("ckShelves").innerHTML=h;
 }
 function ckRenderBaskets(){
   $("ckBks").innerHTML=CK.baskets.map((b,bi)=>{const G=CK_G[b.g];
-    return `<div class="ckbk${b.items.length>=CK_CAP?" full":""}" data-b="${bi}" style="--bc:${G.c};--bd:${G.d}"><span class="tg">${G.e}</span><div class="ckbs">${Array.from({length:CK_CAP},(_,i)=>`<div class="bs">${b.items[i]?`<span class="ckit" data-bb="${bi}" data-bi="${i}">${b.items[i].e}</span>`:""}</div>`).join("")}</div></div>`}).join("");
+    return `<div class="ckbk${b.items.length>=CK_CAP?" full":""}" data-b="${bi}" style="--bc:${G.c};--bd:${G.d}"><span class="tg">${G.e}</span><div class="ckbs">${Array.from({length:CK_CAP},(_,i)=>`<div class="bs">${b.items[i]?`<span class="ckit" data-bb="${bi}" data-bi="${i}">${ckH(b.items[i])}</span>`:""}</div>`).join("")}</div></div>`}).join("");
 }
 function ckTime(){
   const t=Math.max(0,CK.time),el=$("ckTime");if(!el)return;
@@ -2802,13 +2848,13 @@ function ckClear(bi,it){
   const bel=document.querySelector(`#ckBks .ckbk[data-b="${bi}"]`);ckRenderBaskets();
   const b2=document.querySelector(`#ckBks .ckbk[data-b="${bi}"]`)||bel;ckFlash("clr",b2);
   const r=b2.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  burst(x,y,it.e,12);sfx.clear(1);buzz([20,30,20]);
+  burst(x,y,it.ic?"✨":it.e,12);sfx.clear(1);buzz([20,30,20]);
   const g=CK.L.ings.find(z=>z.k===it.k);
   if(g&&CK.got[g.k]<g.need){
     CK.got[g.k]++;sfx.ching();
     const chip=document.querySelector(`#ckIngs .ckchip[data-k="${g.k}"]`);
     flyTo(x,y,chip,it.e,()=>{ckRenderRec();const c2=document.querySelector(`#ckIngs .ckchip[data-k="${g.k}"]`);if(c2)ckFlash("tick",c2);ckFlash("sizzle",$("ckPan"));
-      if(CK.L.ings.every(z=>CK.got[z.k]>=z.need))ckWin()});
+      if(CK.L.ings.every(z=>CK.got[z.k]>=z.need))ckWin()});ckFxIcon(it);
   }else if(!CK.relax){CK.time=Math.min(CK.max,CK.time+2);ckTime();floatText(x,r.top,"⏱️+2",true)}
 }
 function ckBack(bi,i){
@@ -2835,7 +2881,7 @@ function ckBack(bi,i){
     if(!g||e.pointerId!==g.id)return;
     if(!g.drag&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>8){g.drag=true;CK.sel=null;
       document.querySelectorAll("#ckShelves .ckit.sel").forEach(x=>x.classList.remove("sel"));
-      g.el.classList.add("lift");g.gh=document.createElement("div");g.gh.className="ckghost";g.gh.textContent=CK.shelf[g.s]?CK.shelf[g.s].e:"";document.body.appendChild(g.gh);sfx.pick()}
+      g.el.classList.add("lift");g.gh=document.createElement("div");g.gh.className="ckghost";g.gh.innerHTML=CK.shelf[g.s]?ckH(CK.shelf[g.s]):"";document.body.appendChild(g.gh);sfx.pick()}
     if(g.drag){g.gh.style.left=e.clientX+"px";g.gh.style.top=e.clientY+"px";hov(bkAt(e.clientX,e.clientY))}
   });
   function end(e){
@@ -2862,7 +2908,7 @@ function ckWin(){
   const sv=ckSave(),first=!sv.s[CK.c];sv.s[CK.c]=Math.max(sv.s[CK.c]||0,st);if(CK.c>=sv.u)sv.u=CK.c+1;store.set("ck",sv);
   const coin=first?10+st*10:5;addCoins(coin);
   const pan=$("ckPan"),pr=pan.getBoundingClientRect();
-  document.querySelectorAll("#ckIngs .ckchip").forEach((c,i)=>{const r=c.getBoundingClientRect();setTimeout(()=>flyTo(r.left+r.width/2,r.top+r.height/2,pan,c.querySelector(".ce").textContent),i*90)});
+  document.querySelectorAll("#ckIngs .ckchip").forEach((c,i)=>{const r=c.getBoundingClientRect();setTimeout(()=>{flyTo(r.left+r.width/2,r.top+r.height/2,pan,"");const f=$("fx").lastElementChild;if(f&&f.classList.contains("fly"))f.innerHTML=c.querySelector(".ce").innerHTML},i*90)});
   setTimeout(()=>{pan.classList.add("cooked");sfx.win();burst(pr.left+pr.width/2,pr.top+pr.height/2,CK.L.dish,22);confetti(70);buzz([30,40,30,40,60])},700);
   setTimeout(()=>{
     ckOverlay(`<div class="card"><p class="ckpre">${T("Bölüm {n}",{n:CK.c})}</p><div class="ckbig">${CK.L.dish}</div><h2 class="endtitle">${T("{x} hazır!",{x:CK.L.name})}</h2>
@@ -2874,7 +2920,7 @@ function ckWin(){
 function ckLose(){
   if(CK.over)return;CK.over=true;clearInterval(CK.timer);ckTime();sfx.lose();buzz([80,60,80]);
   ckOverlay(`<div class="card"><h2 class="endtitle">⏱️ ${T("Süre doldu")}</h2><div class="ckbig" style="filter:grayscale(.7);opacity:.6">${CK.L.dish}</div>
-    <div class="ckgrid">${CK.L.ings.map(g=>`<div class="${CK.got[g.k]>=g.need?"got":"miss"}"><span>${g.e}</span></div>`).join("")}</div>
+    <div class="ckgrid">${CK.L.ings.map(g=>`<div class="${CK.got[g.k]>=g.need?"got":"miss"}"><span>${ckH(g)}</span></div>`).join("")}</div>
     <button class="btn" id="ckRe2">🔄 ${T("Tekrar dene")}</button>
     <div class="icons"><button class="ib t1" id="ckBk" aria-label="${T("Yemek tarifleri")}"><span>📖</span></button><button class="ib t2" id="ckHome" aria-label="${T("Ana ekran")}"><span>🏠</span></button></div></div>`);
   $("ckRe2").onclick=()=>ckStart(CK.c);$("ckBk").onclick=()=>{ckExit();ckOpenBook()};$("ckHome").onclick=ckExit;
