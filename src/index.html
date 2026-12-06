@@ -946,6 +946,90 @@ body{font-weight:500}
 .ckplay span{margin-left:6px;font-family:var(--f-ui)}
 .ckplay:active{transform:translateY(4px);box-shadow:0 2px 0 #0F6B37,0 0 0 6px rgba(255,255,255,.85)}
 @keyframes ckpulse{50%{transform:scale(1.07)}}
+
+/* v35: step-by-step cooking */
+.ckpath{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;background:#fff;border-radius:22px;padding:14px 10px 16px;box-shadow:0 4px 0 #EAD9C2,0 8px 18px rgba(120,70,20,.08);flex:none}
+.ckpath::-webkit-scrollbar{display:none}
+.ckstep{position:relative;flex:none;width:42px;height:42px;border-radius:50%;background:#F6EFE4;display:flex;align-items:center;justify-content:center;font-size:23px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;transition:all .25s}
+.ckstep>b{position:absolute;left:-5px;top:-7px;width:17px;height:17px;border-radius:50%;background:#C9B79C;color:#fff;font:900 10px/17px var(--f-ui);text-align:center}
+.ckstep em{position:absolute;right:-6px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #E3D6C3;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.ckstep em.pr{background:#FF8A3D;color:#fff;font:900 12px var(--f-ui);box-shadow:0 0 0 2px #fff}
+.ckstep.done{background:#B3F1BE;box-shadow:0 0 0 2px var(--green)}.ckstep.done>b{background:var(--green)}
+.ckstep.cur{width:56px;height:56px;font-size:31px;background:#FFF1E2;box-shadow:0 0 0 3px #FF8A3D,0 0 14px rgba(255,138,61,.6);animation:ckpulse 1.1s ease-in-out infinite}.ckstep.cur>b{background:#FF8A3D}
+.ckstep.next{opacity:.5;filter:grayscale(.55)}
+.ckstep.fin{background:#FFE9C2;font-size:26px}
+.ckstep .dots{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+.ckstep .dots i{width:6px;height:6px;border-radius:50%;background:#E3D6C3}.ckstep .dots i.on{background:var(--green)}
+.ckpath .ar{color:#D9C6A8;font:900 13px var(--f-ui);flex:none}
+.ckcombo{position:absolute;right:16px;top:calc(130px + env(safe-area-inset-top,0px));z-index:3;background:linear-gradient(180deg,#FF9A4D,#E8641B);color:#fff;border-radius:14px;padding:4px 10px;font:900 18px var(--f-fun,var(--f-ui));box-shadow:0 3px 0 #B84A0F;font-family:var(--f-fun,var(--f-ui)),"Noto Color Emoji",sans-serif}
+.ckcombo.pump{animation:ckclr .35s}
+#ckGame .ckshelves{gap:6px}
+#ckGame .ckrow{height:clamp(62px,10.5vh,96px)}
+.ckshelves.wait .ckit{opacity:.45;filter:grayscale(.5)}
+.ckit.no{animation:ckno2 .45s}.ckit.wig{animation:ckwig .4s}
+@keyframes ckno2{20%{transform:translateX(-6px) rotate(-10deg)}50%{transform:translateX(6px) rotate(10deg)}80%{transform:translateX(-3px)}}
+@keyframes ckwig{50%{transform:scale(.9)}}
+.ckkit{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:end;gap:10px;height:clamp(118px,17vh,150px);padding:0 2px}
+.ckst{position:relative;height:100%;cursor:pointer;transition:transform .15s}
+.ckst .ckin{position:absolute;inset:14% 12% 18%;}
+.ckst .ckin span{position:absolute;transform:translate(-50%,-50%);font-size:clamp(18px,5.4vw,24px);font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;animation:ckpopin .3s both}
+.ckst .ckse{position:absolute;left:6px;top:6px;font-size:22px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;z-index:1}
+.ckst.board{border-radius:18px;background:linear-gradient(180deg,#F1CD98,#D09A5E);box-shadow:0 5px 0 #9E6A36,inset 0 0 0 4px rgba(255,255,255,.25);height:82%}
+.ckst.board::after{content:"";position:absolute;right:-6px;top:50%;width:14px;height:26px;margin-top:-13px;border-radius:0 8px 8px 0;background:#B47A3F}
+.ckst.bowl{border-radius:14px 14px 60px 60px;background:linear-gradient(180deg,#E2EFFB,#8FB4E0);box-shadow:0 5px 0 #5E86B8,inset 0 8px 0 rgba(255,255,255,.6);height:78%}
+.ckst.main{border-radius:50%;align-self:center;aspect-ratio:1;height:auto;width:100%;max-width:150px;justify-self:center;background:radial-gradient(circle at 50% 45%,#5A5F66 0 52%,#2E3238 53% 63%,transparent 64%)}
+.ckst.main.pan::after{content:"";position:absolute;right:-26%;top:50%;width:34%;height:12%;margin-top:-6%;border-radius:8px;background:#2E3238;z-index:-1}
+.ckst.main.pot{border-radius:20px 20px 38px 38px;aspect-ratio:1.15;background:linear-gradient(180deg,#9AA3AF,#6B7480);box-shadow:0 5px 0 #4C535D,inset 0 10px 0 #3C424A}
+.ckst.main.pot::before,.ckst.main.pot::after{content:"";position:absolute;top:22%;width:16%;height:12%;border-radius:8px;background:#4C535D}
+.ckst.main.pot::before{left:-12%}.ckst.main.pot::after{right:-12%}
+.ckst.main.plate{background:radial-gradient(ellipse at 50% 50%,#fff 0 55%,#EFE9DD 56% 64%,#fff 65% 69%,transparent 70%)}
+.ckst.main .ckin{inset:18%}
+.ckst.tgt{transform:translateY(-3px)}
+.ckst.glow{animation:ckglow .9s ease-in-out infinite}
+.ckst.glow::before{content:"";position:absolute;inset:-6px;border-radius:inherit;box-shadow:0 0 0 3px #FF8A3D,0 0 18px rgba(255,138,61,.8);pointer-events:none}
+.ckst.main.pan.glow::before,.ckst.main.plate.glow::before{border-radius:50%}
+@keyframes ckglow{50%{transform:scale(1.05)}}
+.ckhand{position:absolute;right:-4px;bottom:-6px;font-size:30px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;display:none;z-index:3;animation:cktap 1s ease-in-out infinite;pointer-events:none}
+.ckst.glow .ckhand,.ckst.hint .ckhand{display:block}
+@keyframes cktap{50%{transform:translate(-4px,-8px) scale(.9)}}
+.ckst.plop{animation:ckplop .3s}.ckst.nudge{animation:ckno .45s}.ckst.tip{animation:cktip .55s}
+@keyframes ckplop{40%{transform:scale(1.08,.94)}}
+@keyframes cktip{40%{transform:rotate(-22deg) translateX(20px)}}
+.ckst.pump{animation:ckclr .4s}
+.ckspoon{position:absolute;left:50%;top:40%;font-size:34px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;transform:translate(-50%,-50%) rotate(-30deg);z-index:2;pointer-events:none}
+.ckspoon.spin{animation:ckspin .4s ease-out}
+@keyframes ckspin{to{transform:translate(-50%,-50%) rotate(330deg)}}
+.ckin.swirl{animation:ckswirl .4s ease-out}
+@keyframes ckswirl{to{transform:rotate(60deg)}}
+.ckstir{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);display:flex;gap:3px;z-index:2}
+.ckstir i{width:9px;height:9px;border-radius:50%;background:#E3D6C3;box-shadow:0 0 0 1.5px #fff}.ckstir i.on{background:#FF8A3D}
+.ckst.cooked .ckin{filter:brightness(1.1) saturate(1.2);opacity:.35}
+.ckdone{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:64px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;animation:ckbigin .6s cubic-bezier(.2,.9,.3,1.4) both,ckbig 1.6s .6s ease-in-out infinite;z-index:4;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}
+@keyframes ckbigin{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+#ckShelves .ckit.hint{animation:ckhint .8s ease-in-out infinite}
+.cklpath{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+/* v35: chapter start screen */
+.ckov.bare{padding:0;background:none}
+.ckss{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 25%,#FFF4C9 0%,#FFD9A8 45%,#FFB774 100%)}
+.ckss .rays{position:absolute;left:50%;top:36%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.55) 0 10deg,rgba(255,255,255,0) 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:ckrays 16s linear infinite}
+.ckss .tiles{position:absolute;inset:0 0 auto;height:32%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 48px),repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 2px,transparent 2px 48px)}
+.ckss .counter{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg,#C98E52,#9E6A36);border-top:14px solid #E9B77A}
+.ckss .spk{position:absolute;font-size:24px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;animation:cktw 1.4s ease-in-out infinite}
+@keyframes cktw{50%{transform:scale(1.4) rotate(20deg);opacity:.4}}
+.ckbadge{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border-radius:24px;padding:6px 18px 6px 8px;box-shadow:0 5px 0 #E9A06A;font:900 26px var(--f-fun,var(--f-ui));color:#C2510E;animation:ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
+.ckbadge span{width:40px;height:40px;border-radius:50%;background:linear-gradient(180deg,#FF9A4D,#E8641B);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+.ckss .ckstars.sm{position:absolute;left:50%;top:calc(110px + env(safe-area-inset-top,0px));transform:translateX(-50%);margin:0}
+.ckdish{position:absolute;left:50%;top:27%;font-size:min(112px,26vw);line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;transform:translate(-50%,-50%);filter:grayscale(1) brightness(1.7);opacity:.22;animation:ckdishon .6s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes ckdishon{to{filter:drop-shadow(0 10px 8px rgba(90,40,0,.3));opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.ckvs{position:absolute;left:50%;top:52%;width:min(230px,58vw);aspect-ratio:1;transform:translate(-56%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 45%,#55595F 0 50%,#2E3238 51% 60%,transparent 61%)}
+.ckvs.pan::after{content:"";position:absolute;right:-26%;top:50%;width:34%;height:10%;margin-top:-5%;border-radius:11px;background:#2E3238}
+.ckvs.pot{border-radius:24px 24px 50px 50px;transform:translate(-50%,-50%);background:linear-gradient(180deg,#9AA3AF,#6B7480);box-shadow:0 8px 0 #4C535D,inset 0 14px 0 #3C424A}
+.ckvs.plate{transform:translate(-50%,-50%);background:radial-gradient(ellipse at 50% 50%,#fff 0 55%,#EFE9DD 56% 64%,#fff 65% 69%,transparent 70%)}
+.ckdrop{position:absolute;font-size:min(46px,11vw);line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 4px rgba(0,0,0,.25));animation:ckdrop .55s cubic-bezier(.5,0,.6,1.3) both}
+@keyframes ckdrop{0%{transform:translate(-50%,-50%) translateY(-60vh) scale(1.3) rotate(-30deg);opacity:0}15%{opacity:1}80%{transform:translate(-50%,-50%) translateY(6px) scale(.95)}100%{transform:translate(-50%,-50%)}}
+.ckspath{position:absolute;left:10px;right:10px;top:72%;display:flex;flex-wrap:wrap;justify-content:center;gap:9px 7px}
+.ckspath .ckstep{background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(158,106,54,.6);animation:ckpopin .4s cubic-bezier(.2,.9,.3,1.4) both}
+.ckss .ckplay{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0 0 0 -46px;width:92px;height:92px;animation:ckpulse 1.2s ease-in-out infinite,ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
 </style>
 </head>
 <body>
@@ -2703,24 +2787,26 @@ const CK_ICO={};for(const k in CK_SVG)CK_ICO[k]="data:image/svg+xml;charset=utf-
 function ckH(g){return g.ic?`<img class="ckico" src="${CK_ICO[g.ic]}" alt="" draggable="false">`:g.e}
 function ckFxIcon(g){if(!g.ic)return;const f=$("fx").lastElementChild;if(f&&f.classList.contains("fly"))f.innerHTML=ckH(g)}
 function ckIng(n){const ic=CK_SVG[n]?n:null;const p=PRODUCTS.find(x=>x[1]===n);if(p)return {e:p[0],ic,k:n,n:p[3],g:ckGroup(p[2]),ing:1};const x=CK_NEW[n];return {e:x[0],ic,k:n,n:T(n),g:ckGroup(x[1]),ing:1}}
-const CK_REC=[ // ingredient lists follow each dish's original recipe; nothing else goes on the shelves
-  ["🍳","Menemen",["Domates","Biber","Yumurta","Tereyağı","Pul biber"]],
-  ["🍽️","Carbonara",["Makarna","Yumurta","Guanciale","Pecorino","Karabiber"]],
-  ["🥡","Pad Thai",["Erişte","Karides","Fıstık","Yumurta","Misket limonu","Soya filizi"]],
-  ["🍕","Pizza Margherita",["Un","Domates","Mozzarella","Fesleğen","Tuz"]],
-  ["🥑","Guacamole",["Avokado","Domates","Soğan","Misket limonu","Acı biber"]],
-  ["🥣","Mercimek çorbası",["Kırmızı mercimek","Soğan","Havuç","Tereyağı","Limon"]],
-  ["🍣","Suşi",["Pirinç","Balık","Karides","Salatalık"]],
-  ["🌮","Taco",["Mısır tortillası","Kıyma","Soğan","Acı biber","Misket limonu","Domates"]],
-  ["🥞","Pankek",["Un","Süt","Yumurta","Tereyağı","Bal"]],
-  ["🍔","Hamburger",["Ekmek","Kıyma","Marul","Domates","Kaşar peyniri","Soğan"]],
-  ["🥟","Mantı",["Un","Kıyma","Soğan","Yoğurt","Sarımsak","Tereyağı"]],
-  ["🥘","Türlü",["Patlıcan","Biber","Domates","Patates","Soğan","Sarımsak"]],
-  ["🥗","Sezar salata",["Marul","Yumurta","Ekmek","Parmesan","Limon","Sarımsak"]],
-  ["🍚","Mantarlı risotto",["Pirinç","Mantar","Soğan","Tereyağı","Parmesan","Sarımsak"]],
-  ["🍟","Balık ve patates",["Balık","Patates","Un","Limon","Tuz"]]
+// v35: steps in real cooking order. Ingredient name, "/k" = goes to the chopping board, "/c" = goes to the mixing bowl,
+// "*k" / "*c" = tip the board / bowl into the vessel, "~" = stir the vessel. Vessel: pan, pot or plate.
+const CK_REC=[
+  ["🍳","Menemen","pan",["Tereyağı","Biber/k","Domates/k","*k","~","Pul biber","Yumurta/c","*c","~"]],
+  ["🍽️","Carbonara","pot",["Makarna","Guanciale/k","*k","Yumurta/c","Pecorino/c","Karabiber/c","*c","~"]],
+  ["🥡","Pad Thai","pan",["Erişte","Karides","Yumurta/c","*c","~","Soya filizi","Fıstık/k","*k","Misket limonu"]],
+  ["🍕","Pizza Margherita","plate",["Un/c","Tuz/c","*c","Domates/k","*k","Mozzarella","Fesleğen"]],
+  ["🥑","Guacamole","plate",["Avokado/k","*k","Misket limonu","~","Soğan/k","Acı biber/k","Domates/k","*k","~"]],
+  ["🥣","Mercimek çorbası","pot",["Tereyağı","Soğan/k","Havuç/k","*k","Kırmızı mercimek","~","Limon"]],
+  ["🍣","Suşi","plate",["Pirinç","Balık/k","Salatalık/k","*k","Karides"]],
+  ["🌮","Taco","pan",["Kıyma","Soğan/k","Acı biber/k","*k","~","Mısır tortillası","Domates/k","*k","Misket limonu"]],
+  ["🥞","Pankek","pan",["Un/c","Yumurta/c","Süt/c","~c","Tereyağı","*c","Bal"]],
+  ["🍔","Hamburger","pan",["Kıyma","Kaşar peyniri","Ekmek","Marul/k","Domates/k","Soğan/k","*k"]],
+  ["🥟","Mantı","pot",["Un/c","Kıyma/c","Soğan/c","*c","Sarımsak/c","Yoğurt/c","*c","Tereyağı"]],
+  ["🥘","Türlü","pot",["Soğan/k","Sarımsak/k","*k","~","Patlıcan/k","Biber/k","Patates/k","*k","Domates","~"]],
+  ["🥗","Sezar salata","plate",["Marul/k","*k","Ekmek","Yumurta/c","Sarımsak/c","Limon/c","*c","Parmesan"]],
+  ["🍚","Mantarlı risotto","pot",["Tereyağı","Soğan/k","Sarımsak/k","*k","Pirinç","~","Mantar/k","*k","Parmesan","~"]],
+  ["🍟","Balık ve patates","pan",["Patates/k","*k","Un/c","Tuz/c","Balık/c","*c","Limon"]]
 ];
-const CK_CAP=4; // slots per basket
+const CK_AT={k:"board",c:"bowl"},CK_ATE={board:"🔪",bowl:"🥣"},CK_STIR=5;
 function ckRec(c){return CK_REC[(c-1)%CK_REC.length]}
 function ckSave(){return store.get("ck",{u:1,s:{}})}
 function ckShuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -2730,20 +2816,24 @@ function ckRefresh(){
   $("ckSub").textContent=T("Bölüm {n}",{n:c})+" · "+r[0]+" "+T(r[1]);
   $("ckBang").hidden=!!store.get("ckSeen",false);
 }
-// Builds one chapter: ingredients (each needed once or twice, 3 copies per need) and decoy products.
+// One chapter: steps (ingredient / pour / stir), the shelf stock in rough step order, the time.
 function ckLevel(c){
   const r=ckRec(c),loop=Math.floor((c-1)/CK_REC.length);
-  const ings=r[2].map(ckIng);
-  ings.forEach((g,i)=>{g.need=1+(c>=2&&i===0?1:0)+(c>=5&&i===1?1:0)+(c>=9&&i===2?1:0)+(loop>0&&i>=3?1:0)+(loop>1&&i<3?1:0)});
-  const used=new Set(ings.map(g=>g.e)),groups=CK_GO.filter(g=>ings.some(x=>x.g===g));
-  const pool=ckShuf(PRODUCTS.filter(p=>p[2]!=="temizlik"&&groups.includes(ckGroup(p[2]))&&!used.has(p[0])&&!ings.some(x=>x.k===p[1])));
-  const nd=0,decoys=pool.slice(0,nd).map(p=>({e:p[0],k:p[1],n:p[3],g:ckGroup(p[2]),ing:0}));
+  const steps=r[3].map(x=>{
+    if(x[0]==="*")return {t:"pour",at:CK_AT[x[1]]};
+    if(x[0]==="~")return {t:"stir",at:x[1]?CK_AT[x[1]]:"main"};
+    const [n,a]=x.split("/");return {t:"ing",g:ckIng(n),at:a?CK_AT[a]:"main",need:3};
+  });
+  const ingSteps=steps.filter(z=>z.t==="ing");
+  ingSteps.forEach((z,i)=>{if((c>=3&&i===0)||(c>=7&&i===2)||(c>=11&&i===4)||(loop>0&&i%2===1))z.need=6});
   let id=0;const items=[];
-  ings.forEach(g=>{for(let i=0;i<g.need*3;i++)items.push({...g,id:id++})});
-  decoys.forEach(g=>{for(let i=0;i<3;i++)items.push({...g,id:id++})});
-  const f=Math.max(.78,1.15-.03*(c-1)); // generous at first, tighter each chapter
-  const time=Math.round((items.length*2.6+15)*f/5)*5;
-  return {c,dish:r[0],name:T(r[1]),ings,decoys,groups,items:ckShuf(items),time,V:c<=2?12:15};
+  steps.forEach((z,si)=>{if(z.t==="ing")for(let i=0;i<z.need;i++)items.push({...z.g,sid:si,id:id++})});
+  items.forEach(it=>it.o=it.sid+Math.random()*3.2);items.sort((a,b)=>a.o-b.o);
+  const taps=items.length,acts=steps.filter(z=>z.t!=="ing").length;
+  const f=Math.max(.85,1.12-.025*(c-1)-.04*loop);
+  const time=Math.round((taps*2+acts*3+15)*f/5)*5;
+  const uses={board:steps.some(z=>z.at==="board"),bowl:steps.some(z=>z.at==="bowl")};
+  return {c,dish:r[0],name:T(r[1]),vessel:r[2],steps,ings:ingSteps.map(z=>z.g),items,time,V:12,uses};
 }
 function ckOpenBook(){
   store.set("ckSeen",true);$("ckBang").hidden=true;
@@ -2758,47 +2848,66 @@ function ckOpenBook(){
 function ckStart(c){
   clearInterval(timerId);clearInterval(CK.timer);S={over:true};
   const L=ckLevel(c);
-  CK={L,c,time:L.time,max:L.time,relax:!!store.get("relax",false),over:false,paused:true,started:false,idle:0,sel:null,
-      shelf:[],stock:L.items.slice(),baskets:L.groups.map(g=>({g,items:[]})),got:{}};
-  L.ings.forEach(g=>CK.got[g.k]=0);
+  CK={L,c,time:L.time,max:L.time,relax:!!store.get("relax",false),over:false,paused:true,started:false,idle:0,
+      shelf:[],stock:L.items.slice(),si:0,cnt:0,stir:0,st:{board:[],bowl:[],main:[]},combo:0,lastT:0,busy:false};
   for(let i=0;i<L.V;i++)CK.shelf.push(CK.stock.shift()||null);
+  ckShuf(CK.shelf);
   CKON=true;$("ovStart").hidden=true;
   const G=$("ckGame");G.hidden=false;
+  const stn=at=>`<div class="ckst ${at}" data-at="${at}"><span class="ckse">${CK_ATE[at]}</span><div class="ckin"></div><b class="ckhand">👆</b></div>`;
   G.innerHTML=`<div class="cktop"><button class="iconbtn" id="ckPause" aria-label="${T("Mola")}">⏸️</button><div class="ckch"><span>${L.dish}</span>${c}</div><div class="cktime" id="ckTime"><i></i><span>⏱️</span><b></b></div></div>
-    <div class="ckrec"><div class="ckpan" id="ckPan"><span>${L.dish}</span></div><div class="ckings" id="ckIngs"></div></div>
-    <div class="ckshelves" id="ckShelves"></div><div class="ckbks" id="ckBks" style="--k:${L.groups.length}"></div>`;
+    <div class="ckpath" id="ckPath"></div><div class="ckcombo" id="ckCombo" hidden></div>
+    <div class="ckshelves" id="ckShelves"></div>
+    <div class="ckkit" id="ckKit">${L.uses.board?stn("board"):"<i></i>"}<div class="ckst main ${L.vessel}" data-at="main"><div class="ckin"></div><span class="ckspoon">🥄</span><span class="ckstir" id="ckStir"></span><b class="ckhand">👆</b></div>${L.uses.bowl?stn("bowl"):"<i></i>"}</div>`;
   $("ckPause").onclick=()=>{if(!CK.over&&CK.started)ckPauseCard()};
-  ckRenderRec();ckRenderShelf();ckRenderBaskets();ckTime();
+  ckEnsure(true);ckRenderPath();ckRenderShelf();ckRenderKit();ckTime();
   ckIntro();
   startMusic();
   CK.timer=setInterval(ckTick,1000);
 }
-function ckIntro(){
-  const L=CK.L,first=!store.get("ckPlayed",false),best=ckSave().s[CK.c]||0;
-  const how=first?`<div class="ckhowi"><span>👆${ckH(L.ings[0])}</span><b>➜</b><span>🧺</span><i></i><span>${ckH(L.ings[0])}${ckH(L.ings[0])}${ckH(L.ings[0])}</span><b>➜</b><span>${L.dish}</span><i></i><span>⏱️</span></div>`:"";
-  ckOverlay(`<div class="ckti"><div class="ckspot"><i class="rays"></i><span class="dish">${L.dish}</span><b class="cknum">${CK.c}</b></div>
-    <h2 class="endtitle">${L.name}</h2>${best?`<div class="ckstars sm">${ckStarsHtml(best)}</div>`:""}
-    <div class="ckorb">${L.ings.map((g,i)=>`<span style="animation-delay:${(i*.08).toFixed(2)}s">${ckH(g)}${g.need>1?`<sup>×${g.need}</sup>`:""}</span>`).join("")}</div>${how}
-    <button class="ckplay" id="ckGo" aria-label="${T("Dokun ve başla")}"><span>▶</span></button></div>`);
-  $("ckGo").onclick=()=>{store.set("ckPlayed",true);ckCloseOv();CK.paused=false;CK.started=true;CK.idle=0;tone(784,.08,"triangle");tone(1046,.12,"triangle",.1,.08)};
+function ckStep(){return CK.L.steps[CK.si]}
+function ckChip(z,i){
+  const cls=i<CK.si?"done":i===CK.si?"cur":"next";
+  let inner,badge="";
+  if(z.t==="ing"){inner=ckH(z.g);if(z.at!=="main")badge=`<em>${CK_ATE[z.at]}</em>`}
+  else if(z.t==="pour"){inner="🫗";badge=`<em>${CK_ATE[z.at]}</em>`}
+  else inner="🥄";
+  let dots="";
+  if(i===CK.si){const n=z.t==="ing"?z.need:z.t==="stir"?CK_STIR:0,k=z.t==="ing"?CK.cnt:CK.stir;
+    if(n)dots=`<span class="dots">${Array.from({length:n},(_,j)=>`<i class="${j<k?"on":""}"></i>`).join("")}</span>`}
+  return `<div class="ckstep ${cls}" data-i="${i}"><b>${i+1}</b>${inner}${badge}${dots}</div>`;
 }
-function ckOverlay(h){let o=$("ckOv");if(!o){o=document.createElement("div");o.id="ckOv";o.className="ckov";$("ckGame").appendChild(o)}o.innerHTML=h;o.hidden=false;return o}
-function ckCloseOv(){const o=$("ckOv");if(o)o.hidden=true}
-function ckRenderRec(){
-  const L=CK.L,done=L.ings.filter(g=>CK.got[g.k]>=g.need).length;
-  $("ckIngs").innerHTML=L.ings.map(g=>`<div class="ckchip${CK.got[g.k]>=g.need?" done":""}" data-k="${g.k}"><span class="ce">${ckH(g)}</span><span class="dots">${Array.from({length:g.need},(_,i)=>`<i class="${i<CK.got[g.k]?"on":""}"></i>`).join("")}</span></div>`).join("");
-  const p=$("ckPan");p.classList.toggle("p1",done>0&&done<L.ings.length/2);p.classList.toggle("p2",done>=L.ings.length/2);
+function ckRenderPath(){
+  const p=$("ckPath");if(!p)return;
+  p.innerHTML=CK.L.steps.map((z,i)=>ckChip(z,i)).join('<span class="ar">›</span>')+`<span class="ar">›</span><div class="ckstep fin">${CK.L.dish}</div>`;
+  const cur=p.querySelector(".ckstep.cur");if(cur){const l=cur.offsetLeft-p.clientWidth/2+cur.offsetWidth/2;try{p.scrollTo({left:l,behavior:"smooth"})}catch(e){p.scrollLeft=l}}
 }
 function ckRenderShelf(fresh){
-  const n=CK.L.V/3;let h="";
+  const n=CK.L.V/3,z=ckStep(),act=z&&z.t!=="ing";let h="";
   for(let r=0;r<3;r++){h+=`<div class="ckrow" style="--n:${n}">`;
-    for(let j=0;j<n;j++){const i=r*n+j,it=CK.shelf[i];h+=`<div class="ckslot">${it?`<span class="ckit${fresh&&fresh.has(i)?" pop":""}${CK.sel===i?" sel":""}" data-s="${i}">${ckH(it)}</span>`:""}</div>`}
+    for(let j=0;j<n;j++){const i=r*n+j,it=CK.shelf[i];h+=`<div class="ckslot">${it?`<span class="ckit${fresh&&fresh.has(i)?" pop":""}" data-s="${i}">${ckH(it)}</span>`:""}</div>`}
     h+="</div>"}
-  $("ckShelves").innerHTML=h;
+  const S2=$("ckShelves");S2.innerHTML=h;S2.classList.toggle("wait",!!act);
 }
-function ckRenderBaskets(){
-  $("ckBks").innerHTML=CK.baskets.map((b,bi)=>{const G=CK_G[b.g];
-    return `<div class="ckbk${b.items.length>=CK_CAP?" full":""}" data-b="${bi}" style="--bc:${G.c};--bd:${G.d}"><span class="tg">${G.e}</span><div class="ckbs">${Array.from({length:CK_CAP},(_,i)=>`<div class="bs">${b.items[i]?`<span class="ckit" data-bb="${bi}" data-bi="${i}">${ckH(b.items[i])}</span>`:""}</div>`).join("")}</div></div>`}).join("");
+// pseudo-random but stable spots inside a station
+const CK_SPOT=[[50,50],[30,38],[68,36],[34,66],[66,64],[50,28],[24,54],[76,52],[50,74],[40,48],[60,46],[46,60]];
+function ckRenderKit(){
+  const z=ckStep();
+  document.querySelectorAll("#ckKit .ckst").forEach(el=>{
+    const at=el.dataset.at,list=CK.st[at];
+    el.querySelector(".ckin").innerHTML=list.slice(-12).map((it,i)=>{const p=CK_SPOT[i%CK_SPOT.length];return it.fly?"":`<span style="left:${p[0]}%;top:${p[1]}%">${ckH(it)}</span>`}).join("");
+    const want=z&&(z.t==="pour"||z.t==="stir")&&z.at===at;
+    el.classList.toggle("glow",!!want);el.classList.toggle("tgt",!!(z&&z.t==="ing"&&z.at===at));
+    el.classList.toggle("stirring",!!(z&&z.t==="stir"&&z.at===at));
+  });
+  const sr=$("ckStir");if(sr){const on=z&&z.t==="stir";sr.hidden=!on;if(on)sr.innerHTML=Array.from({length:CK_STIR},(_,j)=>`<i class="${j<CK.stir?"on":""}"></i>`).join("")}
+  const main=document.querySelector("#ckKit .ckst.main");
+  if(main){const zs=z&&z.t==="stir"&&z.at!=="main";main.querySelector(".ckspoon").hidden=!(z&&z.t==="stir"&&z.at==="main");
+    if(zs){const t=document.querySelector(`#ckKit .ckst[data-at="${z.at}"]`);if(t&&!t.querySelector(".ckspoon")){const sp=document.createElement("span");sp.className="ckspoon";sp.textContent="🥄";t.appendChild(sp)}}
+    document.querySelectorAll("#ckKit .ckst:not(.main) .ckspoon").forEach(sp=>{if(!(zs&&sp.parentNode.dataset.at===z.at))sp.remove()});
+    if(zs){const t=document.querySelector(`#ckKit .ckst[data-at="${z.at}"]`);if(t&&sr&&sr.parentNode!==t)t.appendChild(sr)}
+    else if(sr&&sr.parentNode!==main)main.appendChild(sr);
+  }
 }
 function ckTime(){
   const t=Math.max(0,CK.time),el=$("ckTime");if(!el)return;
@@ -2808,92 +2917,113 @@ function ckTime(){
 }
 function ckTick(){
   if(!CKON||CK.over||CK.paused)return;
-  CK.idle++;if(CK.idle===6)ckHint();
+  CK.idle++;if(CK.idle===(CK.c===1?2:5))ckHint();
   if(CK.relax)return;
   CK.time--;ckTime();
   if(CK.time<=10&&CK.time>0)tone(CK.time<=5?990:880,.05,"square",.05);
   if(CK.time<=0)ckLose();
 }
-function ckAct(){CK.idle=0;document.querySelectorAll("#ckGame .ckit.hint").forEach(e=>e.classList.remove("hint"))}
-// Hint: a product whose basket already holds its twin, else an ingredient with the most copies in sight.
+function ckAct(){CK.idle=0;document.querySelectorAll("#ckGame .hint").forEach(e=>e.classList.remove("hint"))}
 function ckHint(){
-  let best=-1,score=-1;
-  CK.shelf.forEach((it,i)=>{if(!it)return;const b=CK.baskets.find(x=>x.g===it.g);const same=b.items.filter(x=>x.k===it.k).length;
-    const room=b.items.length<CK_CAP;const vis=CK.shelf.filter(x=>x&&x.k===it.k).length;
-    const sc=(room?10:0)+same*6+vis*2+(it.ing&&CK.got[it.k]<(CK.L.ings.find(g=>g.k===it.k)||{need:0}).need?3:0);if(sc>score){score=sc;best=i}});
-  const el=document.querySelector(`#ckShelves .ckit[data-s="${best}"]`);if(el)el.classList.add("hint");
+  const z=ckStep();if(!z)return;
+  if(z.t==="ing"){const i=CK.shelf.findIndex(x=>x&&x.k===z.g.k);const el=document.querySelector(`#ckShelves .ckit[data-s="${i}"]`);if(el)el.classList.add("hint")}
+  else{const el=document.querySelector(`#ckKit .ckst[data-at="${z.at}"]`);if(el)el.classList.add("hint")}
+}
+// Bring enough of the current ingredient onto the shelf (never a dead end).
+function ckEnsure(silent){
+  const z=ckStep();if(!z||z.t!=="ing")return null;
+  const left=z.need-CK.cnt,vis=CK.shelf.filter(x=>x&&x.k===z.g.k).length;let miss=left-vis;const fresh=new Set();
+  while(miss>0){const si=CK.stock.findIndex(x=>x.k===z.g.k);if(si<0)break;const it=CK.stock.splice(si,1)[0];
+    let slot=CK.shelf.indexOf(null);
+    if(slot<0){const cand=CK.shelf.map((x,i)=>[x,i]).filter(([x])=>x&&x.k!==z.g.k).sort((a,b)=>b[0].sid-a[0].sid);slot=cand[0][1];CK.stock.unshift(CK.shelf[slot])}
+    CK.shelf[slot]=it;fresh.add(slot);miss--}
+  if(!silent&&fresh.size)ckRenderShelf(fresh);
+  return fresh;
 }
 function ckRefill(i){
-  setTimeout(()=>{if(!CKON||CK.shelf[i]||!CK.stock.length)return;CK.shelf[i]=CK.stock.shift();ckRenderShelf(new Set([i]))},260);
+  setTimeout(()=>{if(!CKON||CK.over||CK.shelf[i]||!CK.stock.length)return;
+    const z=ckStep();let k=0;
+    if(z&&z.t==="ing"){const left=z.need-CK.cnt,vis=CK.shelf.filter(x=>x&&x.k===z.g.k).length;if(vis<left){const j=CK.stock.findIndex(x=>x.k===z.g.k);if(j>=0)k=j}}
+    CK.shelf[i]=CK.stock.splice(k,1)[0];ckRenderShelf(new Set([i]))},230);
 }
 function ckFlash(cls,el){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function ckPut(si,bi){
-  if(CK.over||CK.paused)return;
-  const it=CK.shelf[si],b=CK.baskets[bi];if(!it||!b)return;ckAct();CK.sel=null;
-  const bel=document.querySelector(`#ckBks .ckbk[data-b="${bi}"]`);
-  if(it.g!==b.g||b.items.length>=CK_CAP){
-    sfx.bad();buzz(60);ckFlash("no",bel);
-    if(it.g!==b.g&&!CK.relax){CK.time=Math.max(0,CK.time-3);ckTime();ckFlash("pen",$("ckTime"));
-      const r=bel.getBoundingClientRect();floatText(r.left+r.width/2,r.top,"⏱️−3");if(CK.time<=0){ckLose();return}}
-    ckRenderShelf();return}
-  CK.shelf[si]=null;b.items.push(it);sfx.drop();buzz(12);
-  ckRenderShelf();ckRenderBaskets();ckRefill(si);
-  const same=b.items.filter(x=>x.k===it.k);
-  if(same.length>=3){
-    let n=0;b.items=b.items.filter(x=>!(x.k===it.k&&n++<3));
-    setTimeout(()=>ckClear(bi,it),160);
-  }
+function ckStEl(at){return document.querySelector(`#ckKit .ckst[data-at="${at}"]`)}
+function ckTap(i){
+  if(CK.over||CK.paused||!CK.started||CK.busy)return;
+  const it=CK.shelf[i],z=ckStep();if(!it||!z)return;ckAct();
+  const el=document.querySelector(`#ckShelves .ckit[data-s="${i}"]`);
+  if(z.t!=="ing"){tone(330,.05,"triangle");ckFlash("nudge",ckStEl(z.at));ckFlash("wig",el);return}
+  if(it.k!==z.g.k){
+    sfx.bad();buzz(60);ckFlash("no",el);CK.combo=0;ckCombo();
+    if(!CK.relax){CK.time=Math.max(0,CK.time-3);ckTime();ckFlash("pen",$("ckTime"));
+      const r=el.getBoundingClientRect();floatText(r.left+r.width/2,r.top,"⏳ −3");if(CK.time<=0){ckLose();return}}
+    return}
+  // correct
+  const now=Date.now();CK.combo=now-CK.lastT<1700?CK.combo+1:1;CK.lastT=now;
+  CK.shelf[i]=null;CK.cnt++;
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,tgt=ckStEl(z.at);
+  sfx.pick();buzz(12);
+  CK.st[z.at].push(it);it.fly=1;
+  flyTo(x,y,tgt,it.e,()=>{it.fly=0;ckRenderKit();ckFlash("plop",tgt);
+    if(z.at==="board"){tone(1200,.03,"square",.05);tone(1000,.03,"square",.05,.07)}else if(z.at==="bowl")tone(700,.06,"sine",.08);else{noise&&ac&&noise(ac.currentTime,.25,.04,2500)}
+  });ckFxIcon(it);
+  ckRenderShelf();ckRefill(i);
+  if(CK.combo>=3){ckCombo();if(CK.combo%3===0&&!CK.relax){CK.time=Math.min(CK.max,CK.time+2);ckTime();floatText(x,y-30,"🔥 +2",true)}}
+  if(CK.cnt>=z.need){CK.busy=true;burst(x,y,it.ic?"✨":it.e,10);sfx.clear(1);setTimeout(ckNext,260)}
+  else ckRenderPath();
 }
-function ckClear(bi,it){
-  const bel=document.querySelector(`#ckBks .ckbk[data-b="${bi}"]`);ckRenderBaskets();
-  const b2=document.querySelector(`#ckBks .ckbk[data-b="${bi}"]`)||bel;ckFlash("clr",b2);
-  const r=b2.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  burst(x,y,it.ic?"✨":it.e,12);sfx.clear(1);buzz([20,30,20]);
-  const g=CK.L.ings.find(z=>z.k===it.k);
-  if(g&&CK.got[g.k]<g.need){
-    CK.got[g.k]++;sfx.ching();
-    const chip=document.querySelector(`#ckIngs .ckchip[data-k="${g.k}"]`);
-    flyTo(x,y,chip,it.e,()=>{ckRenderRec();const c2=document.querySelector(`#ckIngs .ckchip[data-k="${g.k}"]`);if(c2)ckFlash("tick",c2);ckFlash("sizzle",$("ckPan"));
-      if(CK.L.ings.every(z=>CK.got[z.k]>=z.need))ckWin()});ckFxIcon(it);
-  }else if(!CK.relax){CK.time=Math.min(CK.max,CK.time+2);ckTime();floatText(x,r.top,"⏱️+2",true)}
+function ckCombo(){const c=$("ckCombo");if(!c)return;if(CK.combo>=3){c.hidden=false;c.textContent="🔥×"+CK.combo;ckFlash("pump",c)}else c.hidden=true}
+function ckStation(at){
+  if(CK.over||CK.paused||!CK.started||CK.busy)return;
+  const z=ckStep();if(!z)return;ckAct();const el=ckStEl(at);
+  if(z.t==="pour"&&z.at===at){
+    CK.busy=true;const src=CK.st[at].slice(),main=ckStEl("main");ckFlash("tip",el);sfx.bag();
+    const r=el.getBoundingClientRect();
+    src.forEach((it,j)=>setTimeout(()=>{flyTo(r.left+r.width/2,r.top+r.height/2,main,it.e);ckFxIcon(it)},j*55));
+    CK.st[at]=[];ckRenderKit();
+    setTimeout(()=>{CK.st.main.push(...src);ckFlash("plop",main);ckRenderKit();ckNext()},src.length*55+600);
+    return}
+  if(z.t==="stir"&&z.at===at){
+    CK.stir++;tone(500+CK.stir*90,.07,"triangle",.09);buzz(15);
+    const sp=el.querySelector(".ckspoon");if(sp)ckFlash("spin",sp);ckFlash("swirl",el.querySelector(".ckin"));
+    if(CK.stir>=CK_STIR){CK.busy=true;const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"✨",10);sfx.clear(2);setTimeout(ckNext,250)}
+    ckRenderKit();ckRenderPath();return}
+  tone(300,.05,"triangle");
 }
-function ckBack(bi,i){
-  if(CK.over||CK.paused)return;
-  const b=CK.baskets[bi],it=b&&b.items[i];if(!it)return;ckAct();
-  b.items.splice(i,1);const e=CK.shelf.indexOf(null);
-  if(e>=0)CK.shelf[e]=it;else CK.stock.unshift(it);
-  tone(520,.05,"triangle");ckRenderBaskets();ckRenderShelf(e>=0?new Set([e]):null);
+function ckNext(){
+  if(CK.over)return;
+  CK.si++;CK.cnt=0;CK.stir=0;CK.busy=false;
+  if(CK.si>=CK.L.steps.length){ckRenderPath();ckRenderKit();ckWin();return}
+  const z=ckStep();tone(880,.06,"triangle",.08);tone(1175,.08,"triangle",.08,.07);
+  ckRenderPath();ckRenderKit();ckRenderShelf(ckEnsure(true));
+  if(z.t!=="ing"){const el=ckStEl(z.at);ckFlash("pump",el)}
 }
-// Drag with a finger (ghost follows), or tap a product and then a basket. Tap a basket product to put it back.
-(function(){
-  let g=null;
-  function bkAt(x,y){const el=document.elementFromPoint(x,y);const b=el&&el.closest&&el.closest("#ckBks .ckbk");return b?+b.dataset.b:-1}
-  function hov(bi){document.querySelectorAll("#ckBks .ckbk").forEach(b=>b.classList.toggle("hov",+b.dataset.b===bi))}
-  document.addEventListener("pointerdown",e=>{
-    if(!CKON||CK.over||CK.paused)return;const t=e.target;if(!t.closest||!t.closest("#ckGame"))return;
-    const it=t.closest(".ckit");
-    if(it&&it.dataset.s!=null){g={s:+it.dataset.s,el:it,x:e.clientX,y:e.clientY,drag:false,id:e.pointerId};e.preventDefault();return}
-    if(it&&it.dataset.bb!=null){ckBack(+it.dataset.bb,+it.dataset.bi);return}
-    const bk=t.closest(".ckbk");if(bk&&CK.sel!=null){ckPut(CK.sel,+bk.dataset.b);return}
-    if(CK.sel!=null){CK.sel=null;ckRenderShelf()}
-  },{passive:false});
-  document.addEventListener("pointermove",e=>{
-    if(!g||e.pointerId!==g.id)return;
-    if(!g.drag&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>8){g.drag=true;CK.sel=null;
-      document.querySelectorAll("#ckShelves .ckit.sel").forEach(x=>x.classList.remove("sel"));
-      g.el.classList.add("lift");g.gh=document.createElement("div");g.gh.className="ckghost";g.gh.innerHTML=CK.shelf[g.s]?ckH(CK.shelf[g.s]):"";document.body.appendChild(g.gh);sfx.pick()}
-    if(g.drag){g.gh.style.left=e.clientX+"px";g.gh.style.top=e.clientY+"px";hov(bkAt(e.clientX,e.clientY))}
-  });
-  function end(e){
-    if(!g||e.pointerId!==g.id)return;const G=g;g=null;
-    if(G.gh)G.gh.remove();hov(-1);
-    if(!CKON||CK.over||CK.paused){ckRenderShelf();return}
-    if(G.drag){const bi=bkAt(e.clientX,e.clientY);if(bi>=0)ckPut(G.s,bi);else{G.el.classList.remove("lift");tone(330,.04,"triangle")}return}
-    if(CK.sel===G.s){CK.sel=null;ckRenderShelf();return}
-    CK.sel=G.s;sfx.pick();ckAct();ckRenderShelf();
-  }
-  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",e=>{if(g&&e.pointerId===g.id){if(g.gh)g.gh.remove();hov(-1);g=null;if(CKON)ckRenderShelf()}});
-})();
+// Tap a product on the shelf; tap the board / bowl / vessel for pour and stir steps.
+document.addEventListener("pointerdown",e=>{
+  if(!CKON||CK.over||CK.paused)return;const t=e.target;if(!t.closest||!t.closest("#ckGame"))return;
+  if(t.closest("#ckOv"))return;
+  const it=t.closest(".ckit");if(it&&it.dataset.s!=null){e.preventDefault();ckTap(+it.dataset.s);return}
+  const st=t.closest(".ckst");if(st){e.preventDefault();ckStation(st.dataset.at)}
+},{passive:false});
+function ckIntro(){
+  const L=CK.L,best=ckSave().s[CK.c]||0,ings=[];L.steps.forEach(z=>{if(z.t==="ing"&&!ings.includes(z.g))ings.push(z.g)});
+  const D=.45,end=ings.length*D+.4;
+  const drops=ings.map((g,i)=>{const p=CK_SPOT[i%CK_SPOT.length];return `<span class="ckdrop" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*D+.3).toFixed(2)}s">${ckH(g)}</span>`}).join("");
+  const path=L.steps.map((z,i)=>{let inner=z.t==="ing"?ckH(z.g):z.t==="pour"?"🫗":"🥄",b=z.t!=="stir"&&z.at!=="main"?`<em>${CK_ATE[z.at]}</em>`:"";
+    return `<div class="ckstep" style="animation-delay:${(.15+i*.06).toFixed(2)}s"><b>${i+1}</b>${inner}${b}</div>`}).join("");
+  const sp=[[8,22],[84,18],[12,46],[86,44],[50,12]].map(([x,y],i)=>`<span class="spk" style="left:${x}%;top:${y}%;animation-delay:${i*.3}s">✨</span>`).join("");
+  ckOverlay(`<div class="ckss" id="ckSS"><i class="rays"></i><div class="tiles"></div><div class="counter"></div>${sp}
+    <div class="ckbadge"><span>${CK.c}</span>${L.name}</div>${best?`<div class="ckstars sm">${ckStarsHtml(best)}</div>`:""}
+    <span class="ckdish" style="animation-delay:${end.toFixed(2)}s">${L.dish}</span>
+    <div class="ckvs ${L.vessel}">${drops}</div>
+    <div class="ckspath">${path}</div>
+    <button class="ckplay" id="ckGo" aria-label="${T("Dokun ve başla")}" style="animation-delay:0s,${end.toFixed(2)}s"><span>▶</span></button></div>`);
+  ings.forEach((g,i)=>setTimeout(()=>{if(!CK.started&&$("ckSS"))tone(520+i*70,.06,"triangle",.07)},(i*D+.3+.55)*1000));
+  setTimeout(()=>{if(!CK.started&&$("ckSS")){tone(784,.1,"triangle",.09);tone(1046,.16,"triangle",.09,.1)}},(end+.3)*1000);
+  $("ckGo").onclick=()=>{store.set("ckPlayed",true);ckCloseOv();CK.paused=false;CK.started=true;CK.idle=0;tone(784,.08,"triangle");tone(1046,.12,"triangle",.1,.08);ckRenderKit();const z=ckStep();if(z&&z.t!=="ing")ckFlash("pump",ckStEl(z.at))};
+}
+function ckOverlay(h){let o=$("ckOv");if(!o){o=document.createElement("div");o.id="ckOv";o.className="ckov";$("ckGame").appendChild(o)}o.innerHTML=h;o.hidden=false;o.classList.toggle("bare",h.indexOf('class="ckss"')>=0);return o}
+function ckCloseOv(){const o=$("ckOv");if(o)o.hidden=true}
 function ckPauseCard(){
   CK.paused=true;
   ckOverlay(`<div class="card"><h2 class="endtitle">${T("Mola")}</h2><div class="ckbig" style="font-size:56px">${CK.L.dish}</div><button class="btn" id="ckRes">${T("Devam et")}</button>
@@ -2903,24 +3033,25 @@ function ckPauseCard(){
 }
 function ckExit(){clearInterval(CK.timer);CK.over=true;CKON=false;$("ckGame").hidden=true;$("ckGame").innerHTML="";showStart()}
 function ckWin(){
-  if(CK.over)return;CK.over=true;clearInterval(CK.timer);CK.sel=null;
-  const fr=CK.time/CK.max,st=CK.relax?1:fr>=.45?3:fr>=.2?2:1;
+  if(CK.over)return;CK.over=true;clearInterval(CK.timer);
+  const fr=CK.time/CK.max,st=CK.relax?1:fr>=.4?3:fr>=.18?2:1;
   const sv=ckSave(),first=!sv.s[CK.c];sv.s[CK.c]=Math.max(sv.s[CK.c]||0,st);if(CK.c>=sv.u)sv.u=CK.c+1;store.set("ck",sv);
   const coin=first?10+st*10:5;addCoins(coin);
-  const pan=$("ckPan"),pr=pan.getBoundingClientRect();
-  document.querySelectorAll("#ckIngs .ckchip").forEach((c,i)=>{const r=c.getBoundingClientRect();setTimeout(()=>{flyTo(r.left+r.width/2,r.top+r.height/2,pan,"");const f=$("fx").lastElementChild;if(f&&f.classList.contains("fly"))f.innerHTML=c.querySelector(".ce").innerHTML},i*90)});
-  setTimeout(()=>{pan.classList.add("cooked");sfx.win();burst(pr.left+pr.width/2,pr.top+pr.height/2,CK.L.dish,22);confetti(70);buzz([30,40,30,40,60])},700);
+  const main=ckStEl("main"),pr=main.getBoundingClientRect();
+  setTimeout(()=>{main.classList.add("cooked");const d=document.createElement("span");d.className="ckdone";d.textContent=CK.L.dish;main.appendChild(d);
+    sfx.win();burst(pr.left+pr.width/2,pr.top+pr.height/2,CK.L.dish,22);confetti(70);buzz([30,40,30,40,60])},300);
   setTimeout(()=>{
     ckOverlay(`<div class="card"><p class="ckpre">${T("Bölüm {n}",{n:CK.c})}</p><div class="ckbig">${CK.L.dish}</div><h2 class="endtitle">${T("{x} hazır!",{x:CK.L.name})}</h2>
-      <div class="ckstars">${ckStarsHtml(st)}</div><p class="ckcoin">🪙 +${coin}</p><button class="btn" id="ckNext">${T("Sonraki tarif")} · ${ckRec(CK.c+1)[0]}</button>
+      <div class="ckstars">${ckStarsHtml(st)}</div><p class="ckcoin">🪙 +${coin}</p><button class="btn" id="ckNext">▶ ${ckRec(CK.c+1)[0]}</button>
       <div class="icons"><button class="ib t4" id="ckRe" aria-label="${T("Yeniden başla")}"><span>🔄</span></button><button class="ib t1" id="ckBk" aria-label="${T("Yemek tarifleri")}"><span>📖</span></button><button class="ib t2" id="ckHome" aria-label="${T("Ana ekran")}"><span>🏠</span></button></div></div>`);
     $("ckNext").onclick=()=>ckStart(CK.c+1);$("ckRe").onclick=()=>ckStart(CK.c);$("ckBk").onclick=()=>{ckExit();ckOpenBook()};$("ckHome").onclick=ckExit;
-  },2100);
+  },1900);
 }
 function ckLose(){
   if(CK.over)return;CK.over=true;clearInterval(CK.timer);ckTime();sfx.lose();buzz([80,60,80]);
-  ckOverlay(`<div class="card"><h2 class="endtitle">⏱️ ${T("Süre doldu")}</h2><div class="ckbig" style="filter:grayscale(.7);opacity:.6">${CK.L.dish}</div>
-    <div class="ckgrid">${CK.L.ings.map(g=>`<div class="${CK.got[g.k]>=g.need?"got":"miss"}"><span>${ckH(g)}</span></div>`).join("")}</div>
+  const chips=CK.L.steps.map((z,i)=>{const inner=z.t==="ing"?ckH(z.g):z.t==="pour"?"🫗":"🥄";return `<div class="ckstep ${i<CK.si?"done":i===CK.si?"cur":"next"}"><b>${i+1}</b>${inner}</div>`}).join("");
+  ckOverlay(`<div class="card"><h2 class="endtitle">⏱️</h2><div class="ckbig" style="filter:grayscale(.7);opacity:.6">${CK.L.dish}</div>
+    <div class="cklpath">${chips}</div>
     <button class="btn" id="ckRe2">🔄 ${T("Tekrar dene")}</button>
     <div class="icons"><button class="ib t1" id="ckBk" aria-label="${T("Yemek tarifleri")}"><span>📖</span></button><button class="ib t2" id="ckHome" aria-label="${T("Ana ekran")}"><span>🏠</span></button></div></div>`);
   $("ckRe2").onclick=()=>ckStart(CK.c);$("ckBk").onclick=()=>{ckExit();ckOpenBook()};$("ckHome").onclick=ckExit;
@@ -2928,7 +3059,7 @@ function ckLose(){
 $("ckBtn").onclick=()=>{tone(1,.01);startMusic();ckOpenBook()};
 $("ckClose").onclick=()=>{$("ovCook").hidden=true};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&CKON&&!CK.over&&CK.started&&!CK.paused)ckPauseCard()});
-window.RAF_CK=()=>CK;window.RAF_CKT={put:(a,b)=>ckPut(a,b),back:(a,b)=>ckBack(a,b),start:c=>ckStart(c)}; // hooks for automated tests
+window.RAF_CK=()=>CK;window.RAF_CKT={tap:i=>ckTap(i),station:a=>ckStation(a),start:c=>ckStart(c)}; // hooks for automated tests
 $("dailyBtn").onclick=()=>{$("ovStart").hidden=true;tone(1,.01);startMusic();newGame(0,"daily")};
 const savedLevel=store.get("level",1);
 showStart();
