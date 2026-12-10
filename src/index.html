@@ -1030,6 +1030,110 @@ body{font-weight:500}
 .ckspath{position:absolute;left:10px;right:10px;top:72%;display:flex;flex-wrap:wrap;justify-content:center;gap:9px 7px}
 .ckspath .ckstep{background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(158,106,54,.6);animation:ckpopin .4s cubic-bezier(.2,.9,.3,1.4) both}
 .ckss .ckplay{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0 0 0 -46px;width:92px;height:92px;animation:ckpulse 1.2s ease-in-out infinite,ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
+
+/* v36: colourful kitchen, stove, oven, knife */
+#ckGame{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%),repeating-conic-gradient(#FFD9E6 0 25%,#FFF5F9 0 50%) 0 0/38px 38px}
+.ckbunt{flex:none;display:flex;justify-content:space-between;height:15px;margin:-8px 4px -6px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.12))}
+.ckbunt i{width:6.2%;height:15px;clip-path:polygon(0 0,100% 0,50% 100%);animation:ckflag 2.4s ease-in-out infinite;transform-origin:50% 0}
+.ckbunt i:nth-child(odd){animation-delay:-1.2s}
+@keyframes ckflag{50%{transform:rotate(6deg)}}
+#ckShelves .ckrow:nth-child(1){background:linear-gradient(180deg,#FFF6C9,#FFE27A)}
+#ckShelves .ckrow:nth-child(2){background:linear-gradient(180deg,#DDF9E8,#9FE9C1)}
+#ckShelves .ckrow:nth-child(3){background:linear-gradient(180deg,#E1EEFF,#AECDFF)}
+.ckpath{box-shadow:0 4px 0 #F3B8CC,0 8px 18px rgba(200,60,110,.12)}
+.ckstep.t-pour{background:#DDEFFF}.ckstep.t-stir{background:#EEE3FF}.ckstep.t-fire{background:#FFE2CC}.ckstep.t-oven{background:#FFDCD8}
+.ckstep.done{background:#B3F1BE}
+.ckstep svg.ckovi{width:1.05em;height:1.05em;display:block}
+.ckkit{position:relative}
+.ckkit::before{content:"";position:absolute;left:-14px;right:-14px;top:42%;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#FF9F45 0 9px,#E8792A 9px 13px,#D9A066 13px,#B57A43);box-shadow:0 -3px 8px rgba(120,60,20,.15);z-index:0}
+.ckkit>*{z-index:1}
+.ckkit>.ckst.main{z-index:2}
+.ckst.main.pan{background:radial-gradient(circle at 50% 45%,#5B6068 0 52%,#E8463A 53% 63%,transparent 64%)}
+.ckst.main.pan::after{background:#B8322A}
+.ckst.main.pot{background:linear-gradient(180deg,#52D6C9,#2A9D92);box-shadow:0 5px 0 #1C6E66,inset 0 10px 0 #1F6B63}
+.ckst.main.pot::before,.ckst.main.pot::after{background:#1C6E66}
+.ckst.main.tray{border-radius:16px;aspect-ratio:1.3;background:linear-gradient(180deg,#FFB061,#E9822E);box-shadow:0 5px 0 #B85F1A,inset 0 0 0 6px #FFCB8E}
+.ckst.main.tray .ckin{inset:16%}
+.ckst.glow.main.tray::before{border-radius:20px}
+/* stove under the pan / pot */
+.ckstove{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:min(44%,168px);height:calc(100% + 6px);border-radius:24px;background:radial-gradient(circle at 50% 46%,#2A2D33 0 26%,#565C66 27% 30%,#3B4048 31%),linear-gradient(#4A5059,#30343A);box-shadow:0 6px 0 #1E2125,inset 0 3px 0 rgba(255,255,255,.12);cursor:pointer}
+.ckstove.pot{height:30%;border-radius:14px;background:linear-gradient(#4A5059,#30343A)}
+.ckstove b{position:absolute;bottom:6px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#D5D9DF);box-shadow:0 2px 0 #8A9099}
+.ckstove b:nth-child(1){left:8px}.ckstove b:nth-child(2){right:8px}
+.ckstove b::after{content:"";position:absolute;left:7px;top:2px;width:2px;height:7px;border-radius:1px;background:#E2483A;transition:transform .3s;transform-origin:1px 6px}
+#ckKit.lit .ckstove b::after{transform:rotate(-70deg)}
+#ckKit.lit .ckstove{background:radial-gradient(circle at 50% 46%,#FF7A2A 0 22%,#7A2E12 27% 30%,#3B4048 31%),linear-gradient(#4A5059,#30343A)}
+#ckKit.lit .ckstove.pot{background:linear-gradient(#4A5059,#30343A);box-shadow:0 6px 0 #1E2125,0 -6px 16px rgba(255,120,30,.6)}
+/* flames */
+.ckfire{position:absolute;inset:0;pointer-events:none;display:none;z-index:-0}
+#ckKit.lit .ckfire,.ckvs .ckfire{display:block;animation:ckfirein .45s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes ckfirein{from{transform:scale(.6);opacity:0}}
+.ckfire i{position:absolute;left:50%;top:50%;width:13%;height:19%;margin:-9.5% 0 0 -6.5%;transform:rotate(var(--a)) translateY(-272%)}
+.ckfire i::before{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 50%/68% 68% 32% 32%;background:radial-gradient(circle at 50% 72%,#FFF7B0 0 18%,#FFC23A 42%,#FF6A1F 72%,rgba(255,80,20,0) 76%);transform-origin:50% 100%;animation:ckflick .3s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -.07s)}
+@keyframes ckflick{from{transform:scale(1.05,.78)}to{transform:scale(.88,1.18)}}
+.pot .ckfire i{left:calc(10% + var(--k) * 11%);top:auto;bottom:-24%;margin:0;width:10%;height:20%;transform:none}
+.tray .ckfire,.plate .ckfire{display:none!important}
+#ckKit.lit .ckst.main{filter:drop-shadow(0 0 10px rgba(255,120,30,.5))}
+#ckKit.ignite{animation:ckign .5s}
+@keyframes ckign{30%{transform:translateY(-3px) scale(1.02)}}
+/* steam */
+.cksteam{position:absolute;left:28%;right:28%;top:-16%;height:60%;pointer-events:none;display:none;z-index:3}
+#ckKit.lit .cksteam,.ckst.main.baked .cksteam,.ckst.main.cooked .cksteam{display:block}
+.cksteam i{position:absolute;bottom:0;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(3px);opacity:0;animation:cksteam 2.1s ease-out infinite}
+.cksteam i:nth-child(1){left:0}.cksteam i:nth-child(2){left:38%;animation-delay:.7s}.cksteam i:nth-child(3){left:74%;animation-delay:1.4s}
+@keyframes cksteam{0%{transform:translateY(18px) scale(.4);opacity:0}30%{opacity:.85}100%{transform:translateY(-52px) scale(1.7);opacity:0}}
+.ckst.main.puff .cksteam i{animation-duration:.9s}
+.ckst.main.baked .ckin,.ckst.main.cooked.baked .ckin{filter:sepia(.35) saturate(1.5) brightness(1.05)}
+.ckst.main.inoven{opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s}
+.ckst.main.baked{animation:ckplop .4s}
+/* knife on the board */
+.ckst.board .ckse{display:none}
+.ckknife{position:absolute;right:-8%;top:-8%;width:78%;z-index:3;pointer-events:none;transform-origin:90% 50%;transform:rotate(10deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.ckknife svg{display:block;width:100%;height:auto}
+.ckknife.chop{animation:ckchop .66s ease-in}
+@keyframes ckchop{0%,33%,66%{transform:rotate(28deg) translateY(-4px)}16%,50%,83%{transform:rotate(-3deg) translateY(30px)}100%{transform:rotate(10deg)}}
+.ckst .ckin span.cut{display:flex;align-items:center;gap:0}
+.ckst .ckin span.cut i{font-style:normal;font-size:.8em;margin:0 -2px;display:inline-block}
+.ckst .ckin span.cut i:nth-child(1){transform:rotate(-24deg) translate(2px,3px)}
+.ckst .ckin span.cut i:nth-child(3){transform:rotate(28deg) translate(-2px,-2px)}
+.ckst.board{background:linear-gradient(180deg,#F6D7A6,#D9A668);box-shadow:0 5px 0 #A06C38,inset 0 0 0 4px rgba(255,255,255,.3)}
+.ckst.bowl{background:linear-gradient(180deg,#E8F4FF,#7FB2F0);box-shadow:0 5px 0 #4C7FC4,inset 0 8px 0 rgba(255,255,255,.65)}
+/* stirring: the spoon circles round */
+.ckspoon{transform:translate(-50%,-50%) rotate(0deg) translateX(20px) rotate(-30deg)}
+.ckspoon.spin{animation:ckorbit .45s ease-in-out}
+@keyframes ckorbit{from{transform:translate(-50%,-50%) rotate(0deg) translateX(20px) rotate(-30deg)}to{transform:translate(-50%,-50%) rotate(360deg) translateX(20px) rotate(-30deg)}}
+.ckin.swirl{animation:ckswirl .45s ease-in-out}
+@keyframes ckswirl{to{transform:rotate(360deg)}}
+/* the oven */
+.ckoven{position:absolute;z-index:6;width:min(180px,50vw);transform:translate(-50%,-62%) scale(.2);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.35),opacity .2s;pointer-events:none}
+.ckoven.in{transform:translate(-50%,-62%) scale(1);opacity:1}
+.ckoven.out{transform:translate(-50%,-62%) scale(.3);opacity:0}
+.obody{background:linear-gradient(180deg,#FF7A66,#E2483A);border-radius:22px;padding:8px 10px 12px;box-shadow:0 7px 0 #A82F25,0 14px 26px rgba(0,0,0,.28)}
+.otop{display:flex;align-items:center;gap:8px;height:22px;padding:0 4px 6px}
+.otop i{width:14px;height:14px;border-radius:50%;background:#FFE08A;box-shadow:inset 0 -2px 0 #E0B24A}
+.odial{margin-left:auto;width:20px;height:20px;border-radius:50%;background:#fff;position:relative;box-shadow:0 2px 0 #B8392D}
+.odial::after{content:"";position:absolute;left:8.5px;top:2px;width:3px;height:8px;background:#E2483A;border-radius:2px;transform-origin:1.5px 8px}
+.ckoven.shut .odial::after{animation:ckdial 1.8s linear}
+@keyframes ckdial{to{transform:rotate(360deg)}}
+.owin{position:relative;height:104px;border-radius:14px;background:#2B1D1D;overflow:hidden;perspective:320px;box-shadow:inset 0 0 0 4px #5A3B34}
+.oin{position:absolute;inset:12px 16px;font-size:22px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;transform:translateY(70px);transition:transform .4s ease-out .1s}
+.oin span{position:absolute;transform:translate(-50%,-50%)}
+.oin span.cut{display:flex}.oin span.cut i{font-style:normal;font-size:.62em}
+.ckoven.in .oin{transform:none}
+.ckoven.shut .owin{background:radial-gradient(circle at 50% 62%,#FFB347,#E2621B 70%,#7A2A10);animation:ckheat .45s ease-in-out infinite alternate}
+@keyframes ckheat{to{filter:brightness(1.3)}}
+.odoor{position:absolute;inset:0;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1));box-shadow:inset 0 0 0 5px #F4F4F4,inset 0 0 0 8px #C9C9C9;transform-origin:50% 100%;transform:rotateX(-82deg);transition:transform .35s ease-in}
+.odoor::after{content:"";position:absolute;left:30%;right:30%;top:8px;height:7px;border-radius:4px;background:#EDEDED}
+.ckoven.shut .odoor{transform:none}
+.ckoven.done .oin{filter:sepia(.35) saturate(1.5) brightness(1.05)}
+.ckoven.done .owin{background:radial-gradient(circle at 50% 60%,#FFE7B8,#FFC277)}
+/* start screen */
+.ckvs.pan{background:radial-gradient(circle at 50% 45%,#55595F 0 50%,#E8463A 51% 60%,transparent 61%)}
+.ckvs.pan::after{background:#B8322A}
+.ckvs.pot{background:linear-gradient(180deg,#52D6C9,#2A9D92);box-shadow:0 8px 0 #1C6E66,inset 0 14px 0 #1F6B63}
+.ckvs.tray{transform:translate(-50%,-50%);border-radius:24px;aspect-ratio:1.3;background:linear-gradient(180deg,#FFB061,#E9822E);box-shadow:0 7px 0 #B85F1A,inset 0 0 0 8px #FFCB8E}
+.ckvs .ckfire i{width:12%;height:17%;transform:rotate(var(--a)) translateY(-300%)}
+.ckvs.pot .ckfire i{transform:none;bottom:-22%}
 </style>
 </head>
 <body>
@@ -2789,23 +2893,97 @@ function ckFxIcon(g){if(!g.ic)return;const f=$("fx").lastElementChild;if(f&&f.cl
 function ckIng(n){const ic=CK_SVG[n]?n:null;const p=PRODUCTS.find(x=>x[1]===n);if(p)return {e:p[0],ic,k:n,n:p[3],g:ckGroup(p[2]),ing:1};const x=CK_NEW[n];return {e:x[0],ic,k:n,n:T(n),g:ckGroup(x[1]),ing:1}}
 // v35: steps in real cooking order. Ingredient name, "/k" = goes to the chopping board, "/c" = goes to the mixing bowl,
 // "*k" / "*c" = tip the board / bowl into the vessel, "~" = stir the vessel. Vessel: pan, pot or plate.
-const CK_REC=[
-  ["🍳","Menemen","pan",["Tereyağı","Biber/k","Domates/k","*k","~","Pul biber","Yumurta/c","*c","~"]],
-  ["🍽️","Carbonara","pot",["Makarna","Guanciale/k","*k","Yumurta/c","Pecorino/c","Karabiber/c","*c","~"]],
-  ["🥡","Pad Thai","pan",["Erişte","Karides","Yumurta/c","*c","~","Soya filizi","Fıstık/k","*k","Misket limonu"]],
-  ["🍕","Pizza Margherita","plate",["Un/c","Tuz/c","*c","Domates/k","*k","Mozzarella","Fesleğen"]],
+const CK_REC=[ // "^" = light the stove, "#" = bake in the oven
+  ["🍳","Menemen","pan",["^","Tereyağı","Biber/k","Domates/k","*k","~","Pul biber","Yumurta/c","*c","~"]],
+  ["🍽️","Carbonara","pot",["^","Makarna","Guanciale/k","*k","Yumurta/c","Pecorino/c","Karabiber/c","*c","~"]],
+  ["🥡","Pad Thai","pan",["^","Erişte","Karides","Yumurta/c","*c","~","Soya filizi","Fıstık/k","*k","Misket limonu"]],
+  ["🍕","Pizza Margherita","tray",["Un/c","Tuz/c","~c","*c","Domates/k","*k","Mozzarella","Fesleğen","#"]],
   ["🥑","Guacamole","plate",["Avokado/k","*k","Misket limonu","~","Soğan/k","Acı biber/k","Domates/k","*k","~"]],
-  ["🥣","Mercimek çorbası","pot",["Tereyağı","Soğan/k","Havuç/k","*k","Kırmızı mercimek","~","Limon"]],
+  ["🥣","Mercimek çorbası","pot",["^","Tereyağı","Soğan/k","Havuç/k","*k","Kırmızı mercimek","~","Limon"]],
   ["🍣","Suşi","plate",["Pirinç","Balık/k","Salatalık/k","*k","Karides"]],
-  ["🌮","Taco","pan",["Kıyma","Soğan/k","Acı biber/k","*k","~","Mısır tortillası","Domates/k","*k","Misket limonu"]],
-  ["🥞","Pankek","pan",["Un/c","Yumurta/c","Süt/c","~c","Tereyağı","*c","Bal"]],
-  ["🍔","Hamburger","pan",["Kıyma","Kaşar peyniri","Ekmek","Marul/k","Domates/k","Soğan/k","*k"]],
-  ["🥟","Mantı","pot",["Un/c","Kıyma/c","Soğan/c","*c","Sarımsak/c","Yoğurt/c","*c","Tereyağı"]],
-  ["🥘","Türlü","pot",["Soğan/k","Sarımsak/k","*k","~","Patlıcan/k","Biber/k","Patates/k","*k","Domates","~"]],
+  ["🌮","Taco","pan",["^","Kıyma","Soğan/k","Acı biber/k","*k","~","Mısır tortillası","Domates/k","*k","Misket limonu"]],
+  ["🥞","Pankek","pan",["Un/c","Yumurta/c","Süt/c","~c","^","Tereyağı","*c","Bal"]],
+  ["🍔","Hamburger","pan",["^","Kıyma","Kaşar peyniri","Ekmek","Marul/k","Domates/k","Soğan/k","*k"]],
+  ["🥟","Mantı","pot",["Un/c","Kıyma/c","Soğan/c","*c","^","Sarımsak/c","Yoğurt/c","*c","Tereyağı"]],
+  ["🥘","Türlü","pot",["^","Soğan/k","Sarımsak/k","*k","~","Patlıcan/k","Biber/k","Patates/k","*k","Domates","~","#"]],
   ["🥗","Sezar salata","plate",["Marul/k","*k","Ekmek","Yumurta/c","Sarımsak/c","Limon/c","*c","Parmesan"]],
-  ["🍚","Mantarlı risotto","pot",["Tereyağı","Soğan/k","Sarımsak/k","*k","Pirinç","~","Mantar/k","*k","Parmesan","~"]],
-  ["🍟","Balık ve patates","pan",["Patates/k","*k","Un/c","Tuz/c","Balık/c","*c","Limon"]]
+  ["🍚","Mantarlı risotto","pot",["^","Tereyağı","Soğan/k","Sarımsak/k","*k","Pirinç","~","Mantar/k","*k","Parmesan","~"]],
+  ["🍟","Balık ve patates","pan",["^","Patates/k","*k","Un/c","Tuz/c","Balık/c","*c","Limon"]]
 ];
+const CK_OVEN='<svg class="ckovi" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="6" fill="#FF6B5A"/><rect x="4" y="4" width="32" height="9" rx="5" fill="#E04A3A"/><circle cx="11" cy="8.5" r="2.2" fill="#FFE08A"/><circle cx="18" cy="8.5" r="2.2" fill="#FFE08A"/><circle cx="29" cy="8.5" r="2.6" fill="#fff"/><rect x="8.5" y="16" width="23" height="16" rx="3.5" fill="#3B2A2A"/><rect x="11" y="18.5" width="18" height="11" rx="2" fill="#FFB347"/><rect x="13" y="14.6" width="14" height="2.2" rx="1.1" fill="#fff"/></svg>';
+const CK_KNIFE='<svg viewBox="0 0 120 40"><path d="M3 27 Q28 3 80 9 L80 29 Z" fill="#EEF3F8" stroke="#8E9BA8" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 23 Q34 9 76 13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/><rect x="78" y="11" width="39" height="17" rx="8" fill="#E2483A"/><rect x="78" y="11" width="39" height="6" rx="3" fill="#FF7A66"/><circle cx="90" cy="19.5" r="2.2" fill="#FFE08A"/><circle cx="104" cy="19.5" r="2.2" fill="#FFE08A"/></svg>';
+const CK_FIRE='<div class="ckfire">'+Array.from({length:8},(_,k)=>`<i style="--a:${k*45}deg;--k:${k}"></i>`).join("")+'</div>';
+function ckIco(z){return z.t==="ing"?ckH(z.g):z.t==="pour"?"🫗":z.t==="stir"?"🥄":z.t==="fire"?"🔥":CK_OVEN}
+// kitchen sounds (web audio, no files)
+let ckNB=null;
+function ckAC(){if(muted)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();return ac}catch(e){return null}}
+function ckNz(d,v,type,f0,f1,dl){const A=ckAC();if(!A)return;try{
+  if(!ckNB){ckNB=A.createBuffer(1,A.sampleRate*2|0,A.sampleRate);const a=ckNB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const t=A.currentTime+(dl||0),src=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();src.buffer=ckNB;
+  f.type=type;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);f.Q.value=type==="bandpass"?1.4:.7;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.015,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(f).connect(g).connect(A.destination);src.start(t,Math.random()*1.4);src.stop(t+d+.05)}catch(e){}}
+function ckSw(f0,f1,d,type,v,dl){const A=ckAC();if(!A)return;try{
+  const t=A.currentTime+(dl||0),o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(A.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const ckS={
+  chop:dl=>{ckNz(.05,.22,"highpass",2000,0,dl);ckSw(240,80,.08,"sine",.28,dl)},
+  sizzle:d=>{d=d||.7;ckNz(d,.07,"highpass",3800,0);for(let i=0;i<7;i++)ckNz(.025,.1,"highpass",5200,0,Math.random()*d)},
+  fire:()=>{ckNz(.6,.22,"lowpass",220,2400);ckSw(80,170,.5,"sine",.12)},
+  knob:()=>{tone(1900,.018,"square",.05);tone(1500,.018,"square",.05,.05)},
+  swish:hi=>ckNz(.24,.16,"bandpass",hi?1500:650,hi?4200:2600),
+  blub:n=>{for(let i=0;i<(n||3);i++)ckSw(240+Math.random()*180,650+Math.random()*450,.07,"sine",.13,i*.1+Math.random()*.03)},
+  splash:()=>{ckNz(.2,.16,"bandpass",2600,800);ckSw(950,330,.1,"sine",.09)},
+  glug:()=>[0,.12,.24,.36].forEach((d,i)=>ckSw(560-i*70,250-i*30,.09,"sine",.15,d)),
+  scrape:()=>ckNz(.32,.1,"bandpass",1100,3200),
+  thud:()=>ckSw(190,70,.09,"sine",.24),
+  door:()=>{ckSw(150,60,.12,"triangle",.18);ckNz(.06,.16,"lowpass",900,0)},
+  tick:dl=>tone(2700,.014,"square",.03,dl),
+  ding:()=>{tone(1568,.9,"sine",.13);tone(2349,.7,"sine",.06,.01);tone(3136,.45,"sine",.035,.02)}
+};
+// small coloured bits flying out of a point
+function ckBits(x,y,cols,n,up){
+  if(!fxOn())return;
+  for(let i=0;i<n;i++){const d=fxEl("pt dot",x,y);d.style.background=cols[i%cols.length];const a=(up?-Math.PI/2:0)+(Math.random()-.5)*(up?2.2:Math.PI*2),r=24+Math.random()*34;
+    d.animate([{transform:"translate(0,0) scale(.5)",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r-18}px) scale(.8)`,opacity:.9,offset:.6},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+14}px) scale(.4)`,opacity:0}],
+      {duration:480+Math.random()*260,easing:"cubic-bezier(.2,.8,.3,1)",fill:"both"}).onfinish=()=>d.remove()}
+}
+function ckMid(el){const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+// What happens when an ingredient lands on a station.
+function ckLand(at,it,el){
+  if(!el)return;const [x,y]=ckMid(el);
+  if(at==="board"){
+    const kn=el.querySelector(".ckknife");ckFlash("chop",kn);
+    [.1,.33,.55].forEach((d,j)=>{ckS.chop(d);setTimeout(()=>{if(CKON){ckBits(x,y+6,FXC,4);buzz(8)}},d*1000)});
+    setTimeout(()=>{it.cut=1;if(CKON)ckRenderKit()},640);
+  }else if(at==="bowl"){ckS.splash();ckBits(x,y-8,["#7FC8FF","#BFE6FF","#fff"],7,1)}
+  else if(CK.lit&&CK.L.vessel==="pan"){ckS.sizzle(.6);ckBits(x,y,["#FFD54F","#FFB12B","#fff"],6,1);ckFlash("puff",el)}
+  else if(CK.lit){ckS.blub(3);ckS.splash();ckBits(x,y-10,["#BFE6FF","#fff"],6,1);ckFlash("puff",el)}
+  else ckS.thud();
+}
+// Light the stove.
+function ckIgnite(el){
+  CK.busy=true;CK.lit=true;ckS.knob();setTimeout(()=>ckS.fire(),70);buzz(25);
+  const kit=$("ckKit");kit.classList.add("lit");ckFlash("ignite",kit);
+  const [x,y]=ckMid(el);burst(x,y+20,"🔥",9);
+  setTimeout(()=>{if(CKON&&!CK.over){ckS.sizzle(.5);ckNext()}},650);
+}
+// Bake in the oven: oven pops up over the dish, door shuts, it glows and ticks, ding, dish comes out golden.
+function ckBake(el){
+  const C0=CK;CK.busy=true;CK.bake=true;
+  const kit=$("ckKit"),kr=kit.getBoundingClientRect(),r=el.getBoundingClientRect();
+  const o=document.createElement("div");o.className="ckoven";
+  o.style.left=(r.left-kr.left+r.width/2)+"px";o.style.top=(r.top-kr.top+r.height/2)+"px";
+  o.innerHTML=`<div class="obody"><div class="otop"><i></i><i></i><b class="odial"></b></div><div class="owin"><div class="oin">${el.querySelector(".ckin").innerHTML}</div><div class="odoor"></div></div></div>`;
+  kit.appendChild(o);void o.offsetWidth;o.classList.add("in");ckS.door();
+  const ok=()=>CKON&&CK===C0&&!CK.over;
+  setTimeout(()=>{if(!ok())return;el.classList.add("inoven");o.classList.add("shut");ckS.door();
+    for(let i=0;i<9;i++)ckS.tick(.25+i*.18)},500);
+  setTimeout(()=>{if(!ok())return;o.classList.remove("shut");o.classList.add("done");ckS.ding();buzz([20,40,20])},2300);
+  setTimeout(()=>{if(!ok())return;o.classList.add("out");el.classList.remove("inoven");el.classList.add("baked");
+    const [x,y]=ckMid(el);burst(x,y,"✨",12);ckS.door()},2850);
+  setTimeout(()=>{o.remove();if(!ok())return;CK.bake=false;ckNext()},3250);
+}
 const CK_AT={k:"board",c:"bowl"},CK_ATE={board:"🔪",bowl:"🥣"},CK_STIR=5;
 function ckRec(c){return CK_REC[(c-1)%CK_REC.length]}
 function ckSave(){return store.get("ck",{u:1,s:{}})}
@@ -2822,6 +3000,8 @@ function ckLevel(c){
   const steps=r[3].map(x=>{
     if(x[0]==="*")return {t:"pour",at:CK_AT[x[1]]};
     if(x[0]==="~")return {t:"stir",at:x[1]?CK_AT[x[1]]:"main"};
+    if(x==="^")return {t:"fire",at:"main"};
+    if(x==="#")return {t:"oven",at:"main"};
     const [n,a]=x.split("/");return {t:"ing",g:ckIng(n),at:a?CK_AT[a]:"main",need:3};
   });
   const ingSteps=steps.filter(z=>z.t==="ing");
@@ -2833,7 +3013,7 @@ function ckLevel(c){
   const f=Math.max(.85,1.12-.025*(c-1)-.04*loop);
   const time=Math.round((taps*2+acts*3+15)*f/5)*5;
   const uses={board:steps.some(z=>z.at==="board"),bowl:steps.some(z=>z.at==="bowl")};
-  return {c,dish:r[0],name:T(r[1]),vessel:r[2],steps,ings:ingSteps.map(z=>z.g),items,time,V:12,uses};
+  return {c,dish:r[0],name:T(r[1]),vessel:r[2],steps,ings:ingSteps.map(z=>z.g),items,time,V:12,uses,fire:steps.some(z=>z.t==='fire')};
 }
 function ckOpenBook(){
   store.set("ckSeen",true);$("ckBang").hidden=true;
@@ -2849,16 +3029,17 @@ function ckStart(c){
   clearInterval(timerId);clearInterval(CK.timer);S={over:true};
   const L=ckLevel(c);
   CK={L,c,time:L.time,max:L.time,relax:!!store.get("relax",false),over:false,paused:true,started:false,idle:0,
-      shelf:[],stock:L.items.slice(),si:0,cnt:0,stir:0,st:{board:[],bowl:[],main:[]},combo:0,lastT:0,busy:false};
+      shelf:[],stock:L.items.slice(),si:0,cnt:0,stir:0,st:{board:[],bowl:[],main:[]},combo:0,lastT:0,busy:false,lit:false,bake:false};
   for(let i=0;i<L.V;i++)CK.shelf.push(CK.stock.shift()||null);
   ckShuf(CK.shelf);
   CKON=true;$("ovStart").hidden=true;
   const G=$("ckGame");G.hidden=false;
-  const stn=at=>`<div class="ckst ${at}" data-at="${at}"><span class="ckse">${CK_ATE[at]}</span><div class="ckin"></div><b class="ckhand">👆</b></div>`;
+  const stn=at=>`<div class="ckst ${at}" data-at="${at}"><span class="ckse">${CK_ATE[at]}</span><div class="ckin"></div>${at==="board"?`<span class="ckknife">${CK_KNIFE}</span>`:""}<b class="ckhand">👆</b></div>`;
+  const BC=["#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#C77DFF","#FF9F45"],bunt=Array.from({length:14},(_,i)=>`<i style="background:${BC[i%BC.length]}"></i>`).join("");
   G.innerHTML=`<div class="cktop"><button class="iconbtn" id="ckPause" aria-label="${T("Mola")}">⏸️</button><div class="ckch"><span>${L.dish}</span>${c}</div><div class="cktime" id="ckTime"><i></i><span>⏱️</span><b></b></div></div>
-    <div class="ckpath" id="ckPath"></div><div class="ckcombo" id="ckCombo" hidden></div>
+    <div class="ckpath" id="ckPath"></div><div class="ckbunt">${bunt}</div><div class="ckcombo" id="ckCombo" hidden></div>
     <div class="ckshelves" id="ckShelves"></div>
-    <div class="ckkit" id="ckKit">${L.uses.board?stn("board"):"<i></i>"}<div class="ckst main ${L.vessel}" data-at="main"><div class="ckin"></div><span class="ckspoon">🥄</span><span class="ckstir" id="ckStir"></span><b class="ckhand">👆</b></div>${L.uses.bowl?stn("bowl"):"<i></i>"}</div>`;
+    <div class="ckkit${L.fire?" hasfire":""}" id="ckKit">${L.fire?`<div class="ckstove ${L.vessel}"><b></b><b></b></div>`:""}${L.uses.board?stn("board"):"<i></i>"}<div class="ckst main ${L.vessel}" data-at="main">${L.fire?CK_FIRE:""}<div class="ckin"></div><div class="cksteam"><i></i><i></i><i></i></div><span class="ckspoon">🥄</span><span class="ckstir" id="ckStir"></span><b class="ckhand">👆</b></div>${L.uses.bowl?stn("bowl"):"<i></i>"}</div>`;
   $("ckPause").onclick=()=>{if(!CK.over&&CK.started)ckPauseCard()};
   ckEnsure(true);ckRenderPath();ckRenderShelf();ckRenderKit();ckTime();
   ckIntro();
@@ -2868,14 +3049,12 @@ function ckStart(c){
 function ckStep(){return CK.L.steps[CK.si]}
 function ckChip(z,i){
   const cls=i<CK.si?"done":i===CK.si?"cur":"next";
-  let inner,badge="";
-  if(z.t==="ing"){inner=ckH(z.g);if(z.at!=="main")badge=`<em>${CK_ATE[z.at]}</em>`}
-  else if(z.t==="pour"){inner="🫗";badge=`<em>${CK_ATE[z.at]}</em>`}
-  else inner="🥄";
+  const inner=ckIco(z);let badge="";
+  if((z.t==="ing"||z.t==="pour")&&z.at!=="main")badge=`<em>${CK_ATE[z.at]}</em>`;
   let dots="";
   if(i===CK.si){const n=z.t==="ing"?z.need:z.t==="stir"?CK_STIR:0,k=z.t==="ing"?CK.cnt:CK.stir;
     if(n)dots=`<span class="dots">${Array.from({length:n},(_,j)=>`<i class="${j<k?"on":""}"></i>`).join("")}</span>`}
-  return `<div class="ckstep ${cls}" data-i="${i}"><b>${i+1}</b>${inner}${badge}${dots}</div>`;
+  return `<div class="ckstep ${cls} t-${z.t}" data-i="${i}"><b>${i+1}</b>${inner}${badge}${dots}</div>`;
 }
 function ckRenderPath(){
   const p=$("ckPath");if(!p)return;
@@ -2895,8 +3074,8 @@ function ckRenderKit(){
   const z=ckStep();
   document.querySelectorAll("#ckKit .ckst").forEach(el=>{
     const at=el.dataset.at,list=CK.st[at];
-    el.querySelector(".ckin").innerHTML=list.slice(-12).map((it,i)=>{const p=CK_SPOT[i%CK_SPOT.length];return it.fly?"":`<span style="left:${p[0]}%;top:${p[1]}%">${ckH(it)}</span>`}).join("");
-    const want=z&&(z.t==="pour"||z.t==="stir")&&z.at===at;
+    el.querySelector(".ckin").innerHTML=list.slice(-12).map((it,i)=>{const p=CK_SPOT[i%CK_SPOT.length];if(it.fly)return "";const h=ckH(it);return it.cut&&at==="board"?`<span class="cut" style="left:${p[0]}%;top:${p[1]}%"><i>${h}</i><i>${h}</i><i>${h}</i></span>`:`<span style="left:${p[0]}%;top:${p[1]}%">${h}</span>`}).join("");
+    const want=z&&z.t!=="ing"&&z.at===at;
     el.classList.toggle("glow",!!want);el.classList.toggle("tgt",!!(z&&z.t==="ing"&&z.at===at));
     el.classList.toggle("stirring",!!(z&&z.t==="stir"&&z.at===at));
   });
@@ -2916,7 +3095,7 @@ function ckTime(){
   el.classList.toggle("low",!CK.relax&&t<=10&&!CK.over);
 }
 function ckTick(){
-  if(!CKON||CK.over||CK.paused)return;
+  if(!CKON||CK.over||CK.paused||CK.bake)return;
   CK.idle++;if(CK.idle===(CK.c===1?2:5))ckHint();
   if(CK.relax)return;
   CK.time--;ckTime();
@@ -2964,9 +3143,7 @@ function ckTap(i){
   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,tgt=ckStEl(z.at);
   sfx.pick();buzz(12);
   CK.st[z.at].push(it);it.fly=1;
-  flyTo(x,y,tgt,it.e,()=>{it.fly=0;ckRenderKit();ckFlash("plop",tgt);
-    if(z.at==="board"){tone(1200,.03,"square",.05);tone(1000,.03,"square",.05,.07)}else if(z.at==="bowl")tone(700,.06,"sine",.08);else{noise&&ac&&noise(ac.currentTime,.25,.04,2500)}
-  });ckFxIcon(it);
+  flyTo(x,y,tgt,it.e,()=>{it.fly=0;if(!CKON||CK.over)return;ckRenderKit();ckFlash("plop",tgt);ckLand(z.at,it,tgt)});ckFxIcon(it);
   ckRenderShelf();ckRefill(i);
   if(CK.combo>=3){ckCombo();if(CK.combo%3===0&&!CK.relax){CK.time=Math.min(CK.max,CK.time+2);ckTime();floatText(x,y-30,"🔥 +2",true)}}
   if(CK.cnt>=z.need){CK.busy=true;burst(x,y,it.ic?"✨":it.e,10);sfx.clear(1);setTimeout(ckNext,260)}
@@ -2977,17 +3154,20 @@ function ckStation(at){
   if(CK.over||CK.paused||!CK.started||CK.busy)return;
   const z=ckStep();if(!z)return;ckAct();const el=ckStEl(at);
   if(z.t==="pour"&&z.at===at){
-    CK.busy=true;const src=CK.st[at].slice(),main=ckStEl("main");ckFlash("tip",el);sfx.bag();
+    CK.busy=true;const src=CK.st[at].slice(),main=ckStEl("main");ckFlash("tip",el);if(at==="bowl")ckS.glug();else ckS.scrape();
     const r=el.getBoundingClientRect();
     src.forEach((it,j)=>setTimeout(()=>{flyTo(r.left+r.width/2,r.top+r.height/2,main,it.e);ckFxIcon(it)},j*55));
     CK.st[at]=[];ckRenderKit();
-    setTimeout(()=>{CK.st.main.push(...src);ckFlash("plop",main);ckRenderKit();ckNext()},src.length*55+600);
+    setTimeout(()=>{if(!CKON||CK.over)return;CK.st.main.push(...src);ckFlash("plop",main);ckRenderKit();ckLand("main",null,main);ckNext()},src.length*55+600);
     return}
   if(z.t==="stir"&&z.at===at){
-    CK.stir++;tone(500+CK.stir*90,.07,"triangle",.09);buzz(15);
+    CK.stir++;tone(500+CK.stir*90,.06,"triangle",.06);buzz(15);ckS.swish(at==="bowl");
+    if(at==="main"&&CK.lit){if(CK.L.vessel==="pan")ckS.sizzle(.3);else ckS.blub(2)}
     const sp=el.querySelector(".ckspoon");if(sp)ckFlash("spin",sp);ckFlash("swirl",el.querySelector(".ckin"));
     if(CK.stir>=CK_STIR){CK.busy=true;const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"✨",10);sfx.clear(2);setTimeout(ckNext,250)}
     ckRenderKit();ckRenderPath();return}
+  if(z.t==="fire"&&z.at===at){ckIgnite(el);return}
+  if(z.t==="oven"&&z.at===at){ckBake(el);return}
   tone(300,.05,"triangle");
 }
 function ckNext(){
@@ -3003,19 +3183,20 @@ document.addEventListener("pointerdown",e=>{
   if(!CKON||CK.over||CK.paused)return;const t=e.target;if(!t.closest||!t.closest("#ckGame"))return;
   if(t.closest("#ckOv"))return;
   const it=t.closest(".ckit");if(it&&it.dataset.s!=null){e.preventDefault();ckTap(+it.dataset.s);return}
+  if(t.closest(".ckstove")){e.preventDefault();ckStation("main");return}
   const st=t.closest(".ckst");if(st){e.preventDefault();ckStation(st.dataset.at)}
 },{passive:false});
 function ckIntro(){
   const L=CK.L,best=ckSave().s[CK.c]||0,ings=[];L.steps.forEach(z=>{if(z.t==="ing"&&!ings.includes(z.g))ings.push(z.g)});
   const D=.45,end=ings.length*D+.4;
   const drops=ings.map((g,i)=>{const p=CK_SPOT[i%CK_SPOT.length];return `<span class="ckdrop" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*D+.3).toFixed(2)}s">${ckH(g)}</span>`}).join("");
-  const path=L.steps.map((z,i)=>{let inner=z.t==="ing"?ckH(z.g):z.t==="pour"?"🫗":"🥄",b=z.t!=="stir"&&z.at!=="main"?`<em>${CK_ATE[z.at]}</em>`:"";
-    return `<div class="ckstep" style="animation-delay:${(.15+i*.06).toFixed(2)}s"><b>${i+1}</b>${inner}${b}</div>`}).join("");
+  const path=L.steps.map((z,i)=>{let inner=ckIco(z),b=(z.t==="ing"||z.t==="pour")&&z.at!=="main"?`<em>${CK_ATE[z.at]}</em>`:"";
+    return `<div class="ckstep t-${z.t}" style="animation-delay:${(.15+i*.06).toFixed(2)}s"><b>${i+1}</b>${inner}${b}</div>`}).join("");
   const sp=[[8,22],[84,18],[12,46],[86,44],[50,12]].map(([x,y],i)=>`<span class="spk" style="left:${x}%;top:${y}%;animation-delay:${i*.3}s">✨</span>`).join("");
   ckOverlay(`<div class="ckss" id="ckSS"><i class="rays"></i><div class="tiles"></div><div class="counter"></div>${sp}
     <div class="ckbadge"><span>${CK.c}</span>${L.name}</div>${best?`<div class="ckstars sm">${ckStarsHtml(best)}</div>`:""}
     <span class="ckdish" style="animation-delay:${end.toFixed(2)}s">${L.dish}</span>
-    <div class="ckvs ${L.vessel}">${drops}</div>
+    <div class="ckvs ${L.vessel}">${L.fire?CK_FIRE:""}${drops}</div>
     <div class="ckspath">${path}</div>
     <button class="ckplay" id="ckGo" aria-label="${T("Dokun ve başla")}" style="animation-delay:0s,${end.toFixed(2)}s"><span>▶</span></button></div>`);
   ings.forEach((g,i)=>setTimeout(()=>{if(!CK.started&&$("ckSS"))tone(520+i*70,.06,"triangle",.07)},(i*D+.3+.55)*1000));
@@ -3038,7 +3219,7 @@ function ckWin(){
   const sv=ckSave(),first=!sv.s[CK.c];sv.s[CK.c]=Math.max(sv.s[CK.c]||0,st);if(CK.c>=sv.u)sv.u=CK.c+1;store.set("ck",sv);
   const coin=first?10+st*10:5;addCoins(coin);
   const main=ckStEl("main"),pr=main.getBoundingClientRect();
-  setTimeout(()=>{main.classList.add("cooked");const d=document.createElement("span");d.className="ckdone";d.textContent=CK.L.dish;main.appendChild(d);
+  setTimeout(()=>{main.classList.add("cooked");if(CK.lit){$("ckKit").classList.remove("lit");ckS.knob()}const d=document.createElement("span");d.className="ckdone";d.textContent=CK.L.dish;main.appendChild(d);
     sfx.win();burst(pr.left+pr.width/2,pr.top+pr.height/2,CK.L.dish,22);confetti(70);buzz([30,40,30,40,60])},300);
   setTimeout(()=>{
     ckOverlay(`<div class="card"><p class="ckpre">${T("Bölüm {n}",{n:CK.c})}</p><div class="ckbig">${CK.L.dish}</div><h2 class="endtitle">${T("{x} hazır!",{x:CK.L.name})}</h2>
@@ -3049,7 +3230,7 @@ function ckWin(){
 }
 function ckLose(){
   if(CK.over)return;CK.over=true;clearInterval(CK.timer);ckTime();sfx.lose();buzz([80,60,80]);
-  const chips=CK.L.steps.map((z,i)=>{const inner=z.t==="ing"?ckH(z.g):z.t==="pour"?"🫗":"🥄";return `<div class="ckstep ${i<CK.si?"done":i===CK.si?"cur":"next"}"><b>${i+1}</b>${inner}</div>`}).join("");
+  const chips=CK.L.steps.map((z,i)=>{const inner=ckIco(z);return `<div class="ckstep ${i<CK.si?"done":i===CK.si?"cur":"next"}"><b>${i+1}</b>${inner}</div>`}).join("");
   ckOverlay(`<div class="card"><h2 class="endtitle">⏱️</h2><div class="ckbig" style="filter:grayscale(.7);opacity:.6">${CK.L.dish}</div>
     <div class="cklpath">${chips}</div>
     <button class="btn" id="ckRe2">🔄 ${T("Tekrar dene")}</button>
