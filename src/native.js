@@ -150,7 +150,7 @@
   };
   var ADS_TEST = AD_UNITS[platform].indexOf("3940256099942544") >= 0;
   // Product ids: create the same ids in Play Console and App Store Connect
-  var PRODUCT_IDS = { pack: "yardim_paketi_5", premium: "premium", starter: "baslangic_paketi", coins1: "para_1200", coins2: "para_3500" };
+  var PRODUCT_IDS = { pack: "yardim_paketi_5", premium: "premium", starter: "baslangic_paketi", coins1: "para_1200", coins2: "para_3500", piggy: "kumbara" };
 
   var AdMob = P.AdMob, IAP = amazon ? P.AmazonIap : P.NativePurchases;
   var adReady = false, adLoading = false, canAds = false, privacyReq = false;

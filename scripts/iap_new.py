@@ -1,4 +1,4 @@
-"""1.3 in-app products (coins and the one-time starter pack), shared by asc-iap.py and play-products.py.
+"""1.3 in-app products (coins and the one-time starter pack) and the 1.6 piggy bank (kumbara), shared by asc-iap.py and play-products.py.
 Locale keys are App Store Connect codes; PLAY_LOCALE maps them to Play codes."""
 PLAY_LOCALE = {"tr": "tr-TR", "en-US": "en-US", "de-DE": "de-DE", "es-ES": "es-ES", "fr-FR": "fr-FR", "pt-BR": "pt-BR",
                "ru": "ru-RU", "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW"}
@@ -47,5 +47,20 @@ NEW = [
         "ko": ("3500코인", "가장 알뜰한 팩"),
         "zh-Hans": ("3500金币", "最划算礼包"),
         "zh-Hant": ("3500金幣", "最划算禮包"),
+     }},
+    {"id": "kumbara", "type": "CONSUMABLE", "ref": "Kumbara", "usd": "2.99", "micros": "2990000",
+     "loc": {
+        "tr": ("Kumbara", "Biriken bütün market parası senin"),
+        "en-US": ("Piggy bank", "All the coins saved inside are yours"),
+        "de-DE": ("Sparschwein", "Alle gesparten Münzen gehören dir"),
+        "es-ES": ("Hucha", "Todas las monedas ahorradas son tuyas"),
+        "fr-FR": ("Tirelire", "Toutes les pièces épargnées sont à toi"),
+        "pt-BR": ("Cofrinho", "Todas as moedas guardadas são suas"),
+        "ru": ("Копилка", "Все накопленные монеты твои"),
+        "it": ("Salvadanaio", "Tutte le monete risparmiate sono tue"),
+        "ja": ("貯金箱", "たまったコインがすべてもらえる"),
+        "ko": ("돼지 저금통", "모인 코인이 모두 내 것"),
+        "zh-Hans": ("存钱罐", "存下的金币全归你"),
+        "zh-Hant": ("存錢筒", "存下的金幣全歸你"),
      }},
 ]
