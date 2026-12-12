@@ -12,7 +12,7 @@ SUPPORT = "https://raf-avcisi.web.app/"
 PRIVACY = "https://raf-avcisi.web.app/gizlilik.html"
 COPYRIGHT = "2026 MoguzK"
 LOCALES = {"tr": "tr", "en-US": "en", "de-DE": "de", "es-ES": "es", "fr-FR": "fr", "pt-BR": "pt", "ru": "ru"}
-SHOTS = ["1-start", "2-play", "3-level", "4-win", "5-bonus"]
+SHOTS = ["1-play", "2-belt", "3-cook", "4-market", "5-map", "6-menu"]
 
 def blocks(section):
     out, label, val = [], None, []
@@ -158,6 +158,6 @@ for loc, d in TEXT.items():
                                    headers={h["name"]: h["value"] for h in op["requestHeaders"]})).read()
         api("PATCH", f"/v1/appScreenshots/{r['id']}", {"data": {"type": "appScreenshots", "id": r["id"],
             "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(img).hexdigest()}}})
-    print("  5 ekran görüntüsü yüklendi")
+    print(f"  {len(SHOTS)} ekran görüntüsü yüklendi")
 
 print("\nbitti." if not problems else "\nbitti, şunlara bak:\n- " + "\n- ".join(problems))
