@@ -29,7 +29,7 @@ if mode == "play":
         for f in files(lang, "android"):
             p.call("POST", f"{p.U}/edits/{e}/listings/{loc}/phoneScreenshots?uploadType=media", raw=f.read_bytes(), ct="image/png")
         print("Play", loc, len(SHOTS), "görüntü")
-    r = p.call("POST", f"/edits/{e}:commit", soft=True) or p.call("POST", f"/edits/{e}:commit?changesNotSentForReview=true")
+    r = p.call("POST", f"/edits/{e}:commit", soft=True) or p.call("POST", f"/edits/{e}:commit?changesNotSentForReview=true", soft=True) or {}
     print("kaydedildi", r.get("id")); sys.exit(0)
 
 if mode != "asc": sys.exit("kullanım: store-shots.py asc <key.p8> | play | check")
