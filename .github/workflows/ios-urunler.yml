@@ -38,6 +38,7 @@ jobs:
           W="${{ github.event.inputs.what || 'hepsi' }}"
           if [ "${{ github.ref_name }}" = ios-durum ] || [ "$W" = durum ]; then python3 scripts/asc-status.py "$RUNNER_TEMP/key.p8"; exit 0; fi
           if [ "${{ github.ref_name }}" = ios-oyunmerkezi ] || [ "$W" = oyunmerkezi ]; then python3 scripts/asc-gamecenter.py "$RUNNER_TEMP/key.p8"; exit 0; fi
+          case "$W" in surum-*) python3 scripts/asc-version.py "$RUNNER_TEMP/key.p8" "${W#surum-}" && python3 scripts/asc-review.py "$RUNNER_TEMP/key.p8"; exit $?;; esac
           if [ "$W" = ekran ]; then python3 scripts/store-shots.py asc "$RUNNER_TEMP/key.p8"; exit 0; fi
           if [ "$W" = gorsel ]; then python3 scripts/asc-iap-shot.py "$RUNNER_TEMP/key.p8"; exit 0; fi
           if [ "$W" = ek ]; then for f in store/inceleme/*.mp4 store/inceleme/*.mov; do [ -f "$f" ] && python3 scripts/asc-attach.py "$RUNNER_TEMP/key.p8" "$f"; done; exit 0; fi
