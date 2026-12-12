@@ -799,10 +799,11 @@ body{font-weight:500}
 @keyframes wobrockhot{0%,100%{rotate:-4.5deg}50%{rotate:4.5deg}}
 
 /* v31: falling product on the floor */
-.floorit{position:fixed;z-index:60;transform:translate(-50%,-50%);width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;touch-action:none}
+.floorit{position:fixed;z-index:9;transform:translate(-50%,-50%);width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;touch-action:none}
 .floorit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.floorit circle{fill:#fff;stroke:#E5331B;stroke-width:7;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%;animation:floorring 3.5s linear forwards;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.floorit circle{fill:#fff;stroke:#E5331B;stroke-width:7;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dashoffset:calc(226px * (1 - var(--fp,1)));transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
 @keyframes floorring{to{stroke-dashoffset:226}}
+body.gpause .floorit{visibility:hidden}
 .floorit i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:46px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:floorshake .32s ease-in-out infinite}
 @keyframes floorshake{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) translateY(-3px)}}
 #app.shake{animation:appshake .45s ease-in-out}
@@ -1782,7 +1783,7 @@ function buildLevel(l,forced,kind){
 /* ---------- game ---------- */
 function dayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function newGame(l,mode){
-  floorKill();comboHide();
+  floorKill();comboHide();if(DRG){if(DRG.g)DRG.g.remove();DRG=null}document.querySelectorAll("#fx .drag").forEach(x=>x.remove());
   mode=mode||"level";
   const forced=mode==="level"?importPending:null;if(mode==="level")importPending=null;
   let lv;
@@ -1838,7 +1839,7 @@ function goalCard(){
   clearTimeout(goalCard._t);goalCard._t=setTimeout(close,wait?20000:1700);if(hd){buzz(40);tone(196,.25,"sawtooth",.07);tone(147,.35,"sawtooth",.07,.22)}
   if(k){tone(659,.12,"triangle",.09);tone(880,.16,"triangle",.09,.14)}
 }
-function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()}clearInterval(timerId);timerId=setInterval(()=>{if(S.over||S.paused)return;if(S.rushT>0){S.rushT--;if(S.rushT<=0)endRush();renderTop();renderJokers();return}if(S.frzT>0){S.frzT--;if(S.frzT<=0)render();else renderTop();return}wobTick();if(S.kind!=="moves"&&!S.relax){S.time--;if(S.time===10)flashCombo("⏰ 10")}renderTop();renderJokers();if(S.time%5===0)saveGame();if(S.time<=0&&(S.kind!=="moves"||(Date.now()-(S.mvT||0)>1300&&!document.querySelector(".item.pop"))))timeUp()},1000)}
+function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()}clearInterval(timerId);timerId=setInterval(()=>{if(S.over||S.paused)return;floorTick();if(S.rushT>0){S.rushT--;if(S.rushT<=0)endRush();renderTop();renderJokers();return}if(S.frzT>0){S.frzT--;if(S.frzT<=0)render();else renderTop();return}wobTick();if(S.kind!=="moves"&&!S.relax){S.time--;if(S.time===10)flashCombo("⏰ 10")}renderTop();renderJokers();if(S.time%5===0)saveGame();if(S.time<=0&&(S.kind!=="moves"||(Date.now()-(S.mvT||0)>1300&&!document.querySelector(".item.pop"))))timeUp()},1000)}
 
 const LOCKED=Object.freeze([-999,-999,-999]); // a shuttered shelf looks full of boxes to the game logic
 function front(si){const s=S.shelves[si];return s.lock>0?LOCKED:s.layers[0]}
@@ -1998,7 +1999,6 @@ function wobInit(){
 }
 function wobTick(){
   if(!S.wob||S.tut)return;
-  if(S.floor){S.floor.n--;if(S.floor.n<=0)floorEnd(false)}
   for(const k in S.wob){
     const si=+k,s=S.shelves[si];if(!s){delete S.wob[k];continue}if(s.lock>0)continue;
     if(s.layers.length<2&&!s.layers[0].some(x=>x!=null&&x>=0)){delete S.wob[k];render();continue}
@@ -2026,11 +2026,12 @@ function floorShow(src){
   d.id="floorIt";d.className="floorit";d.setAttribute("aria-label","✋");
   d.innerHTML=`<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/></svg><i>${PRODUCTS[S.floor.t][0]}</i>`;
   const x=b.left+b.width/2,y=Math.max(b.top+80,b.bottom-46);
-  d.style.left=x+"px";d.style.top=y+"px";document.body.appendChild(d);
+  d.style.left=x+"px";d.style.top=y+"px";d.style.setProperty("--fp",Math.max(0,S.floor.n)/4);document.body.appendChild(d);
   if(src&&d.animate){const dx=src.left+src.width/2-x,dy=src.top+src.height/2-y;
     d.animate([{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.6) rotate(0deg)`},{transform:"translate(-50%,-50%) scale(1.1) rotate(300deg)",offset:.75},{transform:"translate(-50%,-62%) scale(1) rotate(350deg)",offset:.88},{transform:"translate(-50%,-50%) rotate(360deg)"}],{duration:620,easing:"ease-in"})}
-  d.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();floorEnd(true)});
+  d.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(S&&S.paused)return;floorEnd(true)});
 }
+function floorTick(){if(!S||!S.floor||S.tut)return;S.floor.n--;const d=$("floorIt");if(d)d.style.setProperty("--fp",Math.max(0,S.floor.n)/4);if(S.floor.n<=0)floorEnd(false)}
 function floorKill(){const e=$("floorIt");if(e)e.remove();if(S)S.floor=null}
 function floorPut(sh,fl){
   const ok=i=>sh[i]&&!(sh[i].lock>0)&&sh[i].layers[0].includes(null);
@@ -2699,13 +2700,14 @@ function foldTry(si){
       if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.3,1)"})});
   };
 }
+setInterval(()=>{document.body.classList.toggle("gpause",!!(S&&S.paused&&!S.over))},200);
 // A1: drag and drop next to tap-tap
-let DRG=null;
+var DRG=null;
 function drgEnd(){if(!DRG)return;if(DRG.g)DRG.g.remove();document.querySelectorAll("#board .dover").forEach(e=>e.classList.remove("dover"));DRG=null}
 $("board").addEventListener("pointerdown",e=>{
   if(!S||S.over||S.paused||S.tut||e.button>0)return;const it=e.target.closest(".item");if(!it||it.classList.contains("box"))return;
   const sh=it.closest(".shelf"),si=[...$("board").children].indexOf(sh),sl=it.closest(".slot");if(si<0||!sl)return;
-  if(S.shelves[si].lock>0)return;DRG={si,k:+sl.dataset.k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+  if(S.shelves[si].lock>0)return;if(DRG&&DRG.on)return;DRG={si,k:+sl.dataset.k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
 });
 document.addEventListener("pointermove",e=>{
   if(!DRG||e.pointerId!==DRG.id)return;
@@ -2734,6 +2736,8 @@ document.addEventListener("pointerup",e=>{
   place(ti,k);
 },true);
 document.addEventListener("pointercancel",()=>{if(DRG&&DRG.on&&S){S.sel=null;render()}drgEnd()});
+function drgKill(){if(DRG&&DRG.on&&S&&!S.over){S.sel=null;render()}drgEnd();document.querySelectorAll("#fx .drag").forEach(x=>x.remove())}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)drgKill()});window.addEventListener("blur",drgKill);
 // A5: the win moment
 function winReveal(stars,coin,done){
   if(!fxOn()){done();return 0}
