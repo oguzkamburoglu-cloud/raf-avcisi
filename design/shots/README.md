@@ -7,4 +7,4 @@
 5. out/ → store/screenshots/, sonra yükle: App Store `ios-urunler` what=ekran (açık yeni sürüme), Play `scripts/store-shots.py play` (PLAY_KEY).
 
 Kural: yazılarda indirim/ücretsiz/% yok (Apple 2.3.7). Görüntüler yayındaki sürümde olan ekranları göstermeli.
-12 Ara 2026 seti index-v35.html (Android 1.5 (21) = 00f8baa) ile çekildi.
+12 Ara 2026 seti index-v40.html (1.7, main cf20f70) ile çekildi.
