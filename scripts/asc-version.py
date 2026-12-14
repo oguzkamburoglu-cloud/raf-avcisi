@@ -20,30 +20,18 @@ def api(method, path, body=None, soft=False):
         raise SystemExit(f"::error::{method} {path} → {e.code}\n{msg[:3000]}")
 
 NEW = {
- "tr": "• Ekranda takılı kalan ürün hatası düzeltildi
-• Küçük iyileştirmeler",
- "en": "• Fixed a product that could get stuck on screen
-• Small improvements",
- "de": "• Fehler behoben: Ein Produkt konnte auf dem Bildschirm hängen bleiben
-• Kleine Verbesserungen",
- "es": "• Corregido un producto que podía quedarse atascado en pantalla
-• Pequeñas mejoras",
- "fr": "• Correction d'un produit qui pouvait rester bloqué à l'écran
-• Petites améliorations",
- "pt": "• Corrigido um produto que podia ficar preso na tela
-• Pequenas melhorias",
- "ru": "• Исправлен товар, который мог застрять на экране
-• Небольшие улучшения",
- "it": "• Corretto un prodotto che poteva rimanere bloccato sullo schermo
-• Piccoli miglioramenti",
- "ja": "• 商品が画面に残ったままになる不具合を修正
-• 細かな改善",
- "ko": "• 상품이 화면에 멈춰 있는 문제를 수정했습니다
-• 작은 개선",
- "zh-Hans": "• 修复了商品可能卡在屏幕上的问题
-• 细节改进",
- "zh-Hant": "• 修正商品可能卡在畫面上的問題
-• 細節改進",
+ "tr": "• Ekranda takılı kalan ürün hatası düzeltildi\n• Küçük iyileştirmeler",
+ "en": "• Fixed a product that could get stuck on screen\n• Small improvements",
+ "de": "• Fehler behoben: Ein Produkt konnte auf dem Bildschirm hängen bleiben\n• Kleine Verbesserungen",
+ "es": "• Corregido un producto que podía quedarse atascado en pantalla\n• Pequeñas mejoras",
+ "fr": "• Correction d'un produit qui pouvait rester bloqué à l'écran\n• Petites améliorations",
+ "pt": "• Corrigido um produto que podia ficar preso na tela\n• Pequenas melhorias",
+ "ru": "• Исправлен товар, который мог застрять на экране\n• Небольшие улучшения",
+ "it": "• Corretto un prodotto che poteva rimanere bloccato sullo schermo\n• Piccoli miglioramenti",
+ "ja": "• 商品が画面に残ったままになる不具合を修正\n• 細かな改善",
+ "ko": "• 상품이 화면에 멈춰 있는 문제를 수정했습니다\n• 작은 개선",
+ "zh-Hans": "• 修复了商品可能卡在屏幕上的问题\n• 细节改进",
+ "zh-Hant": "• 修正商品可能卡在畫面上的問題\n• 細節改進",
 }
 def pick(loc):
     if loc in NEW: return NEW[loc]
