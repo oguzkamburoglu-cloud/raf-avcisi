@@ -20,18 +20,30 @@ def api(method, path, body=None, soft=False):
         raise SystemExit(f"::error::{method} {path} → {e.code}\n{msg[:3000]}")
 
 NEW = {
- "tr": "• Yemek tarifi modu: malzemeleri topla, doğra, karıştır, pişir!\n• Ahşap dolaplar, sürükle-bırak, renk ve dev reyonlar\n• Sepet serisi: üst üste kazan, sonraki reyona jokerle başla\n• Reyon yarışı: 48 saatte bir 4 müşteriye karşı yarış, ilk 3 ödül alır\n• Her reyon artık aynı tahtayla gelir, kazanınca sıradaki market parçasına ilerle\n• Kumbara ve yeni ana ekran",
- "en": "• Recipe mode: gather, chop, stir and cook!\n• Wooden cabinets, drag and drop, colour and giant aisles\n• Basket streak: win in a row and start the next aisle with boosters\n• Aisle race: race 4 shoppers every 48 hours, the top 3 win prizes\n• Every aisle now has a fixed board; each win moves you toward your next market piece\n• Piggy bank and a new home screen",
- "de": "• Rezeptmodus: sammeln, schneiden, rühren und kochen!\n• Holzschränke, Ziehen und Ablegen, Farb- und Riesengänge\n• Korb-Serie: gewinne in Folge und starte den nächsten Gang mit Jokern\n• Gangrennen: alle 48 Stunden gegen 4 Kunden, die ersten 3 gewinnen Preise\n• Jeder Gang hat jetzt ein festes Spielfeld; jeder Sieg bringt dich deinem nächsten Marktteil näher\n• Sparschwein und neuer Startbildschirm",
- "es": "• Modo recetas: reúne, corta, mezcla y cocina\n• Armarios de madera, arrastrar y soltar, pasillos de colores y gigantes\n• Racha de cesta: gana seguido y empieza el siguiente pasillo con comodines\n• Carrera de pasillos: compite con 4 compradores cada 48 horas, los 3 primeros ganan premios\n• Cada pasillo tiene ahora un tablero fijo; cada victoria te acerca a la siguiente pieza de tu tienda\n• Hucha y nueva pantalla de inicio",
- "fr": "• Mode recettes : rassemble, coupe, mélange et cuisine !\n• Armoires en bois, glisser-déposer, rayons de couleur et géants\n• Série de paniers : gagne d'affilée et commence le rayon suivant avec des bonus\n• Course des rayons : affronte 4 clients toutes les 48 heures, les 3 premiers gagnent des prix\n• Chaque rayon a désormais un plateau fixe ; chaque victoire te rapproche de la prochaine pièce de ton magasin\n• Tirelire et nouvel écran d'accueil",
- "pt": "• Modo receitas: junte, corte, misture e cozinhe!\n• Armários de madeira, arrastar e soltar, corredores coloridos e gigantes\n• Sequência de cestas: vença seguidas e comece o próximo corredor com bônus\n• Corrida dos corredores: dispute com 4 clientes a cada 48 horas, os 3 primeiros ganham prêmios\n• Cada corredor agora tem um tabuleiro fixo; cada vitória aproxima a próxima peça do seu mercado\n• Cofrinho e nova tela inicial",
- "ru": "• Режим рецептов: собирай, режь, мешай и готовь!\n• Деревянные шкафы, перетаскивание, цветные и гигантские ряды\n• Серия корзин: побеждай подряд и начинай следующий ряд с бонусами\n• Гонка рядов: каждые 48 часов соревнуйся с 4 покупателями, первые 3 получают призы\n• У каждого ряда теперь постоянное поле; каждая победа приближает следующую часть твоего магазина\n• Копилка и новый главный экран",
- "it": "• Modalità ricette: raccogli, taglia, mescola e cucina!\n• Armadi di legno, trascina e rilascia, corsie colorate e giganti\n• Serie di cestini: vinci di fila e inizia la corsia successiva con i bonus\n• Gara delle corsie: sfida 4 clienti ogni 48 ore, i primi 3 vincono premi\n• Ogni corsia ora ha un tabellone fisso; ogni vittoria ti avvicina al prossimo pezzo del tuo negozio\n• Salvadanaio e nuova schermata iniziale",
- "ja": "• レシピモード：集めて、切って、混ぜて、料理しよう！\n• 木の棚、ドラッグ＆ドロップ、カラー通路と巨大通路\n• バスケット連勝：連勝すると次の通路をアイテム付きでスタート\n• 通路レース：48時間ごとに4人の買い物客と競争、上位3人に賞品\n• 各通路の盤面が固定に。勝つたびに次のお店パーツへ前進\n• 貯金箱と新しいホーム画面",
- "ko": "• 레시피 모드: 모으고, 썰고, 섞고, 요리하세요!\n• 나무 선반, 드래그 앤 드롭, 컬러 통로와 대형 통로\n• 장바구니 연승: 연속으로 이기면 다음 통로를 아이템과 함께 시작\n• 통로 레이스: 48시간마다 4명의 손님과 경쟁, 상위 3명에게 상품\n• 이제 각 통로의 판이 고정되며, 이길 때마다 다음 가게 부품에 가까워져요\n• 돼지 저금통과 새 홈 화면",
- "zh-Hans": "• 食谱模式：收集、切菜、搅拌、烹饪！\n• 木制货柜、拖放操作、彩色与巨型货架通道\n• 购物篮连胜：连续获胜，下一关自带道具开局\n• 货架赛跑：每48小时与4位顾客比赛，前3名获奖\n• 每个通道现在都是固定棋盘；每次获胜都离下一个店铺部件更近\n• 存钱罐和全新主界面",
- "zh-Hant": "• 食譜模式：收集、切菜、攪拌、烹飪！\n• 木製貨櫃、拖放操作、彩色與巨型貨架走道\n• 購物籃連勝：連續獲勝，下一關自帶道具開局\n• 貨架賽跑：每48小時與4位顧客比賽，前3名獲獎\n• 每個走道現在都是固定盤面；每次獲勝都離下一個店鋪部件更近\n• 存錢筒和全新主畫面",
+ "tr": "• Ekranda takılı kalan ürün hatası düzeltildi
+• Küçük iyileştirmeler",
+ "en": "• Fixed a product that could get stuck on screen
+• Small improvements",
+ "de": "• Fehler behoben: Ein Produkt konnte auf dem Bildschirm hängen bleiben
+• Kleine Verbesserungen",
+ "es": "• Corregido un producto que podía quedarse atascado en pantalla
+• Pequeñas mejoras",
+ "fr": "• Correction d'un produit qui pouvait rester bloqué à l'écran
+• Petites améliorations",
+ "pt": "• Corrigido um produto que podia ficar preso na tela
+• Pequenas melhorias",
+ "ru": "• Исправлен товар, который мог застрять на экране
+• Небольшие улучшения",
+ "it": "• Corretto un prodotto che poteva rimanere bloccato sullo schermo
+• Piccoli miglioramenti",
+ "ja": "• 商品が画面に残ったままになる不具合を修正
+• 細かな改善",
+ "ko": "• 상품이 화면에 멈춰 있는 문제를 수정했습니다
+• 작은 개선",
+ "zh-Hans": "• 修复了商品可能卡在屏幕上的问题
+• 细节改进",
+ "zh-Hant": "• 修正商品可能卡在畫面上的問題
+• 細節改進",
 }
 def pick(loc):
     if loc in NEW: return NEW[loc]
