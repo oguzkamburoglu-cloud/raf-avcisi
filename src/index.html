@@ -4003,7 +4003,7 @@ window.RAF_HM={start:(n,a)=>hmStart(n,a),state:()=>HM,tap:id=>hmTap(id),level:n=
 
 /* ---------- v44: lives, basket aisle, last chance ---------- */
 // BP_MODE 0: clocks everywhere, 1: basket aisles except hard/boss, 2: basket aisles everywhere (but move aisles)
-const BP_MODE=1,BP_REF=3,BP_LV=3;
+const BP_MODE=0,BP_REF=3,BP_LV=3;
 function mvl(){return !!S&&(S.kind==="moves"||!!S.bp)}
 function MVI(){return S&&S.bp?"🧺":"👣"}
 function bpOf(l,kind){return BP_MODE>0&&l>=BP_LV&&kind!=="moves"&&kind!=="bonus"&&(BP_MODE===2||!hardOf(l))}
