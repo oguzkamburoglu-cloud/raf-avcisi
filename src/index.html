@@ -803,7 +803,10 @@ body{font-weight:500}
 .floorit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .floorit circle{fill:#fff;stroke:#E5331B;stroke-width:7;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:50% 50%;stroke-dashoffset:calc(226px * (1 - var(--fp,1)));transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
 @keyframes floorring{to{stroke-dashoffset:226}}
-body.gpause .floorit{visibility:hidden}
+body.gpause .floorit,body.gover .floorit{visibility:hidden}
+/* v43: narrow phones, nothing cut off */
+@media (max-width:400px){.appbar .banner .t{flex:1 1 0;overflow:hidden}.appbar .banner{gap:4px}.appbar .banner .timer{font-size:15px;padding:3px 6px}.appbar .banner .tstars{font-size:8px}}
+@media (max-width:350px){.appbar .banner .bemo{display:none}#app .score{padding-inline:4px}.nav.many .navbtn{flex:1 1 0;min-width:0}}
 .floorit i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:46px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:floorshake .32s ease-in-out infinite}
 @keyframes floorshake{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) translateY(-3px)}}
 #app.shake{animation:appshake .45s ease-in-out}
@@ -1189,7 +1192,10 @@ body.gpause .floorit{visibility:hidden}
 .frost::before{left:8px;top:22%}.frost::after{right:8px;bottom:28%;animation-delay:-1.2s}
 /* v37 C3: big aisle scrolls */
 #board{touch-action:none}
-#board.big{overflow-y:auto;align-content:start;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+#board.big{overflow:hidden}
+/* v43: short rows: the back row sits right behind the front row */
+#board.tight .shelf .back{bottom:calc(10px + var(--slot,46px)*.62)}
+#board.tight .shelf{padding-bottom:9px}
 /* v37 C4: next joker, still locked */
 .navbtn.lockd{opacity:1!important;filter:none!important}
 .navbtn.lockd .ic{filter:grayscale(1) brightness(1.05);opacity:.55}
@@ -2621,18 +2627,21 @@ function renderTop(){
 function fitBoard(){
   const b=$("board");if(!b||!S.shelves||!S.shelves.length)return;
   // few shelves: two wide columns with bigger products; otherwise three
-  const shp=S.shelves.some(x=>x.pos),n=S.shelves.length,cols=shp||S.big?3:(S.ncol||(S.ncol=n<=6?2:3)),rows=shp?Math.max(...S.shelves.map(x=>x.pos?x.pos[0]+1:0)):S.big?4:Math.ceil(n/cols),cs=getComputedStyle(b);b.classList.toggle("big",!!S.big);
+  const shp=S.shelves.some(x=>x.pos),n=S.shelves.length,cols=shp||S.big?3:(S.ncol||(S.ncol=n<=6?2:3)),rows=shp?Math.max(...S.shelves.map(x=>x.pos?x.pos[0]+1:0)):Math.ceil(n/cols),cs=getComputedStyle(b);b.classList.toggle("big",!!S.big);
   b.style.gridTemplateColumns=shp?"repeat(6,minmax(0,1fr))":`repeat(${cols},minmax(0,1fr))`;b.style.columnGap=shp?"3px":(cols===2?10:6)+"px";[...b.children].forEach((el,i)=>{const p=S.shelves[i]&&S.shelves[i].pos;el.style.gridColumn=p?(p[1]+1)+" / span 2":"";el.style.gridRow=p?String(p[0]+1):""});
   const H=b.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0);
   const W=b.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
   if(H<60||W<120)return;
-  const gy=rows>3?12:16;
+  // v43: every shelf is on screen, never a scroll. Many rows: smaller gaps, then a compact shelf.
+  const gy=rows>4?(H/rows<90?5:8):rows>3?12:16;
   const iw=((W-(cols===2?10:12))/cols-4)/3;
   let slot=Math.max(40,Math.round(Math.min(iw*1.45,84)));
   const avail=Math.floor((H-gy*(rows-1))/rows);
-  let rowh=Math.min(avail,Math.round(slot*(cols===2?1.9:2.3)+14));
-  if(rowh>avail){rowh=Math.max(62,avail);slot=Math.max(36,Math.min(slot,Math.round((rowh-12)/1.8)))}
-  const isz=Math.max(23,Math.round(Math.min(slot*.86,iw*1.12,58)*.95));
+  const want=Math.round(slot*(cols===2?1.9:2.3)+14);
+  let rowh=Math.min(avail,want);const tight=avail<want;
+  if(tight)slot=Math.max(28,Math.min(slot,Math.round((avail-12)/1.45)));
+  b.classList.toggle("tight",tight);
+  const isz=Math.max(22,Math.round(Math.min(slot*.86,iw*1.12,58)*.95));
   b.style.rowGap=gy+"px";b.style.setProperty("--rowh",rowh+"px");b.style.setProperty("--slot",slot+"px");b.style.setProperty("--isz",isz+"px");
 }
 addEventListener("resize",()=>{try{fitBoard()}catch(e){}});
@@ -2781,17 +2790,24 @@ function foldTry(si){
       if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.3,1)"})});
   };
 }
-setInterval(()=>{document.body.classList.toggle("gpause",!!(S&&S.paused&&!S.over))},200);
+setInterval(()=>{document.body.classList.toggle("gpause",!!(S&&S.paused&&!S.over));document.body.classList.toggle("gover",!!(S&&S.over))},200);
 // A1: drag and drop next to tap-tap
 var DRG=null;
 function drgEnd(){if(!DRG)return;if(DRG.g)DRG.g.remove();document.querySelectorAll("#board .dover").forEach(e=>e.classList.remove("dover"));DRG=null}
 $("board").addEventListener("pointerdown",e=>{
   if(!S||S.over||S.paused||S.tut||e.button>0)return;const it=e.target.closest(".item");if(!it||it.classList.contains("box"))return;
   const sh=it.closest(".shelf"),si=[...$("board").children].indexOf(sh),sl=it.closest(".slot");if(si<0||!sl)return;
-  if(S.shelves[si].lock>0)return;if(DRG&&DRG.on)return;DRG={si,k:+sl.dataset.k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+  if(S.shelves[si].lock>0)return;
+  // v43: a drag whose finger went quiet (its lift never reached us) gives way to the new touch
+  if(DRG&&DRG.on){if(DRG.id===e.pointerId||Date.now()-(DRG.t||0)>250)drgKill();else return}
+  DRG={si,k:+sl.dataset.k,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,t:Date.now(),n:e.target};
+  // v43: render() takes the touched node out of the page; iPhone keeps sending this touch to it,
+  // so while it is detached it forwards its own events to the document handlers
+  const fw=ev=>{if(!ev.target||ev.target.isConnected||!DRG||ev.pointerId!==DRG.id)return;(ev.type==="pointermove"?drgMove:ev.type==="pointerup"?drgUp:drgCancel)(ev)};
+  if(e.target&&!e.target._v43){e.target._v43=1;["pointermove","pointerup","pointercancel"].forEach(t=>e.target.addEventListener(t,fw))}
 });
-document.addEventListener("pointermove",e=>{
-  if(!DRG||e.pointerId!==DRG.id)return;
+function drgMove(e){
+  if(!DRG||e.pointerId!==DRG.id)return;DRG.t=Date.now();
   if(!DRG.on){if(Math.hypot(e.clientX-DRG.x,e.clientY-DRG.y)<12)return;
     const f=front(DRG.si),t=f[DRG.k];if(t==null||t<0||S.over){DRG=null;return}
     DRG.on=true;S.sel=[DRG.si,DRG.k];S.lastAct=Date.now();sfx.pick();render();
@@ -2800,8 +2816,9 @@ document.addEventListener("pointermove",e=>{
   DRG.g.style.left=e.clientX+"px";DRG.g.style.top=e.clientY+"px";
   const over=document.elementFromPoint(e.clientX,e.clientY),osh=over&&over.closest("#board .shelf");
   document.querySelectorAll("#board .dover").forEach(x=>{if(x!==osh)x.classList.remove("dover")});if(osh&&!osh.classList.contains("dover"))osh.classList.add("dover");
-},{passive:true});
-document.addEventListener("pointerup",e=>{
+}
+document.addEventListener("pointermove",drgMove,{passive:true});
+function drgUp(e){
   if(!DRG||e.pointerId!==DRG.id)return;const d=DRG;
   if(!d.on){DRG=null;return}
   e.stopPropagation();e.preventDefault();
@@ -2815,8 +2832,13 @@ document.addEventListener("pointerup",e=>{
   if(k<0){S.sel=null;sfx.bad();buzz(40);shake(ti);render();return}
   if(S.wob&&S.wob[ti]!=null)S.wob[ti]=wobP();
   place(ti,k);
-},true);
-document.addEventListener("pointercancel",()=>{if(DRG&&DRG.on&&S){S.sel=null;render()}drgEnd()});
+}
+document.addEventListener("pointerup",drgUp,true);
+function drgCancel(){if(DRG&&DRG.on&&S){S.sel=null;render()}drgEnd()}
+document.addEventListener("pointercancel",drgCancel);
+// v43: a drag nobody has moved for 6 s, or one left over when the round stops, is dropped
+setInterval(()=>{if(!DRG&&!document.querySelector("#fx .drag"))return;
+  if(!S||S.over||S.paused||!DRG||(DRG.on&&Date.now()-(DRG.t||0)>6000)||(!DRG.on&&Date.now()-(DRG.t||0)>6000))drgKill()},500);
 function drgKill(){if(DRG&&DRG.on&&S&&!S.over){S.sel=null;render()}drgEnd();document.querySelectorAll("#fx .drag").forEach(x=>x.remove())}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)drgKill()});window.addEventListener("blur",drgKill);
 // A5: the win moment
