@@ -149,6 +149,15 @@
     ios: "ca-app-pub-2461120295843731/4129415219"
   };
   var ADS_TEST = AD_UNITS[platform].indexOf("3940256099942544") >= 0;
+  // v49: banner (menus only, never during play) and interstitial (between levels, rarely)
+  var BANNER_UNITS = {
+    android: "ca-app-pub-2461120295843731/4168212113",
+    ios: "ca-app-pub-2461120295843731/4040540402"
+  };
+  var INTER_UNITS = {
+    android: "ca-app-pub-2461120295843731/1745549550",
+    ios: "ca-app-pub-2461120295843731/7732052609"
+  };
   // Product ids: create the same ids in Play Console and App Store Connect
   var PRODUCT_IDS = { pack: "yardim_paketi_5", premium: "premium", starter: "baslangic_paketi", coins1: "para_1200", coins2: "para_3500", piggy: "kumbara" };
 
@@ -182,7 +191,9 @@
   function initAds() {
     if (adStarted) return Promise.resolve();
     adStarted = true; canAds = true;
-    return AdMob.initialize({ initializeForTesting: ADS_TEST }).then(loadAd).catch(function () { adStarted = false; });
+    return AdMob.initialize({ initializeForTesting: ADS_TEST })
+      .then(function () { loadAd(); loadInter(); syncBanner(); })
+      .catch(function () { adStarted = false; });
   }
   function startAds() {
     if (!AdMob) return;
@@ -227,7 +238,7 @@
         function finish(ok) {
           if (done) return; done = true;
           hs.forEach(function (h) { Promise.resolve(h).then(function (x) { x && x.remove(); }); });
-          adReady = false; loadAd();
+          adReady = false; loadAd(); lastFullAd = Date.now();
           if (window.RAF_ONRESUME) window.RAF_ONRESUME();
           resolve(ok);
         }
@@ -239,7 +250,110 @@
     });
   }
 
-  function setPremium() { premium = true; lsSet("raf_premium", "1"); }
+  /* ---------- v49: banner on menu screens ----------
+     Shown only while a menu overlay (start, map, missions, league, market, recipes, race) is open,
+     hidden as soon as a level is on screen, so it never sits next to the shelves. The overlays get
+     a bottom inset of the banner's height so no button lies under the ad. */
+  var MENU_OVS = ["ovStart", "ovMap", "ovMis", "ovBoard", "ovMkt", "ovCook", "ovRace"];
+  var bnCreated = false, bnVisible = false, bnBusy = false, bnH = 0;
+  function bnCss(h) {
+    bnH = h || 0;
+    var b = document.body; if (!b) return;
+    if (!document.getElementById("rafbnStyle")) {
+      var st = document.createElement("style"); st.id = "rafbnStyle";
+      st.textContent = "body.rafbn .ov{bottom:var(--rafbn)!important}" +
+        "#rafbnBg{position:fixed;left:0;right:0;bottom:0;height:var(--rafbn);background:#FBF5EC;z-index:60;display:none;pointer-events:none}" +
+        "body.rafbn #rafbnBg{display:block}";
+      document.head.appendChild(st);
+      var bg = document.createElement("div"); bg.id = "rafbnBg"; bg.setAttribute("aria-hidden", "true"); b.appendChild(bg);
+    }
+    b.style.setProperty("--rafbn", "calc(" + bnH + "px + env(safe-area-inset-bottom, 0px))");
+    b.classList.toggle("rafbn", bnH > 0 && bnVisible);
+  }
+  function menuOpen() {
+    for (var i = 0; i < MENU_OVS.length; i++) { var e = document.getElementById(MENU_OVS[i]); if (e && !e.hidden) return true; }
+    return false;
+  }
+  function syncBanner() {
+    if (!AdMob || !canAds || !adStarted || bnBusy) return;
+    var want = !premium && menuOpen();
+    if (want === bnVisible) return;
+    bnBusy = true; bnVisible = want;
+    var p;
+    if (!want) { document.body && document.body.classList.remove("rafbn"); p = AdMob.hideBanner(); }
+    else if (bnCreated) p = AdMob.resumeBanner().catch(function () { bnCreated = false; return showBn(); });
+    else p = showBn();
+    Promise.resolve(p).catch(function () {}).then(function () { bnBusy = false; syncBanner(); });
+  }
+  function showBn() {
+    bnCreated = true;
+    return AdMob.showBanner({ adId: BANNER_UNITS[platform], adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0, isTesting: ADS_TEST })
+      .catch(function () { bnCreated = false; });
+  }
+  if (AdMob) {
+    AdMob.addListener("bannerAdSizeChanged", function (sz) { if (sz && sz.height > 0) bnCss(sz.height); else if (!bnVisible) bnCss(bnH); else bnCss(0); });
+    AdMob.addListener("bannerAdFailedToLoad", function () { bnCreated = false; bnCss(0); });
+    var watchOvs = function () {
+      var mo = new MutationObserver(function () { syncBanner(); });
+      MENU_OVS.forEach(function (id) { var e = document.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ["hidden"] }); });
+      syncBanner();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchOvs); else watchOvs();
+  }
+
+  /* ---------- v49: interstitial between levels ----------
+     Only when a finished level is followed by a new one, from Reyon 6 on, after every 3rd finished
+     game, at most once every 3 minutes, never in the first 2 minutes of a session and never within
+     90 s of any other full-screen ad (rewarded or interstitial). Premium: never. */
+  var interReady = false, interLoading = false, lastFullAd = 0, appStart = Date.now();
+  var INTER_EVERY = 3, INTER_GAP = 180000, INTER_AFTER_AD = 90000, INTER_FIRST = 120000;
+  var gamesSince = parseInt(lsGet("raf_inter_n") || "0", 10) || 0, lastCountedS = null;
+  function loadInter() {
+    if (!AdMob || !canAds || premium || interReady || interLoading) return;
+    interLoading = true;
+    AdMob.prepareInterstitial({ adId: INTER_UNITS[platform], isTesting: ADS_TEST })
+      .then(function () { interReady = true; })
+      .catch(function () { interReady = false; setTimeout(loadInter, 60000); })
+      .then(function () { interLoading = false; });
+  }
+  function interDue() {
+    var now = Date.now();
+    return !premium && AdMob && canAds && interReady && gamesSince >= INTER_EVERY &&
+      now - appStart >= INTER_FIRST && now - lastFullAd >= Math.max(INTER_GAP, INTER_AFTER_AD);
+  }
+  function showInter() {
+    return new Promise(function (resolve) {
+      var done = false, hs = [];
+      function fin() {
+        if (done) return; done = true;
+        hs.forEach(function (h) { Promise.resolve(h).then(function (x) { x && x.remove(); }); });
+        interReady = false; lastFullAd = Date.now(); gamesSince = 0; lsSet("raf_inter_n", "0");
+        if (window.RAF_ONRESUME) window.RAF_ONRESUME();
+        setTimeout(loadInter, 1000);
+        resolve();
+      }
+      hs.push(AdMob.addListener("interstitialAdDismissed", fin));
+      hs.push(AdMob.addListener("interstitialAdFailedToShow", fin));
+      if (window.RAF_ONPAUSE) window.RAF_ONPAUSE();
+      AdMob.showInterstitial().catch(fin);
+      setTimeout(fin, 120000); // never leave the game stuck
+    });
+  }
+  // called by the game at the start of newGame (src/index.html, patch 7 of import-web.py)
+  window.RAF_BEFORE_NEW = function (st, l, mode, go) {
+    // count each finished game once (the lives screen can start the same level twice)
+    if (!st || !st.over || !st.mode || st === lastCountedS) return false;
+    lastCountedS = st; gamesSince++; lsSet("raf_inter_n", String(gamesSince));
+    var lvl = mode === "level" ? (+l || 0) : 99;
+    if (lvl < 6 || !interDue()) return false;
+    showInter().then(go);
+    return true;
+  };
+
+  function setPremium() {
+    premium = true; lsSet("raf_premium", "1");
+    if (AdMob && bnCreated) { AdMob.removeBanner().catch(function () {}); bnCreated = false; bnVisible = false; bnCss(0); }
+  }
   function loadProducts() {
     if (!IAP) return;
     IAP.getProducts({ productIdentifiers: Object.keys(PRODUCT_IDS).map(function (k) { return PRODUCT_IDS[k]; }), productType: "inapp" })
