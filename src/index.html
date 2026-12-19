@@ -2624,6 +2624,7 @@ function needBooster(k){
 let shopWasPaused=false,shopBusy=false;
 function shopMsg(t){const el=$("shopMsg");if(el)el.textContent=t||""}
 function openShop(kind){
+  if(SHOP&&SHOP.sweep)SHOP.sweep();
   const inGame=S&&!S.over&&S.mode&&$("ovStart").hidden;
   if(inGame&&!$("ovShop").dataset.open){shopWasPaused=S.paused;S.paused=true;coach("")}
   $("ovShop").dataset.open="1";
@@ -2668,6 +2669,16 @@ function openShop(kind){
   $("shClose").onclick=closeShop;
 }
 function grantPremium(){if(!store.get("premiumBonus",false)){store.set("premiumBonus",true);addBank(10)}}
+// Play Points rewards and promo codes are bought outside the shop: hand the item out the same way as the shop buttons
+const GRANT={pack:()=>addBank(5),starter:()=>{store.set("starterBought",true);addCoins(500);addBank(3)},coins1:()=>addCoins(1200),coins2:()=>addCoins(3500),
+  piggy:()=>{const n=Math.max(piggy(),PIG_MIN);store.set("piggy",0);addCoins(n)},premium:()=>grantPremium()};
+const GRANT_EM={pack:"🧰",starter:"🎁",coins1:"🪙",coins2:"🪙",piggy:"🐷",premium:"⭐"};
+function grantOutside(kind){
+  if(!GRANT[kind])return;GRANT[kind]();ev("purchase",{id:kind,src:"outside"});
+  showToast(GRANT_EM[kind],T("Teşekkürler!"),"");try{confetti(30);sfx.win()}catch(e){}
+  if(!$("ovShop").hidden)openShop();
+}
+if(SHOP&&SHOP.onGrant)setTimeout(()=>SHOP.onGrant(grantOutside),1200);
 function closeShop(){
   $("ovShop").hidden=true;
   if($("ovShop").dataset.open){delete $("ovShop").dataset.open;if(S&&!S.over&&S.mode&&$("ovStart").hidden&&$("ovPause").hidden){S.paused=shopWasPaused;render()}}

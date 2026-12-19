@@ -372,14 +372,69 @@
       })
       .catch(function () {});
   }
+  // Purchases made outside the shop button: Google Play Points rewards, promo codes, a purchase
+  // that finished after the app closed. Google requires that these are found without a restart
+  // and that the player is told about them. They are checked at start, on every return to the app
+  // and when the shop opens; the game hands out the item (RAF_SHOP.onGrant), then the purchase is
+  // consumed (packs, coins) or acknowledged (Premium) so Google does not refund it.
+  var buying = false, sweeping = false, grantFn = null, pendingGrants = [];
+  function kindOf(id) {
+    var k = null;
+    Object.keys(PRODUCT_IDS).forEach(function (x) { if (PRODUCT_IDS[x] === id) k = x; });
+    return k;
+  }
+  function flushGrants() {
+    if (!grantFn) return;
+    while (pendingGrants.length) {
+      var g = pendingGrants.shift();
+      try { grantFn(g.kind); } catch (e) {}
+      g.done();
+    }
+  }
+  function sweepPurchases() {
+    if (!IAP || amazon || platform !== "android" || buying || sweeping) return Promise.resolve();
+    sweeping = true;
+    return IAP.getPurchases({ productType: "inapp" })
+      .then(function (r) {
+        var jobs = [];
+        (r.purchases || []).forEach(function (t) {
+          var kind = kindOf(t.productIdentifier);
+          if (!kind || t.purchaseState !== "1" || !t.purchaseToken) return;
+          if (kind === "premium") {
+            setPremium();
+            // not acknowledged yet = bought outside the shop; the game's Premium bonus is given only once
+            if (!t.isAcknowledged) {
+              jobs.push(IAP.acknowledgePurchase({ purchaseToken: t.purchaseToken }).catch(function () {}));
+              pendingGrants.push({ kind: kind, done: function () {} });
+            }
+            return;
+          }
+          // a consumable that is still owned was never handed out (the shop consumes right away)
+          jobs.push(new Promise(function (resolve) {
+            var qty = Math.max(1, t.quantity || 1);
+            for (var i = 0; i < qty; i++) pendingGrants.push({ kind: kind, done: i < qty - 1 ? function () {} : function () {
+              IAP.consumePurchase({ purchaseToken: t.purchaseToken }).catch(function () {}).then(resolve);
+            } });
+          }));
+        });
+        flushGrants();
+        return Promise.all(jobs);
+      })
+      .catch(function () {})
+      .then(function () { sweeping = false; });
+  }
+  if (P.App) P.App.addListener("resume", function () { setTimeout(sweepPurchases, 600); });
+
   function buy(kind) {
     if (!IAP || !PRODUCT_IDS[kind]) return Promise.resolve(false);
+    buying = true;
     return IAP.purchaseProduct({
       productIdentifier: PRODUCT_IDS[kind], productType: "inapp", quantity: 1,
       isConsumable: kind !== "premium"   // packs and coins can be bought again; Premium is bought once
     })
       .then(function () { if (kind === "premium") setPremium(); return true; })
-      .catch(function () { return false; });
+      .catch(function () { return false; })
+      .then(function (ok) { buying = false; return ok; });
   }
 
   window.RAF_SHOP = {
@@ -390,11 +445,15 @@
     restore: function () { return (IAP ? IAP.restorePurchases().catch(function () {}) : Promise.resolve()).then(checkPremium); },
     privacyRequired: function () { return privacyReq; },
     privacyForm: function () { if (AdMob) AdMob.showPrivacyOptionsForm().catch(function () {}); },
-    adError: function () { return lsGet("raf_ad_err") || ""; }
+    adError: function () { return lsGet("raf_ad_err") || ""; },
+    // the game registers how to hand out an item bought outside the shop (Play Points, promo code)
+    onGrant: function (fn) { grantFn = fn; flushGrants(); },
+    sweep: sweepPurchases
   };
   startAds();
   loadProducts();
   checkPremium();
+  sweepPurchases();
 
   // Hide the native splash once the first frame is drawn
   window.addEventListener("load", function () {
