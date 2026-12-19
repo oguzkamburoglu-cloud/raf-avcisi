@@ -60,6 +60,11 @@ s = s[:m.start()] + 'window.RAF_ONPAUSE=()=>{' + m.group(1) + 'try{ac&&ac.suspen
     'window.RAF_ONRESUME=()=>{try{ac&&ac.resume()}catch(e){}};\n' \
     'document.addEventListener("visibilitychange",()=>{if(document.hidden)RAF_ONPAUSE();else RAF_ONRESUME()});' + s[m.end():]
 
+# 7. v49 interstitial between levels: native.js may show one before the next level starts
+#    (RAF_BEFORE_NEW returns true when it took over and will call go() itself afterwards)
+sub("newGame hook", 'function newGame(l,mode){\n',
+    'function newGame(l,mode){\n  if(window.RAF_BEFORE_NEW&&window.RAF_BEFORE_NEW(S,l,mode||"level",()=>newGame(l,mode)))return;\n')
+
 out = root / "src/index.html"
 out.write_text(s, encoding="utf-8")
 print(f"{src} → {out} ({len(s)//1024} KB)")
