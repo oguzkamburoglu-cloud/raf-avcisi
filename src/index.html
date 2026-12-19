@@ -1777,6 +1777,17 @@ const $=id=>document.getElementById(id);
 PRODUCTS.forEach(p=>p[3]=T(p[1]));
 const store={get(k,d){try{const v=localStorage.getItem("raf_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem("raf_"+k,JSON.stringify(v))}catch(e){}}};
+// v52: lean economy for new installs. eco 1 = had progress before v52 (unchanged), eco 2 = new player.
+var ECO=store.get("eco",0);if(!ECO){ECO=(store.get("level",1)>1||store.get("tutDone",false)||store.get("score",0)>0||store.get("coins",0)>0||store.get("bank",null))?1:2;store.set("eco",ECO)}
+var ECO_LV=6,ECO_GIFT=.5,ECO_EARN=.7,ECO_JK={undo:1,hint:0,shuf:0,frz:0,shelf:0,look:1,cut:0};
+function lean(){return ECO===2}
+window.RAF_V52={eco:()=>ECO,set:v=>{ECO=v;store.set("eco",v)},gC,gE,gBank:n=>gBank(n),bank:()=>bank(),S:()=>S,store,
+  newGame:(l,m)=>newGame(l,m),day:()=>DAY_COIN.slice(),race:()=>RACE_PRIZE.map(x=>x[0]),rate:()=>mk2Rate(),wst:n=>wstGift(n)};
+function gC(n){return lean()?Math.max(5,Math.round(n*ECO_GIFT/5)*5):n}
+function gE(n){return lean()?Math.max(1,Math.round(n*ECO_EARN)):n}
+function gBank(n){if(!lean()){addBank(n);return "+"+n+" ↩️🔍🧲🪄❄️🗄️✂️"}
+  const b=bank(),got={};for(let i=0;i<n;i++){const k=pickJk();b[k]=(b[k]||0)+1;got[k]=(got[k]||0)+1}store.set("bank",b);
+  return Object.keys(got).map(k=>"+"+got[k]+" "+BOOST[k][0]).join(" ")}
 
 let S={}; // game state
 let timerId=null, comboTimer=null, muted=store.get("muted",false);
@@ -1996,7 +2007,7 @@ function bulbs(){
   el.classList.toggle("all",lit===tot);S.bulbN=lit;
 }
 function wst(){return store.get("wst",0)}
-function wstGift(n){const g=n>=10?["hint","frz","shuf"]:n>=5?["hint","frz"]:n>=3?["hint"]:[];return g.map(k=>k==="frz"&&!jkOn("frz")?"undo":k)}
+function wstGift(n){const g=lean()?(n>=10?["hint","frz"]:n>=5?["hint"]:[]):n>=10?["hint","frz","shuf"]:n>=5?["hint","frz"]:n>=3?["hint"]:[];return g.map(k=>k==="frz"&&!jkOn("frz")?"undo":k)}
 function wstNext(n){return n<3?3:n<5?5:n<10?10:0}
 function wstBadge(){const b=$("wsb");if(!b)return;const n=S&&S.mode==="level"?wst():0;b.hidden=!n;b.textContent="🔥"+n;b.classList.toggle("hot",n>=3)}
 // every 5th aisle is a hard one (less time, longer list), every 10th a boss aisle; both pay extra
@@ -2159,6 +2170,7 @@ function newGame(l,mode){
   S={level:l,mode,kind:lv.kind||"",gold:-1,theme:mode==="daily"?THEMES[5]:themeOf(l),shelves:lv.shelves,list:lv.list,time:lv.sp.time,total:lv.sp.time,score:base,startScore:base,
      sel:null,hist:[],undo:3,hint:1,shuf:1,frz:1,shelf:1,look:1,cut:1,lit:false,frzT:0,xsh:0,shN0:lv.shelves.length,combo:0,clears:0,moves:0,over:false,mult:1,fromList:!!forced,
      tut:mode==="level"&&l===1&&!store.get("tutDone",false),basket:[],bcap:3,sale:-1,paused:false,rush:0,rushT:0,lastAct:Date.now()};
+  if(lean()&&!S.tut&&(mode==="level"&&l>=ECO_LV||mode==="daily"&&store.get("level",1)>=ECO_LV))Object.assign(S,ECO_JK);
   S.belt=lv.belt||null;S.beltN=4;S.exp=null;S.color=mode==="level"?lv.color||null:null;S.big=mode==="level"&&!!lv.sp.big;shapeSet();
   S.relax=mode==="level"&&store.get("relax",false)===true&&!mvl()&&S.kind!=="bonus";
   S.bp=mode==="level"&&!S.relax&&!S.tut&&!forced&&bpOf(l,S.kind);if(S.bp){S.time=S.total=bpCap(lv);S.bpMin=S.time}
@@ -2354,9 +2366,9 @@ function mastAdd(stars){
 // v31: boss chest after the first win of a boss aisle
 function bossChestShow(){
   const o=document.createElement("div");o.className="bchest";o.innerHTML=`<button aria-label="${T("Patron sandığı")}"><i>${RWC.boss}</i></button>`;document.body.appendChild(o);
-  o.onclick=()=>{if(o.dataset.open)return;o.dataset.open="1";const i=o.querySelector("i");if(i){i.classList.add("rwopen");const r=i.getBoundingClientRect();for(let k=0;k<6;k++)setTimeout(()=>{burst(r.left+r.width/2,r.top+r.height*.8,"🪙",6);if(k%2===0&&sfx.ching)sfx.ching()},k*110);setTimeout(()=>floatText(r.left+r.width/2,r.top,"🪙 +100",true),350)}o.querySelector("button").style.animation="none";
-    addBank(1);addCoins(100);sfx.win();buzz([30,40,30]);confetti(90);bigFx(innerWidth/2,innerHeight/2);burst(innerWidth/2,innerHeight/2,"🪙",20);
-    showToast("👑",T("Patron sandığı"),"+1 ↩️🔍🧲🪄❄️🗄️✂️ · +100 🪙");setTimeout(()=>o.remove(),1500)};
+  o.onclick=()=>{if(o.dataset.open)return;o.dataset.open="1";const i=o.querySelector("i");if(i){i.classList.add("rwopen");const r=i.getBoundingClientRect();for(let k=0;k<6;k++)setTimeout(()=>{burst(r.left+r.width/2,r.top+r.height*.8,"🪙",6);if(k%2===0&&sfx.ching)sfx.ching()},k*110);setTimeout(()=>floatText(r.left+r.width/2,r.top,"🪙 +"+gC(100),true),350)}o.querySelector("button").style.animation="none";
+    const bl=gBank(1),bc=gC(100);addCoins(bc);sfx.win();buzz([30,40,30]);confetti(90);bigFx(innerWidth/2,innerHeight/2);burst(innerWidth/2,innerHeight/2,"🪙",20);
+    showToast("👑",T("Patron sandığı"),bl+" · +"+bc+" 🪙");setTimeout(()=>o.remove(),1500)};
 }
 function wobP(){return S.level>=25&&S.mode!=="daily"?22:30}
 function wobInit(){
@@ -2494,11 +2506,11 @@ function winNow(){
   const replay=S.mode==="level"&&S.level<store.get("level",1);
   let coinGain=S.mode==="daily"?40:S.kind==="bonus"?25:10+stars*5+(hd===2?40:hd===1?20:0);
   if(replay)coinGain=Math.ceil(coinGain/2);
-  addCoins(coinGain);ev("coin_earn",{n:coinGain,src:"aisle"});
+  coinGain=gE(coinGain);addCoins(coinGain);ev("coin_earn",{n:coinGain,src:"aisle"});
   let rwRow="";
-  if(S.kind==="bonus"){addBank(1);rwRow=`<div class="r"><span>${T("Bonus reyonu ödülü")}</span><span>+1 ↩️🔍🧲🪄❄️🗄️✂️</span></div>`}
+  if(S.kind==="bonus"){const jl=gBank(1);rwRow=`<div class="r"><span>${T("Bonus reyonu ödülü")}</span><span>${jl}</span></div>`}
   else if(stars===3){const gk=pickJk(),bk=bank();bk[gk]=(bk[gk]||0)+1;store.set("bank",bk);rwRow=`<div class="r"><span>${T("3 yıldız ödülü")}</span><span>+1 ${BOOST[gk][0]} ${T(BOOST[gk][1])}</span></div>`}
-  if(firstHard)addBank(hd);
+  if(firstHard)gBank(hd);
   const close=!mvk&&!S.relax&&S.kind!=="bonus"&&S.time>0&&S.time<=5,bossChest=hd===2&&firstHard;
   if(close){addCoins(20);rwRow+=`<div class="r"><span>⏱ ${T("Kıl payı bonusu")}</span><span>+20 🪙</span></div>`;setTimeout(()=>{confetti(140);flashCombo("⏱ 😅");burst(innerWidth/2,innerHeight*.35,"⏱",20);sfx.win()},500)}
   mastAdd(stars);
@@ -3208,8 +3220,8 @@ function jarShow(){const b=$("jarBtn");if(!b)return;const j=store.get("jar",0);b
 $("jarBtn").onclick=()=>{
   const j=store.get("jar",0),b=$("jarBtn"),r=b.getBoundingClientRect();
   if(j<JAR_MAX){b.animate&&b.animate([{transform:"rotate(0)"},{transform:"rotate(-10deg)"},{transform:"rotate(10deg)"},{transform:"rotate(0)"}],{duration:360});burst(r.left+r.width/2,r.top+r.height/2,"⭐",6);return}
-  store.set("jar",0);addBank(1);addCoins(80);sfx.win();buzz([30,40,30]);confetti(80);burst(r.left+r.width/2,r.top+r.height/2,"🪙",18);
-  showToast("🍯","⭐ "+JAR_MAX,"+1 ↩️🔍🧲🪄❄️🗄️✂️ · +80 🪙");jarShow();
+  store.set("jar",0);const jl=gBank(1),jc=gC(80);addCoins(jc);sfx.win();buzz([30,40,30]);confetti(80);burst(r.left+r.width/2,r.top+r.height/2,"🪙",18);
+  showToast("🍯","⭐ "+JAR_MAX,jl+" · +"+jc+" 🪙");jarShow();
 };
 jarShow();
 // M2: piggy bank
@@ -3352,7 +3364,7 @@ function mk2Si(id){return MKT.findIndex(x=>x.id===id)}
 function mk2Pc(si){return store.get("mkt",{})[MKT[si].id]||0}
 function mk2Lv(si){return store.get("mkLv",{})[MKT[si].id]||1}
 function mk2Pieces(){return MKT.reduce((a,x,si)=>a+mk2Pc(si),0)}
-function mk2Rate(){const P=mk2Pieces();if(!P)return 0;return 2+MKT.reduce((a,x,si)=>a+mk2Pc(si)*MK2_LV[mk2Lv(si)-1],0)}
+function mk2Rate(){const P=mk2Pieces();if(!P)return 0;return (2+MKT.reduce((a,x,si)=>a+mk2Pc(si)*MK2_LV[mk2Lv(si)-1],0))*(lean()?ECO_GIFT:1)}
 function mk2CashSt(){let c=store.get("mkCash",null);if(!c||typeof c.t!=="number"){c={t:Date.now(),acc:0};store.set("mkCash",c)}return c}
 function mk2Cash(){const c=mk2CashSt(),r=mk2Rate(),cap=r*MK2_CAPH,dt=Math.max(0,Date.now()-c.t)/36e5;return Math.min(cap,(c.acc||0)+dt*r)}
 function mk2Bank(){store.set("mkCash",{t:Date.now(),acc:mk2Cash()})}
@@ -3417,8 +3429,8 @@ function mk2Sp(u){const t=Math.min(4,mk2Tier());if(!t)return 0;const x=mk2Look(u
 
 function mk2AddPts(n){
   const t0=mk2Tier();store.set("mkPts",mk2Pts()+n);const t1=mk2Tier();
-  if(t1>t0){const got=store.get("mkTier",0);if(t1>got){store.set("mkTier",t1);addCoins(150);addBank(1);
-    setTimeout(()=>{confetti(60);sfx.win();showToast("😊",T("Market puanı")+" "+t1,"+150 🪙 · +1 ↩️🔍🧲🪄❄️🗄️✂️")},700);ev("mk_tier",{t:t1})}}
+  if(t1>t0){const got=store.get("mkTier",0);if(t1>got){store.set("mkTier",t1);const tc=gC(150),tl=gBank(1);addCoins(tc);
+    setTimeout(()=>{confetti(60);sfx.win();showToast("😊",T("Market puanı")+" "+t1,"+"+tc+" 🪙 · "+tl)},700);ev("mk_tier",{t:t1})}}
 }
 function mk2Attn(){try{if(mk2Cash()>=Math.max(20,mk2Rate()*4))return true;return mk2Ord().some(o=>mk2Prog(o)>=o.n)}catch(e){return false}}
 function mk2UpCost(si,lv){return lv===1?300+60*si:700+120*si}
@@ -3447,7 +3459,7 @@ function mk2Open(popAt){
     ords.forEach((o,i)=>{const p=mk2Prog(o),r=p>=o.n;h+=`<button class="mk2oc${r?" ready":""}${MK2OSEL===i?" sel":""}" data-o="${i}"><span class="e"><i class="pf">${mk2Person(mk2Look(o.u),mk2Sp(o.u))}</i>${CATS[o.c][1]}</span><span class="gbar"><i style="width:${p/o.n*100}%"></i></span>${p}/${o.n}</button>`});
     h+=`</div>`;
     const so=MK2OSEL>=0&&ords[MK2OSEL]?MK2OSEL:ords.findIndex(o=>mk2Prog(o)>=o.n);
-    if(so>=0&&mk2Prog(ords[so])>=ords[so].n)h+=`<button class="btn" id="mk2del" data-o="${so}" style="margin-top:8px">${T("Teslim et")} · +${20+10*ords[so].n} 🪙 · +1 ⭐</button>`;
+    if(so>=0&&mk2Prog(ords[so])>=ords[so].n)h+=`<button class="btn" id="mk2del" data-o="${so}" style="margin-top:8px">${T("Teslim et")} · +${gE(20+10*ords[so].n)} 🪙 · +1 ⭐</button>`;
     else h+=`<p class="hint">${T("Reyonlarda bu kategoriden ürün temizle.")}</p>`;
     h+=`</div>`}
   // selected stall
@@ -3472,9 +3484,9 @@ function mk2Open(popAt){
   if($("mktBuild"))$("mktBuild").onclick=()=>{
     const x=mktNext();if(!x)return;const [si,k]=x,cost=mktCost(si,k);if(starsFree()<cost)return;
     mk2Bank();store.set("starSpent",store.get("starSpent",0)+cost);const mm=store.get("mkt",{});mm[MKT[si].id]=k+1;store.set("mkt",mm);
-    addCoins(20);sfx.win();buzz([30,40,30]);ev("market_build",{sec:MKT[si].id,step:k+1});mk2AddPts(2);
-    if(k+1===5){addCoins(100);addBank(1);setTimeout(()=>{confetti(70);showToast(MKT[si].e,T("{x} tamamlandı!",{x:MKT[si].n}),"+100 🪙 · +1 ↩️🔍🧲🪄❄️🗄️✂️")},500)}
-    else showToast(MKT[si].it[k][0],T("Kuruldu: {x}",{x:MKT[si].it[k][1]}),"+20 🪙");
+    addCoins(gC(20));sfx.win();buzz([30,40,30]);ev("market_build",{sec:MKT[si].id,step:k+1});mk2AddPts(2);
+    if(k+1===5){const cc=gC(100),cl=gBank(1);addCoins(cc);setTimeout(()=>{confetti(70);showToast(MKT[si].e,T("{x} tamamlandı!",{x:MKT[si].n}),"+"+cc+" 🪙 · "+cl)},500)}
+    else showToast(MKT[si].it[k][0],T("Kuruldu: {x}",{x:MKT[si].it[k][1]}),"+"+gC(20)+" 🪙");
     mk2Open([si,k]);walletRefresh();
   };
   mk2Live();
@@ -3489,7 +3501,7 @@ function mk2Collect(mult){
 }
 function mk2Deliver(i){
   const o=store.get("mkOrd",[]),x=o[i];if(!x||mk2Prog(x)<x.n)return;
-  const c=20+10*x.n;o.splice(i,1);store.set("mkOrd",o);const g=mk2Gen(o.map(z=>z.c).concat([x.c]));if(g){o.splice(i,0,g);store.set("mkOrd",o)}
+  const c=gE(20+10*x.n);o.splice(i,1);store.set("mkOrd",o);const g=mk2Gen(o.map(z=>z.c).concat([x.c]));if(g){o.splice(i,0,g);store.set("mkOrd",o)}
   addCoins(c);store.set("starSpent",store.get("starSpent",0)-1);stat("mkOrders");sfx.win();buzz([30,40,30]);confetti(30);ev("mk_order",{c:x.c,n:x.n});
   showToast("🛍️",T("Teslim et")+" ✅","+"+c+" 🪙 · +1 ⭐");MK2OSEL=-1;mk2AddPts(10);mk2Open();walletRefresh();
 }
@@ -3538,7 +3550,7 @@ function evtCat(){const k=Object.keys(CATS);return k[evtState().wk%k.length]}
 function evtAdd(){
   const e=evtState();e.n++;
   while(e.got<EVT_GOALS.length&&e.n>=EVT_GOALS[e.got][0]){const g=EVT_GOALS[e.got];e.got++;
-    let what;if(g[1]==="c"){addCoins(g[2]);what="+"+g[2]+" 🪙"}else{addBank(g[2]);what="+1 ↩️🔍🧲🪄❄️🗄️✂️"}
+    let what;if(g[1]==="c"){const ec=gC(g[2]);addCoins(ec);what="+"+ec+" 🪙"}else{what=gBank(g[2])}
     ev("event_reward",{step:e.got});setTimeout(()=>showToast("🎉",T("Kampanya ödülü!"),what),900)}
   store.set("evt",e);
 }
@@ -3554,7 +3566,7 @@ function evtRefresh(){
 // the first three to reach the finish (or the furthest when time runs out) win coins and jokers. Opens at aisle 4.
 const RACE_N=12,RACE_H=48,RACE_LV=4;
 const RACERS=[["👵","#F28B82"],["🧔","#86C5F4"],["👩‍🦰","#C3A3EE"],["👦","#8FD694"]];
-const RACE_PRIZE=[[150,"all"],[80,"one"],[40,""]];
+const RACE_PRIZE=[[gC(150),"all"],[gC(80),"one"],[gC(40),""]];
 function raceKey(){return Math.floor(Date.now()/(RACE_H*36e5))}
 function raceOn(){return store.get("level",1)>=RACE_LV}
 function raceBots(k,at){
@@ -3570,7 +3582,7 @@ function raceState(){
   return r;
 }
 function racePrize(rank){const p=RACE_PRIZE[rank-1];if(!p)return "";addCoins(p[0]);let j="";
-  if(p[1]==="all"){addBank(1);j=" +1 ↩️🔍🧲🪄❄️🗄️✂️"}else if(p[1]==="one"){const gk=pickJk(),bk=bank();bk[gk]=(bk[gk]||0)+1;store.set("bank",bk);j=" +1 "+BOOST[gk][0]}
+  if(p[1]==="all"){j=" "+gBank(1)}else if(p[1]==="one"){const gk=pickJk(),bk=bank();bk[gk]=(bk[gk]||0)+1;store.set("bank",bk);j=" +1 "+BOOST[gk][0]}
   ev("race_prize",{rank});return "+"+p[0]+" 🪙"+j}
 function raceMedal(rank){return ["🥇","🥈","🥉"][rank-1]||"🏁"}
 function raceAdd(){
@@ -3711,14 +3723,14 @@ function openMarket(tab,popAt){
   if($("mktBuild"))$("mktBuild").onclick=()=>{
     const [si,k]=mktNext(),cost=mktCost(si,k);if(starsFree()<cost)return;
     store.set("starSpent",store.get("starSpent",0)+cost);const mm=store.get("mkt",{});mm[MKT[si].id]=k+1;store.set("mkt",mm);
-    addCoins(20);sfx.win();buzz([30,40,30]);ev("market_build",{sec:MKT[si].id,step:k+1});
-    if(k+1===5){addCoins(100);addBank(1);setTimeout(()=>{confetti(70);showToast(MKT[si].e,T("{x} tamamlandı!",{x:MKT[si].n}),"+100 🪙 · +1 ↩️🔍🧲🪄❄️🗄️✂️")},500)}
-    else showToast(MKT[si].it[k][0],T("Kuruldu: {x}",{x:MKT[si].it[k][1]}),"+20 🪙");
+    addCoins(gC(20));sfx.win();buzz([30,40,30]);ev("market_build",{sec:MKT[si].id,step:k+1});
+    if(k+1===5){const cc=gC(100),cl=gBank(1);addCoins(cc);setTimeout(()=>{confetti(70);showToast(MKT[si].e,T("{x} tamamlandı!",{x:MKT[si].n}),"+"+cc+" 🪙 · "+cl)},500)}
+    else showToast(MKT[si].it[k][0],T("Kuruldu: {x}",{x:MKT[si].it[k][1]}),"+"+gC(20)+" 🪙");
     openMarket("mkt",[si,k]);walletRefresh();
   };
   card.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{const c=b.dataset.claim,cl=store.get("albumClaim",{});if(cl[c])return;cl[c]=true;store.set("albumClaim",cl);
-    addCoins(100);const bb=bank();["undo","look","hint","shuf"].forEach(k=>bb[k]=(bb[k]||0)+1);store.set("bank",bb);confetti(50);sfx.win();ev("album_claim",{cat:c});
-    showToast(CATS[c][1],T("{x} albümü tamam!",{x:CATS[c][0]}),"+100 🪙");openMarket("alb");walletRefresh()});
+    const ac=gC(100);addCoins(ac);const bb=bank();(lean()?["undo","look"]:["undo","look","hint","shuf"]).forEach(k=>bb[k]=(bb[k]||0)+1);store.set("bank",bb);confetti(50);sfx.win();ev("album_claim",{cat:c});
+    showToast(CATS[c][1],T("{x} albümü tamam!",{x:CATS[c][0]}),"+"+ac+" 🪙");openMarket("alb");walletRefresh()});
 }
 $("evtBtn").onclick=evtInfo;$("raceBtn").onclick=openRace;
 $("mktBtn").onclick=()=>{$("ovStart").hidden=true;openMarket(albumReady()&&!mktCanBuild()&&!mk2Attn()?"alb":"mkt")};
@@ -4200,7 +4212,7 @@ function ckWin(){
   if(CK.over)return;CK.over=true;clearInterval(CK.timer);
   const fr=CK.time/CK.max,st=CK.relax?1:fr>=.4?3:fr>=.18?2:1;
   const sv=ckSave(),first=!sv.s[CK.c];sv.s[CK.c]=Math.max(sv.s[CK.c]||0,st);if(CK.c>=sv.u)sv.u=CK.c+1;store.set("ck",sv);
-  const coin=first?10+st*10:5;addCoins(coin);
+  const coin=gE(first?10+st*10:5);addCoins(coin);
   const main=ckStEl("main"),pr=main.getBoundingClientRect();
   setTimeout(()=>{main.classList.add("cooked");if(CK.lit){$("ckKit").classList.remove("lit");ckS.knob()}const d=document.createElement("span");d.className="ckdone";d.textContent=CK.L.dish;main.appendChild(d);
     sfx.win();burst(pr.left+pr.width/2,pr.top+pr.height/2,CK.L.dish,22);confetti(70);buzz([30,40,30,40,60])},300);
@@ -4409,7 +4421,7 @@ function hmWin(){
   if(HM.over)return;HM.over=true;hmHand(null);
   const st=HM.peak<=2?3:HM.peak<=4?2:1;
   const sv=hmSave(),first=!sv.s[HM.n];sv.s[HM.n]=Math.max(sv.s[HM.n]||0,st);if(HM.n>=sv.u)sv.u=HM.n+1;store.set("hm",sv);
-  const coin=first?20+st*10:5;addCoins(coin);ev("kitchen_win",{n:HM.n,stars:st,peak:HM.peak});
+  const coin=gE(first?20+st*10:5);addCoins(coin);ev("kitchen_win",{n:HM.n,stars:st,peak:HM.peak});
   // U3: the messy kitchen turns tidy
   const G=$("hmGame"),P=$("hmPile");G.classList.add("clean");
   P.querySelectorAll(".hmdeco").forEach(d=>d.animate&&d.animate([{opacity:.9},{opacity:0,transform:"translateY(30px) scale(.5)"}],{duration:500,fill:"forwards"}));
@@ -4454,7 +4466,7 @@ function bpCap(lv){let pk=12;try{const r=simPlay(lv,1.3);if(r.win)pk=r.pk}catch(
 function bpLow(){if(S.bp)S.bpMin=Math.min(S.bpMin==null?S.total:S.bpMin,S.time)}
 function bpFrac(){return S.total?Math.max(0,(S.bpMin==null?S.time:S.bpMin))/S.total:1}
 
-const LIFE_MAX=5,LIFE_MS=20*60000,LIFE_COIN=250,LIFE_LV=5,DAY_COIN=[20,30,40,50,60,80,150],MIS_CHEST=[60,30];
+const LIFE_MAX=5,LIFE_MS=20*60000,LIFE_COIN=250,LIFE_LV=5,DAY_COIN=[20,30,40,50,60,80,150].map(gC),MIS_CHEST=[60,30];
 function livesOn(){return store.get("level",1)>=LIFE_LV}
 function lifeInf(){return !!(SHOP&&SHOP.premium())||Date.now()<store.get("lifeInf",0)}
 function lifeGet(){const L=store.get("lives",null);return L&&typeof L.n==="number"?L:{n:LIFE_MAX,t:0}}
@@ -4618,7 +4630,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
     LK_SRC={mis:{c:60,b:0,m:30},map:{c:50,b:2,m:0},vr:{c:80,b:1,m:0},vrF:{c:150,b:2,m:60}};
   function lkOdds(t0){let p=[0,0,0,0];p[t0]=1;for(let k=0;k<3;k++){const q=[0,0,0,0];for(let t=0;t<4;t++){if(t<3){q[t+1]+=p[t]*LK_UP[t];q[t]+=p[t]*(1-LK_UP[t])}else q[3]+=p[3]}p=q}return p}
   function lkIcon(t){return `<i style="filter:${LK_FIL[t]}">${RWC.chest}</i>`}
-  function lkReward(t,src){const b=LK_SRC[src]||LK_SRC.map,m=LK_MUL[t];return {c:Math.round(b.c*m/5)*5,b:Math.round(b.b*m),m:Math.round(b.m*m/5)*5}}
+  function lkReward(t,src){const b=LK_SRC[src]||LK_SRC.map,m=LK_MUL[t];return {c:gC(Math.round(b.c*m/5)*5),b:Math.round(b.b*m),m:Math.round(b.m*m/5)*5}}
   function luckyChest(t0,src,done){
     let t=Math.max(0,Math.min(3,t0|0)),taps=0,busy=false,opened=false;
     const o=document.createElement("div");o.className="lkc";o.setAttribute("role","dialog");o.setAttribute("aria-label",T("Şanslı sandık"));
@@ -4631,7 +4643,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
     const finish=()=>{opened=true;const i=ic();i.classList.remove("sh","up");void i.offsetWidth;i.classList.add("op");
       const r=lkReward(t,src),parts=[];
       if(r.c){addCoins(r.c);parts.push("🪙 +"+r.c)}
-      if(r.b){addBank(r.b);parts.push("+"+r.b+" ↩️🔍🧲🪄❄️🗄️✂️")}
+      if(r.b){parts.push(gBank(r.b))}
       if(r.m){lifeInfAdd(r.m);parts.push("❤️ ∞ "+r.m+":00")}
       ev("lucky_chest",{src,tier:t});sfx.win();buzz([30,40,30]);confetti(40+t*30);
       const br=o.querySelector(".lkb").getBoundingClientRect(),cx=br.left+br.width/2,cy=br.top+br.height/2;bigFx(cx,cy);burst(cx,cy,"🪙",12+t*6);if(t>=2)burst(cx,cy,"⭐",8+t*4);
@@ -4747,9 +4759,9 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   }
   function lgList(g,el){const cc=lgCC();return lgBots(g.w,g.t,el==null?lgEl():el).concat([{e:"🛒",f:lgFlag(cc),cc,p:g.p,me:true}]).sort((a,b)=>b.p-a.p||(b.me?1:0)-(a.me?1:0))}
   function lgRank(g,el){return lgList(g,el).findIndex(x=>x.me)+1}
-  function lgPrizeN(rk,t){const p=LG_PR[rk-1];return p?Math.round(p[0]*(1+t*.5)/10)*10:0}
+  function lgPrizeN(rk,t){const p=LG_PR[rk-1];return p?gC(Math.round(p[0]*(1+t*.5)/10)*10):0}
   function lgPrize(rk,t){const p=LG_PR[rk-1];if(!p)return "";const c=lgPrizeN(rk,t);addCoins(c);let j="";
-    if(p[1]==="all"){addBank(1);j=" +1 ↩️🔍🧲🪄❄️🗄️✂️"}else if(p[1]==="one"){const gk=pickJk(),bk=bank();bk[gk]=(bk[gk]||0)+1;store.set("bank",bk);j=" +1 "+BOOST[gk][0]}
+    if(p[1]==="all"){j=" "+gBank(1)}else if(p[1]==="one"){const gk=pickJk(),bk=bank();bk[gk]=(bk[gk]||0)+1;store.set("bank",bk);j=" +1 "+BOOST[gk][0]}
     return "+"+c+" 🪙"+j}
   function lgState(){
     const w=lgWeek();let g=store.get("lg",null);
@@ -4903,7 +4915,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   }
   function drEnd(){
     if(!DR||DR.over)return;DR.over=true;DR.cur=null;clearInterval(DR.tm);drRender();
-    const st=DR.pops>=10?3:DR.pops>=6?2:1,coin=10+st*10;addCoins(coin);const lc=lgAdd(st*5);
+    const st=DR.pops>=10?3:DR.pops>=6?2:1,coin=gE(10+st*10);addCoins(coin);const lc=lgAdd(st*5);
     const sv=store.get("drop",{});sv[DR.lv]=Math.max(sv[DR.lv]||0,st);store.set("drop",sv);ev("drop_end",{lv:DR.lv,pops:DR.pops,stars:st});
     sfx.win();confetti(60);buzz([30,40,30]);pkSay("cheer",3000);
     setTimeout(()=>{
