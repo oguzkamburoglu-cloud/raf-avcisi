@@ -33,5 +33,12 @@
     "title": "3500 coins",
     "description": "Best value pack",
     "smallIconUrl": "http://localhost/para_3500-114.png"
+  },
+  "kumbara": {
+    "itemType": "CONSUMABLE",
+    "price": 2.99,
+    "title": "Piggy bank",
+    "description": "All the coins saved inside are yours",
+    "smallIconUrl": "http://localhost/kumbara-114.png"
   }
 }

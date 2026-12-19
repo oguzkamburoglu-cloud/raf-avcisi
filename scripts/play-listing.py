@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Fills the Google Play store listing in 7 languages: title, short and full description,
-icon, feature graphic and 5 phone screenshots each, plus contact details.
+icon, feature graphic and 6 phone screenshots each, plus contact details.
 Env PLAY_KEY = service account key file. --check only prints the texts."""
 import re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 ROOT = pathlib.Path(__file__).resolve().parent.parent; STORE = ROOT / "store"
 LANGS = {"tr-TR": "tr", "en-US": "en", "de-DE": "de", "es-ES": "es", "fr-FR": "fr", "pt-BR": "pt", "ru-RU": "ru"}
-SHOTS = ["1-start", "2-play", "3-level", "4-win", "5-bonus"]
+SHOTS = ["1-play", "2-belt", "3-cook", "4-market", "5-map", "6-menu"]
 
 def blocks(section):
     out, label, val = [], None, []

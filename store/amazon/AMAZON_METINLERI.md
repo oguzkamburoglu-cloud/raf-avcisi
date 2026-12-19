@@ -300,5 +300,6 @@ Amazon'da SKU'lar Play ve App Store ile **birebir aynı** olmalı (oyun kodu bu 
 | `baslangic_paketi` | Consumable | 1.99 | Başlangıç paketi / Starter pack | 500 market parası ve her jokerden 3 tane / 500 coins and 3 of every joker |
 | `para_1200` | Consumable | 1.99 | 1200 market parası / 1200 coins | Jokerleri market parasıyla al / Buy jokers with coins |
 | `para_3500` | Consumable | 4.99 | 3500 market parası / 3500 coins | En avantajlı paket / Best value pack |
+| `kumbara` | Consumable | 2.99 | Kumbara / Piggy bank | Biriken bütün market parası senin / All the coins saved inside are yours |
 
 Amazon App Tester ile denemek için `store/amazon/amazon.sdktester.json` dosyasını Fire tabletin `/sdcard/` klasörüne kopyala.
