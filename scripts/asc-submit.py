@@ -29,7 +29,7 @@ api("PATCH", f"/v1/apps/{app_id}", {"data": {"type": "apps", "id": app_id, "attr
 b = api("GET", f"/v1/appStoreVersions/{ver['id']}/build").get("data")
 print("sürüm", ver["attributes"]["versionString"], "derleme", b and b["attributes"]["version"])
 
-subs = api("GET", f"/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW").get("data", [])
+subs = api("GET", f"/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&filter[state]=UNRESOLVED_ISSUES,READY_FOR_REVIEW").get("data", [])
 sub = subs[0] if subs else api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
         "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
 items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion").get("data", [])
