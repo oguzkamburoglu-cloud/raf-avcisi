@@ -1601,6 +1601,27 @@ body:has(.lkc) .fx{z-index:350}
 .mk2oc.ready{background:#DDF5E6}
 .mk2p .hint{font:600 12px/1.3 var(--f-ui);color:var(--muted);margin:6px 0 0;text-align:center}
 .mkc{color:#B87800;font-weight:900}
+
+/* v51 full-body shoppers */
+.mk2w{font-size:15px;width:28px;height:53px}
+.mk2w .psn{position:absolute;left:0;top:0;width:28px;height:53px}
+.mk2w.lf .psn{transform:scaleX(-1)}
+.mk2w i{left:15px;top:20px;font-size:14px}
+.psn .lg,.psn .am{transform-box:fill-box;transform-origin:50% 0}
+.mk2w.go .l1,.mk2w.go .a2{animation:mkstep .42s ease-in-out infinite alternate}
+.mk2w.go .l2,.mk2w.go .a1{animation:mkstep .42s ease-in-out infinite alternate-reverse}
+@keyframes mkstep{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.mk2w.go .psn{animation:mkhop .21s ease-in-out infinite alternate}
+.mk2w.go.lf .psn{animation-name:mkhopl}
+@keyframes mkhop{to{transform:translateY(-1.5px)}}
+@keyframes mkhopl{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-1.5px)}}
+.mk2o .psn{display:block;width:28px;height:53px}
+.mk2o{font-size:0}
+.mk2o .bub{font-size:12px}
+.mk2door{height:78px}
+.mk2oc .e{display:flex;align-items:flex-end;justify-content:center;gap:2px;font-size:22px;height:40px}
+.mk2oc .pf .psn{display:block;width:20px;height:38px}
+.mk2oc .pf{font-style:normal}
 </style>
 </head>
 <body>
@@ -3340,11 +3361,53 @@ function mk2Ord(){
 function mk2Prog(o){return Math.max(0,Math.min(o.n,mk2Cnt(o.c)-o.b))}
 function mk2Pts(){return store.get("mkPts",0)}
 function mk2Tier(){return Math.floor(mk2Pts()/100)}
-function mk2Cust(){return MK2_CUST.slice(0,Math.min(MK2_CUST.length,8+2*mk2Tier()))}
+function mk2Cust(){return [1+Math.floor(Math.random()*1e6)]}
+// v51: full-body cartoon person, same outline as the stalls. n = look number.
+var MK2_SKIN=["#FFD9B8","#F6C49A","#E0A276","#B97A4E","#8A5634"],MK2_HAIR=["#3A220E","#6B3E18","#C47A3D","#F2C94C","#2B2B2B","#D9D9D9","#B23A2A"],
+  MK2_TOP=["#E53935","#1F9D55","#2F8FD8","#F08A3C","#A271E0","#F2C230","#FF8FB1","#26A69A"],MK2_BOT=["#2E4A7D","#3A3A3A","#6B4A2B","#5B6B7A","#7A2E4A"];
+function mk2Person(n,sp){
+  n=Math.abs(n|0);n=(n+0x9e3779b9)>>>0;n^=n>>>16;n=Math.imul(n,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);n^=n>>>16;n>>>=0;const r=k=>{n=(Math.imul(n,1103515245)+12345)>>>0;return (n>>>16)%k};
+  const sk=MK2_SKIN[r(5)],old=r(6)===0,hc=old?"#D9D9D9":MK2_HAIR[r(5)],top=MK2_TOP[r(8)],bot=MK2_BOT[r(5)],st=r(5),skirt=r(3)===0,gl=r(8)===0;
+  const O="#3A220E",W=`stroke="${O}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+  let s=`<svg class="psn" viewBox="0 0 40 76" aria-hidden="true"><ellipse cx="20" cy="73" rx="11" ry="2.6" fill="#000" opacity=".18"/>`;
+  // legs + shoes
+  s+=`<g class="lg l1"><rect x="13" y="50" width="6" height="18" rx="3" fill="${skirt?sk:bot}" ${W}/><path d="M11 69q0-3 4-3h4v4h-7z" fill="${O}"/></g>`;
+  s+=`<g class="lg l2"><rect x="21" y="50" width="6" height="18" rx="3" fill="${skirt?sk:bot}" ${W}/><path d="M29 69q0-3-4-3h-4v4h7z" fill="${O}"/></g>`;
+  // arms behind body
+  s+=`<g class="am a1"><rect x="6" y="33" width="6" height="16" rx="3" fill="${top}" ${W}/><circle cx="9" cy="50" r="3" fill="${sk}" ${W}/></g>`;
+  s+=`<g class="am a2"><rect x="28" y="33" width="6" height="16" rx="3" fill="${top}" ${W}/><circle cx="31" cy="50" r="3" fill="${sk}" ${W}/></g>`;
+  // body
+  s+=skirt?`<path d="M11 35q0-4 4-4h10q4 0 4 4v12l3 8H8l3-8z" fill="${top}" ${W}/><path d="M9 52h22" stroke="${bot}" stroke-width="5"/><path d="M8 55l3-8h18l3 8z" fill="none" ${W}/>`
+    :`<rect x="11" y="31" width="18" height="22" rx="6" fill="${top}" ${W}/><rect x="11" y="47" width="18" height="6" rx="2" fill="${bot}" ${W}/>`;
+  s+=`<path d="M17 32l3 4 3-4" fill="none" stroke="#fff" stroke-width="1.8" opacity=".8" stroke-linecap="round"/>`;
+  // neck + head
+  s+=`<rect x="17" y="26" width="6" height="7" fill="${sk}" ${W}/>`;
+  if(st===2)s+=`<path d="M8 18q0 14 5 16h14q5-2 5-16z" fill="${hc}" ${W}/>`; // long hair behind
+  s+=`<circle cx="20" cy="17" r="11" fill="${sk}" ${W}/>`;
+  // hair styles
+  if(st===0)s+=`<path d="M9 16q0-11 11-11t11 11q-4-5-11-5t-11 5z" fill="${hc}" ${W}/>`;
+  else if(st===1)s+=`<path d="M9 16q0-11 11-11t11 11q-2-2-5-2l-2-3-3 3q-5 0-8 1t-4 1z" fill="${hc}" ${W}/>`;
+  else if(st===2)s+=`<path d="M9 18q0-13 11-13t11 13q-3-7-11-7t-11 7z" fill="${hc}" ${W}/>`;
+  else if(st===3)s+=`<path d="M9 16q0-11 11-11t11 11q-4-5-11-5t-11 5z" fill="${hc}" ${W}/><circle cx="20" cy="4" r="4.5" fill="${hc}" ${W}/>`;
+  else s+=`<path d="M10 13q2-8 10-8t10 8" fill="${hc}" ${W}/><path d="M13 22q7 9 14 0" fill="${hc}" ${old?"":'opacity=".9"'} ${W}/>`; // beard
+  // face
+  s+=`<circle cx="16" cy="18" r="1.7" fill="${O}"/><circle cx="24" cy="18" r="1.7" fill="${O}"/><circle cx="13.5" cy="22" r="1.8" fill="#FF8FA3" opacity=".6"/><circle cx="26.5" cy="22" r="1.8" fill="#FF8FA3" opacity=".6"/>`;
+  if(st!==4)s+=`<path d="M17 23q3 2.6 6 0" fill="none" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;
+  if(gl)s+=`<g fill="none" stroke="${O}" stroke-width="1.5"><circle cx="16" cy="18" r="3.2"/><circle cx="24" cy="18" r="3.2"/><path d="M19.2 18h1.6"/></g>`;
+  // special outfits (unlocked by market points)
+  if(sp===1)s+=`<path d="M11 9q-4-6 3-7 2-4 6-3 4-1 6 3 7 1 3 7z" fill="#fff" ${W}/><rect x="11" y="8" width="18" height="4" rx="1" fill="#fff" ${W}/>`;
+  else if(sp===2)s+=`<path d="M9 13q0-9 11-9t11 9z" fill="${top}" ${W}/><path d="M29 13h7" stroke="${top}" stroke-width="3" stroke-linecap="round"/>`;
+  else if(sp===3)s+=`<path d="M11 10l2-7 4 4 3-6 3 6 4-4 2 7z" fill="#FFC928" ${W}/>`;
+  else if(sp===4)s+=`<path d="M9 11q2-9 13-8l9 6-5 1z" fill="#E53935" ${W}/><circle cx="31" cy="10" r="2.6" fill="#fff" ${W}/><rect x="8" y="9" width="21" height="4" rx="2" fill="#fff" ${W}/>`;
+  return s+`</svg>`;
+}
+function mk2Look(u){if(typeof u==="number")return u;let h=7;String(u).split("").forEach(c=>h=(h*31+c.charCodeAt(0))&0x7fffff);return h}
+function mk2Sp(u){const t=Math.min(4,mk2Tier());if(!t)return 0;const x=mk2Look(u)%9;return x<t?x+1:0}
+
 function mk2AddPts(n){
   const t0=mk2Tier();store.set("mkPts",mk2Pts()+n);const t1=mk2Tier();
   if(t1>t0){const got=store.get("mkTier",0);if(t1>got){store.set("mkTier",t1);addCoins(150);addBank(1);
-    setTimeout(()=>{confetti(60);sfx.win();showToast("😊",T("Market puanı")+" "+t1,"+150 🪙 · +1 ↩️🔍🧲🪄❄️🗄️✂️ · "+mk2Cust().slice(-2).join(""))},700);ev("mk_tier",{t:t1})}}
+    setTimeout(()=>{confetti(60);sfx.win();showToast("😊",T("Market puanı")+" "+t1,"+150 🪙 · +1 ↩️🔍🧲🪄❄️🗄️✂️")},700);ev("mk_tier",{t:t1})}}
 }
 function mk2Attn(){try{if(mk2Cash()>=Math.max(20,mk2Rate()*4))return true;return mk2Ord().some(o=>mk2Prog(o)>=o.n)}catch(e){return false}}
 function mk2UpCost(si,lv){return lv===1?300+60*si:700+120*si}
@@ -3362,7 +3425,7 @@ function mk2Open(popAt){
     h+=`<button class="mk2b${lock?" lock":""}${MK2SEL===si?" sel":""}${lv>1?" lv"+lv:""}" data-si="${si}" aria-label="${MKT[si].n}">${mktBooth(si,k,popAt&&popAt[0]===si?popAt[1]:-1,nx&&si===nx[0]?k:-1)}${lock?'<span class="lk">🔒</span>':""}${lv>1?`<span class="lvb">${"★".repeat(lv)}</span>`:""}${id==="till"&&cash>=1?`<span class="mk2cash" id="mk2cashB">🪙 <b>${cash}</b></span>`:""}</button>`});
   h+=`</div><div class="mk2door">`;
   const oh=i=>{const o=ords[i];if(!o)return `<span style="width:34px"></span>`;const p=mk2Prog(o),r=p>=o.n;
-    return `<button class="mk2o${r?" ready":""}${MK2OSEL===i?" sel":""}" data-o="${i}"><span class="bub">${r?"✅":`<b>${CATS[o.c][1]}</b> ${p}/${o.n}`}</span>${o.u}</button>`};
+    return `<button class="mk2o${r?" ready":""}${MK2OSEL===i?" sel":""}" data-o="${i}"><span class="bub">${r?"✅":`<b>${CATS[o.c][1]}</b> ${p}/${o.n}`}</span>${mk2Person(mk2Look(o.u),mk2Sp(o.u))}</button>`};
   h+=oh(0)+oh(1)+`<span class="mat"></span>`+oh(2)+`</div></div>`;
   // cash panel
   if(rate>0){const prem=SHOP&&SHOP.premium&&SHOP.premium();
@@ -3370,10 +3433,10 @@ function mk2Open(popAt){
       <button class="btn" id="mk2col" style="width:auto" ${cash<1?"disabled":""}>${T("Topla")}</button>${SHOP?`<button class="btn ad" id="mk2col2" style="width:auto" ${cash<1?"disabled":""}>${prem?"":"🎬 "}×2</button>`:""}</div></div>`}
   // orders panel
   if(ords.length){h+=`<div class="mk2p" id="mk2ordP"><h3>📋 ${T("Siparişler")}</h3><div class="mk2ol">`;
-    ords.forEach((o,i)=>{const p=mk2Prog(o),r=p>=o.n;h+=`<button class="mk2oc${r?" ready":""}${MK2OSEL===i?" sel":""}" data-o="${i}"><span class="e">${o.u}${CATS[o.c][1]}</span><span class="gbar"><i style="width:${p/o.n*100}%"></i></span>${p}/${o.n}</button>`});
+    ords.forEach((o,i)=>{const p=mk2Prog(o),r=p>=o.n;h+=`<button class="mk2oc${r?" ready":""}${MK2OSEL===i?" sel":""}" data-o="${i}"><span class="e"><i class="pf">${mk2Person(mk2Look(o.u),mk2Sp(o.u))}</i>${CATS[o.c][1]}</span><span class="gbar"><i style="width:${p/o.n*100}%"></i></span>${p}/${o.n}</button>`});
     h+=`</div>`;
     const so=MK2OSEL>=0&&ords[MK2OSEL]?MK2OSEL:ords.findIndex(o=>mk2Prog(o)>=o.n);
-    if(so>=0&&mk2Prog(ords[so])>=ords[so].n)h+=`<button class="btn" id="mk2del" data-o="${so}" style="margin-top:8px">${T("Teslim et")} ${ords[so].u} · +${20+10*ords[so].n} 🪙 · +1 ⭐</button>`;
+    if(so>=0&&mk2Prog(ords[so])>=ords[so].n)h+=`<button class="btn" id="mk2del" data-o="${so}" style="margin-top:8px">${T("Teslim et")} · +${20+10*ords[so].n} 🪙 · +1 ⭐</button>`;
     else h+=`<p class="hint">${T("Reyonlarda bu kategoriden ürün temizle.")}</p>`;
     h+=`</div>`}
   // selected stall
@@ -3417,7 +3480,7 @@ function mk2Deliver(i){
   const o=store.get("mkOrd",[]),x=o[i];if(!x||mk2Prog(x)<x.n)return;
   const c=20+10*x.n;o.splice(i,1);store.set("mkOrd",o);const g=mk2Gen(o.map(z=>z.c).concat([x.c]));if(g){o.splice(i,0,g);store.set("mkOrd",o)}
   addCoins(c);store.set("starSpent",store.get("starSpent",0)-1);stat("mkOrders");sfx.win();buzz([30,40,30]);confetti(30);ev("mk_order",{c:x.c,n:x.n});
-  showToast(x.u,T("Teslim et")+" ✅","+"+c+" 🪙 · +1 ⭐");MK2OSEL=-1;mk2AddPts(10);mk2Open();walletRefresh();
+  showToast("🛍️",T("Teslim et")+" ✅","+"+c+" 🪙 · +1 ⭐");MK2OSEL=-1;mk2AddPts(10);mk2Open();walletRefresh();
 }
 function mk2Up(si){
   const lv=mk2Lv(si);if(lv>=3||mk2Pc(si)<5)return;const uc=mk2UpCost(si,lv);if(coins()<uc)return;
@@ -3432,16 +3495,16 @@ function mk2Live(){
   const built=[...sc.querySelectorAll(".mk2b")].filter(b=>mk2Pc(+b.dataset.si)>0);if(!built.length)return;
   const lvx=MKT.reduce((a,x,si)=>a+mk2Lv(si)-1,0),N=Math.min(9,1+Math.floor(mk2Pieces()/4)+lvx);
   const till=sc.querySelector('.mk2b[data-si="'+mk2Si("till")+'"]'),cu=mk2Cust();
-  const spot=b=>{const r=b.getBoundingClientRect(),q=sc.getBoundingClientRect();return [r.left-q.left+r.width*(.25+Math.random()*.4),r.top-q.top+r.height*.78]};
+  const spot=b=>{const r=b.getBoundingClientRect(),q=sc.getBoundingClientRect();return [r.left-q.left+r.width*(.2+Math.random()*.45),r.top-q.top+r.height*.9]};
   const walk=async(d)=>{await new Promise(r=>setTimeout(r,d));
     while(sc.isConnected&&!$("ovMkt").hidden){
-      const q=sc.getBoundingClientRect(),door=[q.width/2-12,q.height-30],el=document.createElement("span");el.className="mk2w";
-      el.textContent=cu[Math.floor(Math.random()*cu.length)];sc.appendChild(el);
+      const q=sc.getBoundingClientRect(),door=[q.width/2-12,q.height-6],el=document.createElement("span");el.className="mk2w";
+      const lk=1+Math.floor(Math.random()*1e6);el.innerHTML=mk2Person(lk,mk2Sp(lk));sc.appendChild(el);
       const b=built[Math.floor(Math.random()*built.length)],a=spot(b),t=mk2Pc(mk2Si("till"))>0?spot(till):a;
-      const mv=async(f,to,ms)=>{const an=el.animate([{transform:`translate(${f[0]}px,${f[1]}px)`},{transform:`translate(${to[0]}px,${to[1]}px)`}],{duration:ms,easing:"ease-in-out",fill:"forwards"});await an.finished.catch(()=>{})};
+      const mv=async(f,to,ms)=>{el.classList.add("go");el.classList.toggle("lf",to[0]<f[0]-2);const an=el.animate([{transform:`translate(${f[0]}px,${f[1]-51}px)`},{transform:`translate(${to[0]}px,${to[1]-51}px)`}],{duration:ms,easing:"linear",fill:"forwards"});await an.finished.catch(()=>{});el.classList.remove("go")};
       const dist=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1])*9+400;
       try{await mv(door,a,dist(door,a));if(!sc.isConnected)break;
-        el.animate([{transform:`translate(${a[0]}px,${a[1]}px)`},{transform:`translate(${a[0]}px,${a[1]-6}px)`},{transform:`translate(${a[0]}px,${a[1]}px)`}],{duration:500,iterations:2});
+        el.animate([{transform:`translate(${a[0]}px,${a[1]-51}px)`},{transform:`translate(${a[0]}px,${a[1]-57}px)`},{transform:`translate(${a[0]}px,${a[1]-51}px)`}],{duration:500,iterations:2});
         await new Promise(r=>setTimeout(r,1000+Math.random()*800));el.insertAdjacentHTML("beforeend","<i>🛒</i>");
         await mv(a,t,dist(a,t));await new Promise(r=>setTimeout(r,700));const i=el.querySelector("i");if(i)i.textContent="🛍️";
         await mv(t,door,dist(t,door));}catch(e){}
@@ -3449,7 +3512,7 @@ function mk2Live(){
     }};
   for(let i=0;i<N;i++)walk(i*1100+Math.random()*500);
 }
-window.RAF_V50={mk2Rate,mk2Cash,mk2Ord,mk2Prog,mk2Deliver,mk2Up,mk2Collect,mk2Pts,mk2Attn,mk2Open,openMarket,
+window.RAF_V50={mk2Person,mk2Rate,mk2Cash,mk2Ord,mk2Prog,mk2Deliver,mk2Up,mk2Collect,mk2Pts,mk2Attn,mk2Open,openMarket,
   setCashAgo:h=>store.set("mkCash",{t:Date.now()-h*36e5,acc:0})};
 function albumState(){
   const pc=store.get("prodCount",{}),cl=store.get("albumClaim",{});
