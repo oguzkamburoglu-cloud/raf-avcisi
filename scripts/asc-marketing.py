@@ -313,7 +313,7 @@ def kod():
         pr = A.api("GET", f"/v1/inAppPurchaseOfferCodes/{o['id']}/prices?include=pricePoint,territory&limit=3")
         print("Premium kod fiyat örneği", json.dumps(pr.get("data", [])[:1])[:400], json.dumps(pr.get("included", [])[:2])[:500])
         for c in A.get_all(f"/v1/inAppPurchaseOfferCodes/{o['id']}/oneTimeUseCodes"):
-            csv = A.api("GET", f"/v1/inAppPurchaseOfferCodeOneTimeUseCodes/{c['id']}/values", raw=True).decode()
+            csv = A.api("GET", f"/v1/inAppPurchaseOfferCodeOneTimeUseCodes/{c['id']}/values", raw=True, accept="text/csv").decode()
             out = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "kodlar"); os.makedirs(out, exist_ok=True)
             open(os.path.join(out, f"premium-{c['id']}.csv"), "w").write(csv)
             print("Premium tek kullanımlık kodlar:", len(csv.strip().splitlines()), "satır → artifact kodlar/")
@@ -322,9 +322,27 @@ def kod():
     name = "Hediye 1200 para"
     if any(o["attributes"]["name"] == name for o in A.get_all(f"/v2/inAppPurchases/{coin['id']}/offerCodes")):
         print("para kodu zaten var"); return
-    # free in every territory: the offer price point with customerPrice 0
-    pts = A.get_all(f"/v2/inAppPurchases/{coin['id']}/pricePoints?include=territory&limit=200&filter[territory]=USA")
-    print("fiyat noktaları (USA) ilk", [p["attributes"].get("customerPrice") for p in pts[:3]])
+    # free in every territory: mirror the Premium code's free price points (id = base64 {"s": iap, "t": territory, "p": "10000"})
+    import base64
+    def b64d(x): return json.loads(base64.urlsafe_b64decode(x + "=" * (-len(x) % 4)))
+    def b64e(o): return base64.urlsafe_b64encode(json.dumps(o, separators=(",", ":")).encode()).decode().rstrip("=")
+    po = A.get_all(f"/v2/inAppPurchases/{prem['id']}/offerCodes")[0]
+    prices = A.get_all(f"/v1/inAppPurchaseOfferCodes/{po['id']}/prices?limit=200")
+    inc, refs = [], []
+    for k, pr in enumerate(prices):
+        t = pr["relationships"]["territory"]["data"]["id"]; pp = b64d(pr["relationships"]["pricePoint"]["data"]["id"])
+        pp["s"] = coin["id"]; lid = "${p%d}" % k
+        refs.append({"type": "inAppPurchaseOfferPrices", "id": lid})
+        inc.append({"type": "inAppPurchaseOfferPrices", "id": lid, "relationships": {"territory": A.rel("territories", t),
+                    "pricePoint": A.rel("inAppPurchasePricePoints", b64e(pp))}})
+    print("ücretsiz fiyat", len(inc), "bölge, örnek", b64d(prices[0]["relationships"]["pricePoint"]["data"]["id"]))
+    oc = A.api("POST", "/v1/inAppPurchaseOfferCodes", {"data": {"type": "inAppPurchaseOfferCodes",
+        "attributes": {"name": name, "customerEligibilities": ["NON_SPENDER", "ACTIVE_SPENDER", "CHURNED_SPENDER"]},
+        "relationships": {"inAppPurchase": A.rel("inAppPurchases", coin["id"]), "prices": {"data": refs}}}, "included": inc})["data"]
+    print("para teklif kodu oluşturuldu", oc["id"])
+    c = A.create("inAppPurchaseOfferCodeOneTimeUseCodes", {"numberOfCodes": 200, "expirationDate": "2027-03-31"},
+                 {"offerCode": A.rel("inAppPurchaseOfferCodes", oc["id"])})
+    print("200 tek kullanımlık para kodu istendi", c["id"], c["attributes"])
 
 # ---------- featuring nomination ----------
 NOM_NAME = "Raf Avcisi 2.5 - living market, weekly league, victory road"

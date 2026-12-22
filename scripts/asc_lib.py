@@ -18,10 +18,10 @@ def token():
 class ApiError(Exception):
     def __init__(self, code, msg): super().__init__(f"{code} {msg}"); self.code = code; self.msg = msg
 
-def api(method, path, body=None, soft=False, raw=False):
+def api(method, path, body=None, soft=False, raw=False, accept=None):
     req = urllib.request.Request(BASE + path if path.startswith("/") else path, method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Authorization": "Bearer " + token(), "Content-Type": "application/json"})
+                                 headers=dict({"Authorization": "Bearer " + token(), "Content-Type": "application/json"}, **({"Accept": accept} if accept else {})))
     try:
         with urllib.request.urlopen(req) as r:
             t = r.read()
