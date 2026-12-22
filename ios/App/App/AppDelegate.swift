@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import StoreKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -7,7 +8,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Purchases promoted on the App Store page (Premium, Starter pack) open the game with a purchase intent
+        if #available(iOS 16.4, *) { StorePurchaseIntents.start() }
         return true
     }
 
@@ -40,5 +42,40 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                           sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
+    }
+}
+
+/// App Store promoted in-app purchases: the player taps "Buy" on the App Store page, the game opens and
+/// StoreKit hands it a purchase intent. The purchase is made here and left unfinished; native.js finds it
+/// with getUnfinishedTransactions, hands the item out and finishes it ("rafStorePurchase" wakes it up).
+@available(iOS 16.4, *)
+enum StorePurchaseIntents {
+    static var task: Task<Void, Never>?
+
+    static func start() {
+        guard task == nil else { return }
+        task = Task.detached {
+            for await intent in PurchaseIntent.intents {
+                do {
+                    let result = try await intent.product.purchase()
+                    if case .success = result {
+                        await MainActor.run { notifyWeb() }
+                    }
+                } catch {
+                    // cancelled or failed: nothing to hand out
+                }
+            }
+        }
+    }
+
+    @MainActor static func notifyWeb() {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                if let vc = window.rootViewController as? CAPBridgeViewController {
+                    vc.bridge?.triggerWindowJSEvent(eventName: "rafStorePurchase")
+                }
+            }
+        }
     }
 }
