@@ -20,18 +20,18 @@ def api(method, path, body=None, soft=False):
         raise SystemExit(f"::error::{method} {path} → {e.code}\n{msg[:3000]}")
 
 NEW = {
- "tr": "• Yaşayan market: marketin tek sahnede canlandı, müşteriler gezip alışveriş yapıyor\n• Hasılat: sen yokken de kasan dolar, gel ve topla\n• Siparişler: müşterilerin isteklerini teslim et, para ve yıldız kazan\n• Tezgâhlarını yükselt, market puanı topla, sandıkları aç\n• Yılbaşı ikonu ve birçok iyileştirme",
- "en": "• Living market: your store comes alive in one scene, with shoppers walking around and buying\n• Earnings: your till fills up even while you are away, come back and collect\n• Orders: deliver what customers ask for and earn coins and stars\n• Upgrade your stalls, collect market points and open chests\n• New Year icon and many improvements",
- "de": "• Lebendiger Markt: Dein Laden erwacht in einer Szene zum Leben, Kunden laufen herum und kaufen ein\n• Einnahmen: Deine Kasse füllt sich auch, wenn du weg bist, komm zurück und kassiere\n• Bestellungen: Liefere, was die Kunden wünschen, und verdiene Münzen und Sterne\n• Verbessere deine Stände, sammle Marktpunkte und öffne Truhen\n• Neujahrs-Icon und viele Verbesserungen",
- "es": "• Mercado vivo: tu tienda cobra vida en una sola escena, con clientes que pasean y compran\n• Ganancias: tu caja se llena incluso cuando no estás, vuelve y recógelas\n• Pedidos: entrega lo que piden los clientes y gana monedas y estrellas\n• Mejora tus puestos, reúne puntos de mercado y abre cofres\n• Icono de Año Nuevo y muchas mejoras",
- "fr": "• Marché vivant : ton magasin s'anime en une seule scène, avec des clients qui se promènent et achètent\n• Recettes : ta caisse se remplit même quand tu es absent, reviens et encaisse\n• Commandes : livre ce que demandent les clients et gagne des pièces et des étoiles\n• Améliore tes étals, collecte des points de marché et ouvre des coffres\n• Icône du Nouvel An et de nombreuses améliorations",
- "pt": "• Mercado vivo: sua loja ganha vida em uma só cena, com clientes passeando e comprando\n• Faturamento: seu caixa enche mesmo quando você não está, volte e recolha\n• Pedidos: entregue o que os clientes pedem e ganhe moedas e estrelas\n• Melhore suas bancas, junte pontos de mercado e abra baús\n• Ícone de Ano Novo e muitas melhorias",
- "ru": "• Живой магазин: твой магазин оживает в одной сцене, покупатели ходят и делают покупки\n• Выручка: касса пополняется, даже когда тебя нет, возвращайся и забирай\n• Заказы: выполняй просьбы покупателей и получай монеты и звёзды\n• Улучшай прилавки, копи очки магазина и открывай сундуки\n• Новогодняя иконка и множество улучшений",
- "it": "• Mercato vivo: il tuo negozio prende vita in un'unica scena, con clienti che passeggiano e comprano\n• Incassi: la cassa si riempie anche quando non ci sei, torna e raccogli\n• Ordini: consegna ciò che chiedono i clienti e guadagna monete e stelle\n• Migliora i tuoi banchi, raccogli punti mercato e apri forzieri\n• Icona di Capodanno e tanti miglioramenti",
- "ja": "• 生きたマーケット：お店がひとつのシーンでにぎわい、お客さんが歩き回って買い物します\n• 売上：留守中もレジにお金がたまるので、戻って回収しよう\n• 注文：お客さんの注文を届けてコインとスターをゲット\n• 売り場をアップグレードし、マーケットポイントを集めて宝箱を開けよう\n• お正月アイコンと多くの改善",
- "ko": "• 살아 있는 마켓: 가게가 한 장면에서 살아나고 손님들이 돌아다니며 쇼핑해요\n• 수익: 자리를 비운 동안에도 계산대가 채워져요, 돌아와서 받으세요\n• 주문: 손님이 원하는 것을 배달하고 코인과 별을 받으세요\n• 진열대를 업그레이드하고 마켓 포인트를 모아 상자를 여세요\n• 새해 아이콘과 다양한 개선",
- "zh-Hans": "• 鲜活市场：你的商店在一个场景中热闹起来，顾客四处走动购物\n• 营业收入：即使你不在，收银台也会进账，回来领取吧\n• 订单：送出顾客想要的商品，赚取金币和星星\n• 升级摊位，收集市场积分，打开宝箱\n• 新年图标及多项改进",
- "zh-Hant": "• 鮮活市場：你的商店在一個場景中熱鬧起來，顧客四處走動購物\n• 營業收入：即使你不在，收銀台也會進帳，回來領取吧\n• 訂單：送出顧客想要的商品，賺取金幣和星星\n• 升級攤位，收集市場積分，打開寶箱\n• 新年圖示及多項改進",
+ "tr": "• Kod kullan: App Store hediye kodlarını dükkândan kullan\n• App Store sayfasındaki paketler artık doğrudan oyunda\n• Etkinlik kartları Zafer Yolu ve Haftalık Lig'i doğrudan açar\n• Hata düzeltmeleri ve iyileştirmeler",
+ "en": "• Redeem code: use App Store gift codes right from the shop\n• Packs from the App Store page now go straight into the game\n• Event cards open Victory Road and the Weekly League directly\n• Bug fixes and improvements",
+ "de": "• Code einlösen: App-Store-Geschenkcodes direkt im Shop nutzen\n• Pakete von der App-Store-Seite landen jetzt direkt im Spiel\n• Event-Karten öffnen Siegesweg und Wochenliga direkt\n• Fehlerbehebungen und Verbesserungen",
+ "es": "• Canjear código: usa códigos regalo de la App Store desde la tienda\n• Los packs de la página de la App Store llegan directo al juego\n• Las tarjetas de eventos abren el Camino de la victoria y la Liga semanal\n• Correcciones y mejoras",
+ "fr": "• Utiliser un code : utilise les codes cadeaux App Store depuis la boutique\n• Les packs de la page App Store arrivent directement dans le jeu\n• Les cartes d'événement ouvrent la Route de la victoire et la Ligue de la semaine\n• Corrections et améliorations",
+ "pt": "• Resgatar código: use códigos-presente da App Store direto na loja\n• Pacotes da página da App Store agora vão direto para o jogo\n• Os cartões de evento abrem o Caminho da vitória e a Liga semanal\n• Correções e melhorias",
+ "ru": "• Активировать код: подарочные коды App Store прямо в магазине игры\n• Наборы со страницы App Store теперь сразу попадают в игру\n• Карточки событий сразу открывают Путь к победе и Недельную лигу\n• Исправления и улучшения",
+ "it": "• Riscatta codice: usa i codici regalo dell'App Store dal negozio\n• I pacchetti della pagina App Store arrivano subito nel gioco\n• Le schede evento aprono direttamente Strada della vittoria e Lega settimanale\n• Correzioni e miglioramenti",
+ "ja": "• コードを使う：ショップからApp Storeのギフトコードを利用\n• App Storeページのパックがそのままゲームに届きます\n• イベントカードから勝利ロードと週間リーグを直接開けます\n• 不具合の修正と改善",
+ "ko": "• 코드 사용: 상점에서 App Store 기프트 코드를 바로 사용\n• App Store 페이지의 패키지가 바로 게임에 들어와요\n• 이벤트 카드에서 승리의 길과 주간 리그를 바로 열어요\n• 버그 수정 및 개선",
+ "zh-Hans": "• 兑换代码：在商店中直接使用 App Store 礼品代码\n• App Store 页面上的礼包现在直接进入游戏\n• 活动卡片可直接打开胜利之路和每周联赛\n• 问题修复和改进",
+ "zh-Hant": "• 兌換代碼：在商店中直接使用 App Store 禮品代碼\n• App Store 頁面上的禮包現在直接進入遊戲\n• 活動卡片可直接打開勝利之路和每週聯賽\n• 問題修復和改進"
 }
 def pick(loc):
     if loc in NEW: return NEW[loc]
