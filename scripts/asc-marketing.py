@@ -319,8 +319,14 @@ def kod():
     if "--para" not in sys.argv: return
     coin = iaps["para_1200"]
     name = "Hediye 1200 para"
-    if any(o["attributes"]["name"] == name for o in A.get_all(f"/v2/inAppPurchases/{coin['id']}/offerCodes")):
-        print("para kodu zaten var"); return
+    ex = [o for o in A.get_all(f"/v2/inAppPurchases/{coin['id']}/offerCodes") if o["attributes"]["name"] == name]
+    if ex:
+        if not A.get_all(f"/v1/inAppPurchaseOfferCodes/{ex[0]['id']}/oneTimeUseCodes"):
+            c = A.create("inAppPurchaseOfferCodeOneTimeUseCodes", {"numberOfCodes": 500, "expirationDate": "2027-03-31"},
+                         {"offerCode": A.rel("inAppPurchaseOfferCodes", ex[0]["id"])})
+            print("500 tek kullanımlık para kodu istendi", c["id"])
+        else: print("para kodu zaten var")
+        return
     # free in every territory: mirror the Premium code's free price points (id = base64 {"s": iap, "t": territory, "p": "10000"})
     import base64
     def b64d(x): return json.loads(base64.urlsafe_b64decode(x + "=" * (-len(x) % 4)))
@@ -339,9 +345,9 @@ def kod():
         "attributes": {"name": name, "customerEligibilities": ["NON_SPENDER", "ACTIVE_SPENDER", "CHURNED_SPENDER"]},
         "relationships": {"inAppPurchase": A.rel("inAppPurchases", coin["id"]), "prices": {"data": refs}}}, "included": inc})["data"]
     print("para teklif kodu oluşturuldu", oc["id"])
-    c = A.create("inAppPurchaseOfferCodeOneTimeUseCodes", {"numberOfCodes": 200, "expirationDate": "2027-03-31"},
+    c = A.create("inAppPurchaseOfferCodeOneTimeUseCodes", {"numberOfCodes": 500, "expirationDate": "2027-03-31"},
                  {"offerCode": A.rel("inAppPurchaseOfferCodes", oc["id"])})
-    print("200 tek kullanımlık para kodu istendi", c["id"], c["attributes"])
+    print("500 tek kullanımlık para kodu istendi", c["id"], c["attributes"])
 
 # ---------- featuring nomination ----------
 NOM_NAME = "Raf Avcisi 2.5 - living market, weekly league, victory road"
