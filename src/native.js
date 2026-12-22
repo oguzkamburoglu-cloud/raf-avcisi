@@ -465,6 +465,57 @@
   }
   if (P.App) P.App.addListener("resume", function () { setTimeout(sweepPurchases, 600); });
 
+  // iOS: purchases that start outside the shop button are App Store offer codes, purchases promoted on the
+  // App Store page (AppDelegate buys them and leaves them unfinished) and Ask to Buy approvals.
+  // 1) unfinished transactions are handed out, then finished;
+  // 2) every transaction id the game has already handled is kept, so a transaction that the plugin finished
+  //    on its own (offer code redeemed while the game was closed) is still found in the history
+  //    (SKIncludeConsumableInAppPurchaseHistory keeps consumables there on iOS 18+).
+  //    The first run of this version only records the history, so old purchases are not given twice.
+  var iosSweeping = false;
+  function iosKnown() { try { return JSON.parse(lsGet("raf_iap_seen") || "[]"); } catch (e) { return []; } }
+  function iosRemember(id) {
+    if (!id) return;
+    var k = iosKnown(); if (k.indexOf(String(id)) >= 0) return;
+    k.push(String(id)); if (k.length > 400) k = k.slice(-400);
+    lsSet("raf_iap_seen", JSON.stringify(k));
+  }
+  function iosGrant(t) {
+    var kind = kindOf(t.productIdentifier);
+    if (!kind || t.revocationDate || iosKnown().indexOf(String(t.transactionId)) >= 0) return false;
+    iosRemember(t.transactionId);
+    if (kind === "premium") setPremium();
+    pendingGrants.push({ kind: kind, done: function () {} });
+    return true;
+  }
+  function iosSweep() {
+    if (!IAP || platform !== "ios" || buying || iosSweeping) return Promise.resolve();
+    iosSweeping = true;
+    var p1 = IAP.getUnfinishedTransactions ? IAP.getUnfinishedTransactions().then(function (r) {
+      return Promise.all((r.transactions || []).map(function (t) {
+        if (!kindOf(t.productIdentifier)) return null;
+        iosGrant(t);
+        return IAP.finishTransaction({ transactionId: String(t.transactionId) }).catch(function () {});
+      }));
+    }).catch(function () {}) : Promise.resolve();
+    return p1.then(function () { return IAP.getPurchases({ productType: "inapp" }); })
+      .then(function (r) {
+        var list = r.purchases || [];
+        if (lsGet("raf_iap_seeded") !== "1") {
+          list.forEach(function (t) { iosRemember(t.transactionId); });
+          lsSet("raf_iap_seeded", "1");
+        } else list.forEach(iosGrant);
+        flushGrants();
+      })
+      .catch(function () {})
+      .then(function () { iosSweeping = false; });
+  }
+  if (IAP && platform === "ios") {
+    if (IAP.addListener) IAP.addListener("transactionUpdated", function () { setTimeout(iosSweep, 300); });
+    window.addEventListener("rafStorePurchase", function () { setTimeout(iosSweep, 300); });
+    if (P.App) P.App.addListener("resume", function () { setTimeout(iosSweep, 700); });
+  }
+
   function buy(kind) {
     if (!IAP || !PRODUCT_IDS[kind]) return Promise.resolve(false);
     buying = true;
@@ -473,7 +524,10 @@
       offerToken: (!amazon && platform === "android" && offers[kind]) || undefined,   // the discounted offer, if one is on
       isConsumable: kind !== "premium"   // packs and coins can be bought again; Premium is bought once
     })
-      .then(function () { if (kind === "premium") setPremium(); return true; })
+      .then(function (t) {
+        if (platform === "ios" && t && t.transactionId) iosRemember(t.transactionId);
+        if (kind === "premium") setPremium(); return true;
+      })
       .catch(function () { return false; })
       .then(function (ok) { buying = false; return ok; });
   }
@@ -491,12 +545,17 @@
     adError: function () { return lsGet("raf_ad_err") || ""; },
     // the game registers how to hand out an item bought outside the shop (Play Points, promo code)
     onGrant: function (fn) { grantFn = fn; flushGrants(); },
-    sweep: sweepPurchases
+    sweep: function () { return platform === "ios" ? iosSweep() : sweepPurchases(); },
+    // App Store offer codes (Premium, coin packs): Apple's own code sheet, iOS only
+    redeem: IAP && !amazon && platform === "ios" && IAP.presentOfferCodeRedeemSheet ? function () {
+      return IAP.presentOfferCodeRedeemSheet().catch(function () {}).then(function () { setTimeout(iosSweep, 1500); });
+    } : null
   };
   startAds();
   loadProducts();
   checkPremium();
   sweepPurchases();
+  iosSweep();
 
   // Hide the native splash once the first frame is drawn
   window.addEventListener("load", function () {

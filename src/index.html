@@ -2627,6 +2627,8 @@ function fallbackCopy(t,done){
   if(ok)done();else{flashCombo(T("Kopyalanamadı"))}
 }
 
+// App Store offer code button (kept out of the long I18N line so other changes merge cleanly)
+Object.entries({"en": "Redeem code", "de": "Code einlösen", "es": "Canjear código", "fr": "Utiliser un code", "pt": "Resgatar código", "ru": "Активировать код", "ja": "コードを使う", "ko": "코드 사용", "it": "Riscatta codice", "zh-Hans": "兑换代码", "zh-Hant": "兌換代碼"}).forEach(([l,v])=>{if(I18N[l])I18N[l]["Kod kullan"]=v});
 /* ---------- shop (store apps only: window.RAF_SHOP comes from native.js) ---------- */
 const SHOP=window.RAF_SHOP||null;
 const BOOST={undo:["↩️","Geri al"],hint:["🧲","Mıknatıs"],shuf:["🪄","Sihirli değnek"],frz:["❄️","Buz"],shelf:["🗄️","Ek raf"],look:["🔍","Büyüteç"],cut:["✂️","Maket bıçağı"]};
@@ -2688,7 +2690,7 @@ function openShop(kind){
     if(price("coins2"))h+=`<button class="btn out" id="shC2">🪙 3500 · ${price("coins2")}<small>${T("{n} market parası",{n:3500})} · ${T("En avantajlı")}</small></button>`;
     h+=`<button class="btn out" id="shPack">🧰 ${T("Joker paketi")}${price("pack")?" · "+price("pack"):""}<small>${T("Bütün jokerlerden 5'er tane. Bitene kadar senin.")}</small></button>`;
     h+=prem?`<p class="bank">${T("Premium açık ⭐")}</p>`:`<button class="btn out" id="shPrem">⭐ ${T("Premium")}${price("premium")?" · "+price("premium"):""}<small>${T("Bir kez öde: hiçbir ödül için reklam izleme, sepeti reklamsız büyüt, üstüne her jokerden 10 tane.")}</small></button>`;
-    h+=`<p class="bank" id="shopMsg" aria-live="polite"></p><button class="link" id="shRestore">${T("Satın alımları geri yükle")}</button>`;
+    h+=`<p class="bank" id="shopMsg" aria-live="polite"></p><button class="link" id="shRestore">${T("Satın alımları geri yükle")}</button>${SHOP.redeem?`<button class="link" id="shRedeem">${T("Kod kullan")}</button>`:""}`;
     if(SHOP.privacyRequired())h+=`<button class="link" id="shPrivacy">${T("Gizlilik ayarları")}</button>`;
   }else h+=`<p class="bank" id="shopMsg" aria-live="polite"></p>`;
   h+=`<button class="btn out" id="shClose">${T("Kapat")}</button>`;
@@ -2709,6 +2711,7 @@ function openShop(kind){
   if($("shPrem"))$("shPrem").onclick=()=>busy(async()=>{const ok=await SHOP.buy("premium");if(ok){grantPremium();ev("purchase",{id:"premium"});thanks()}else shopMsg(T("Satın alma tamamlanmadı."))});
   $("shRestore").onclick=()=>busy(async()=>{await SHOP.restore();if(SHOP.premium())grantPremium();openShop(kind)});
   if($("shPrivacy"))$("shPrivacy").onclick=()=>SHOP.privacyForm();
+  if($("shRedeem"))$("shRedeem").onclick=()=>SHOP.redeem();
   $("shClose").onclick=closeShop;
 }
 function grantPremium(){if(!store.get("premiumBonus",false)){store.set("premiumBonus",true);addBank(10)}}
@@ -5038,6 +5041,10 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
     setInterval(()=>{const q=document.getElementById("pk");if(!q||q.dataset.m!=="idle"||document.hidden)return;q.classList.add("blink");setTimeout(()=>q.classList.remove("blink"),170)},3300);
   })();
   try{if(!$("ovStart").hidden)lgRefresh()}catch(e){}
+  // App Store in-app event cards open the game with ?etkinlik=zafer (victory road) or ?etkinlik=lig (weekly league)
+  try{const evq=new URLSearchParams(location.search).get("etkinlik");
+    if(evq==="lig"&&lgOn())setTimeout(openLg,2200);
+    else if(evq==="zafer"&&window.RAF_V47&&store.get("level",1)>=6)setTimeout(()=>window.RAF_V47.openVr(),2200);}catch(e){}
   window.RAF_V48={lgState,lgList,lgRank,lgAdd,lgRefresh,openLg,lgWeek,lgCC,drStart,drMile,drState:()=>DR,drEnd,drTap,pkSay,setLg:g=>store.set("lg",g)};
 })();
 </script>
