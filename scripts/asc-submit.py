@@ -32,7 +32,7 @@ print("sürüm", ver["attributes"]["versionString"], "derleme", b and b["attribu
 subs = api("GET", f"/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&filter[state]=UNRESOLVED_ISSUES,READY_FOR_REVIEW").get("data", [])
 sub = subs[0] if subs else api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
         "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
-items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion,appStoreVersionExperiment,appStoreVersionExperimentV2").get("data", [])
+items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion,appStoreVersionExperimentV2").get("data", [])
 # Apple does not allow a version and a product page test in one submission: take the test out (it is sent again later)
 for it in list(items):
     rel = it.get("relationships", {})
