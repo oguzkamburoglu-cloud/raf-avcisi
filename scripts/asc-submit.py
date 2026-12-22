@@ -32,7 +32,13 @@ print("sürüm", ver["attributes"]["versionString"], "derleme", b and b["attribu
 subs = api("GET", f"/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&filter[state]=UNRESOLVED_ISSUES,READY_FOR_REVIEW").get("data", [])
 sub = subs[0] if subs else api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
         "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
-items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion").get("data", [])
+items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion,appStoreVersionExperiment,appStoreVersionExperimentV2").get("data", [])
+# Apple does not allow a version and a product page test in one submission: take the test out (it is sent again later)
+for it in list(items):
+    rel = it.get("relationships", {})
+    if any((rel.get(k) or {}).get("data") for k in ("appStoreVersionExperiment", "appStoreVersionExperimentV2")):
+        api("DELETE", f"/v1/reviewSubmissionItems/{it['id']}", soft=True); items.remove(it)
+        print("sayfa testi bu paketten çıkarıldı:", it["id"])
 print("paketteki öğeler:", [(it["id"], it["attributes"].get("state"), bool((it.get("relationships", {}).get("appStoreVersion") or {}).get("data"))) for it in items])
 if not any((it.get("relationships", {}).get("appStoreVersion") or {}).get("data") for it in items):
     api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
