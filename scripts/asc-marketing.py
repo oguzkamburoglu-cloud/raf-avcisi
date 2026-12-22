@@ -309,14 +309,13 @@ def tanitim():
 def kod():
     iaps = {i["attributes"]["productId"]: i for i in A.get_all(f"/v1/apps/{APP}/inAppPurchasesV2?limit=50")}
     prem = iaps["premium"]
-    for o in A.get_all(f"/v2/inAppPurchases/{prem['id']}/offerCodes"):
-        pr = A.api("GET", f"/v1/inAppPurchaseOfferCodes/{o['id']}/prices?include=pricePoint,territory&limit=3")
-        print("Premium kod fiyat örneği", json.dumps(pr.get("data", [])[:1])[:400], json.dumps(pr.get("included", [])[:2])[:500])
-        for c in A.get_all(f"/v1/inAppPurchaseOfferCodes/{o['id']}/oneTimeUseCodes"):
-            csv = A.api("GET", f"/v1/inAppPurchaseOfferCodeOneTimeUseCodes/{c['id']}/values", raw=True, accept="text/csv").decode()
-            out = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "kodlar"); os.makedirs(out, exist_ok=True)
-            open(os.path.join(out, f"premium-{c['id']}.csv"), "w").write(csv)
-            print("Premium tek kullanımlık kodlar:", len(csv.strip().splitlines()), "satır → artifact kodlar/")
+    for pid in ("premium", "para_1200"):
+        for o in A.get_all(f"/v2/inAppPurchases/{iaps[pid]['id']}/offerCodes"):
+            for c in A.get_all(f"/v1/inAppPurchaseOfferCodes/{o['id']}/oneTimeUseCodes"):
+                try: csv = A.api("GET", f"/v1/inAppPurchaseOfferCodeOneTimeUseCodes/{c['id']}/values", raw=True, accept="text/csv", soft=True).decode()
+                except A.ApiError as e: print("kodlar henüz hazır değil", pid, e.code); continue
+                print(f"=====KODLAR {pid} {o['attributes']['name']} {c['attributes'].get('expirationDate')}=====")
+                print(csv.strip()); print("=====SON=====")
     if "--para" not in sys.argv: return
     coin = iaps["para_1200"]
     name = "Hediye 1200 para"
