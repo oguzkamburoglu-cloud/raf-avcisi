@@ -5,4 +5,26 @@
     <string name="game_services_project_id" translatable="false">862375321418</string>
     <string name="leaderboard_raf_toplam_puan" translatable="false">CgkIyr7MzIwZEAIQAQ</string>
     <string name="leaderboard_raf_gunun_listesi" translatable="false">CgkIyr7MzIwZEAIQAA</string>
+    <!-- Achievements (created 22 Dec 2026 via the Games Configuration API; keys match achList() in src/index.html). -->
+    <string name="achievement_first" translatable="false">CgkIyr7MzIwZEAIQAw</string>
+    <string name="achievement_combo3" translatable="false">CgkIyr7MzIwZEAIQBA</string>
+    <string name="achievement_perfect" translatable="false">CgkIyr7MzIwZEAIQBQ</string>
+    <string name="achievement_nohelp" translatable="false">CgkIyr7MzIwZEAIQBg</string>
+    <string name="achievement_daily" translatable="false">CgkIyr7MzIwZEAIQBw</string>
+    <string name="achievement_streak3" translatable="false">CgkIyr7MzIwZEAIQCA</string>
+    <string name="achievement_lvl10" translatable="false">CgkIyr7MzIwZEAIQCQ</string>
+    <string name="achievement_lvl25" translatable="false">CgkIyr7MzIwZEAIQCg</string>
+    <string name="achievement_lvl50" translatable="false">CgkIyr7MzIwZEAIQCw</string>
+    <string name="achievement_lvl100" translatable="false">CgkIyr7MzIwZEAIQDA</string>
+    <string name="achievement_boss" translatable="false">CgkIyr7MzIwZEAIQDQ</string>
+    <string name="achievement_close" translatable="false">CgkIyr7MzIwZEAIQDg</string>
+    <string name="achievement_stars100" translatable="false">CgkIyr7MzIwZEAIQDw</string>
+    <string name="achievement_streak10" translatable="false">CgkIyr7MzIwZEAIQEA</string>
+    <string name="achievement_recipe1" translatable="false">CgkIyr7MzIwZEAIQEQ</string>
+    <string name="achievement_recipe10" translatable="false">CgkIyr7MzIwZEAIQEg</string>
+    <string name="achievement_kitchen1" translatable="false">CgkIyr7MzIwZEAIQEw</string>
+    <string name="achievement_build1" translatable="false">CgkIyr7MzIwZEAIQFA</string>
+    <string name="achievement_market" translatable="false">CgkIyr7MzIwZEAIQFQ</string>
+    <string name="achievement_album" translatable="false">CgkIyr7MzIwZEAIQFg</string>
+    <string name="achievement_gold" translatable="false">CgkIyr7MzIwZEAIQFw</string>
 </resources>

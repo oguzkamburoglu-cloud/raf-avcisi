@@ -11,7 +11,7 @@ import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
 
 /**
- * Google Play Games leaderboards for Raf Avcısı. Stays switched off (available = false)
+ * Google Play Games leaderboards and achievements for Raf Avcısı. Stays switched off (available = false)
  * until res/values/games-ids.xml holds the Play Games project id and leaderboard ids,
  * so the app never crashes before Play Console setup is done.
  */
@@ -68,6 +68,22 @@ public class RafGameServicesPlugin extends Plugin {
         if (!ready || board.isEmpty() || score == null || getActivity() == null) { done(call, "sent", false); return; }
         PlayGames.getLeaderboardsClient(getActivity()).submitScore(board, score);
         done(call, "sent", true);
+    }
+
+    @PluginMethod
+    public void unlock(PluginCall call) {
+        String achievement = res("achievement_" + call.getString("achievement", ""));
+        if (!ready || achievement.isEmpty() || getActivity() == null) { done(call, "sent", false); return; }
+        PlayGames.getAchievementsClient(getActivity()).unlock(achievement);
+        done(call, "sent", true);
+    }
+
+    @PluginMethod
+    public void showAchievements(PluginCall call) {
+        if (!ready || getActivity() == null) { done(call, "shown", false); return; }
+        PlayGames.getAchievementsClient(getActivity()).getAchievementsIntent()
+            .addOnSuccessListener(intent -> { getActivity().startActivityForResult(intent, 9003); done(call, "shown", true); })
+            .addOnFailureListener(e -> done(call, "shown", false));
     }
 
     @PluginMethod
