@@ -1960,6 +1960,18 @@ function missionsToday(){
   }
   return m;
 }
+// v53: store rating sheet (App Store / Google Play in-app review, src/native.js RAF_REVIEW).
+// Asked only at a happy moment: an aisle won with 3 stars, from aisle 8 on, never in the same win as the
+// notification question, at most once every 100 days and 3 times in all. No "do you like the game?"
+// pre-question (store rules); the OS decides whether the sheet really shows.
+function reviewMaybe(stars,notifNow){
+  try{
+    const R=window.RAF_REVIEW;if(!R||notifNow||S.mode!=="level"||S.relax||stars<3||S.level<8)return;
+    const r=store.get("rv",{n:0,t:0}),now=Date.now();if(r.n>=3||now-r.t<100*864e5)return;
+    store.set("rv",{n:r.n+1,t:now});ev("review_ask",{level:S.level});
+    setTimeout(()=>{try{R.ask()}catch(e){}},2200);
+  }catch(e){}
+}
 function ev(name,p){try{const A=window.RAF_ANALYTICS;if(A)A.log(name,p||{});const c=store.get("evc",{});c[name]=(c[name]||0)+1;store.set("evc",c)}catch(e){}}
 function track(id,n){
   n=n||1;
@@ -2495,12 +2507,14 @@ function winNow(){
   const free0=starsFree();
   if(S.mode==="level"){const f=store.get("fails",{});if(f[S.level]){delete f[S.level];store.set("fails",f)}}
   ev("level_win",{level:S.level,mode:S.mode,kind:S.kind||""});
-  if(S.mode==="level"&&S.level>=3&&window.RAF_NOTIFY&&!store.get("notifAsked",false)){store.set("notifAsked",true);setTimeout(()=>{try{window.RAF_NOTIFY.ask()}catch(e){}},2600)}
+  const notifNow=!!(S.mode==="level"&&S.level>=3&&window.RAF_NOTIFY&&!store.get("notifAsked",false));
+  if(notifNow){store.set("notifAsked",true);setTimeout(()=>{try{window.RAF_NOTIFY.ask()}catch(e){}},2600)}
   S.over=true;clearInterval(timerId);store.set("save",null);buzz([30,40,30]);
   const mvk=mvl(),dnn=S.list.filter(x=>x.done).length;
   const timeBonus=S.relax?0:Math.max(0,S.time)*(S.bp?15:mvk?25:5), frac=S.time/S.total;
   let stars=S.kind==="bonus"?(dnn>=S.list.length*.75?3:dnn>=S.list.length*.5?2:1):S.bp?(bpFrac()>.5?3:bpFrac()>.25?2:1):mvk?(frac>.25?3:frac>.1?2:1):(frac>.5?3:frac>.25?2:1);
   if(S.relax)stars=1;
+  reviewMaybe(stars,notifNow);
   const hd=hardNow(),hardBonus=hd===2?500:hd===1?200:0,firstHard=hd&&store.get("level",1)<=S.level;
   S.score+=timeBonus+hardBonus;
   const replay=S.mode==="level"&&S.level<store.get("level",1);

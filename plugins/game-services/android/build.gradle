@@ -39,4 +39,5 @@ dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "com.google.android.gms:play-services-games-v2:21.0.0"
+    implementation "com.google.android.play:review:2.0.2"
 }
