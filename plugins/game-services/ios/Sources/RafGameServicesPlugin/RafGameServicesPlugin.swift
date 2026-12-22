@@ -1,9 +1,11 @@
 import Foundation
 import Capacitor
 import GameKit
+import StoreKit
 
 /// Game Center for Raf Avcısı: sign in, send a score, show a leaderboard.
 /// Leaderboard ids are the ones created in App Store Connect (scripts/asc-gamecenter.py).
+/// requestReview asks iOS for the App Store rating sheet (the system decides if it shows, at most 3 times a year).
 @objc(RafGameServicesPlugin)
 public class RafGameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
     public let identifier = "RafGameServicesPlugin"
@@ -12,7 +14,8 @@ public class RafGameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterCon
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "showLeaderboard", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "showLeaderboard", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
     private var waiting: [CAPPluginCall] = []
     private var handlerSet = false
@@ -72,6 +75,23 @@ public class RafGameServicesPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterCon
             viewController.gameCenterDelegate = self
             self.bridge?.viewController?.present(viewController, animated: true)
             call.resolve(["shown": true])
+        }
+    }
+
+    @objc func requestReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let active = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
+            let scene = self.bridge?.viewController?.view.window?.windowScene ?? active
+            guard let scene = scene else {
+                call.resolve(["requested": false])
+                return
+            }
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve(["requested": true])
         }
     }
 

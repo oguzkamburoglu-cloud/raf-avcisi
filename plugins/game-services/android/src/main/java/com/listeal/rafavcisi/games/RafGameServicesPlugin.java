@@ -9,11 +9,16 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
+import com.google.android.play.core.review.ReviewInfo;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 
 /**
  * Google Play Games leaderboards and achievements for Raf Avcısı. Stays switched off (available = false)
  * until res/values/games-ids.xml holds the Play Games project id and leaderboard ids,
  * so the app never crashes before Play Console setup is done.
+ * requestReview opens the Google Play in-app review sheet (Play decides if it shows; it works
+ * without Play Games, so it does not depend on "ready").
  */
 @CapacitorPlugin(name = "RafGameServices")
 public class RafGameServicesPlugin extends Plugin {
@@ -93,5 +98,20 @@ public class RafGameServicesPlugin extends Plugin {
         PlayGames.getLeaderboardsClient(getActivity()).getLeaderboardIntent(board)
             .addOnSuccessListener(intent -> { getActivity().startActivityForResult(intent, 9004); done(call, "shown", true); })
             .addOnFailureListener(e -> done(call, "shown", false));
+    }
+
+    @PluginMethod
+    public void requestReview(PluginCall call) {
+        if (getActivity() == null) { done(call, "requested", false); return; }
+        try {
+            ReviewManager manager = ReviewManagerFactory.create(getContext());
+            manager.requestReviewFlow().addOnCompleteListener(t -> {
+                if (!t.isSuccessful() || getActivity() == null) { done(call, "requested", false); return; }
+                ReviewInfo info = t.getResult();
+                manager.launchReviewFlow(getActivity(), info).addOnCompleteListener(t2 -> done(call, "requested", true));
+            });
+        } catch (Exception e) {
+            done(call, "requested", false);
+        }
     }
 }

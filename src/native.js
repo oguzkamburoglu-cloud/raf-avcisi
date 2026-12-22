@@ -84,6 +84,14 @@
         });
       }
     };
+    // Store rating sheet (App Store / Google Play in-app review). The game decides when to ask
+    // (src/index.html, reviewMaybe); the OS decides whether the sheet really shows.
+    // Not in the Amazon build: Amazon has no in-app review sheet.
+    if (!amazon) {
+      window.RAF_REVIEW = {
+        ask: function () { return G.requestReview().catch(function () {}); }
+      };
+    }
     G.available().then(function (r) {
       gReady = !!(r && r.available);
       if (gReady) setTimeout(function () { signIn(false); }, 1500);

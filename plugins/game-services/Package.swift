@@ -18,6 +18,6 @@ let package = Package(
                 .product(name: "Cordova", package: "capacitor-swift-pm")
             ],
             path: "ios/Sources/RafGameServicesPlugin",
-            linkerSettings: [.linkedFramework("GameKit")])
+            linkerSettings: [.linkedFramework("GameKit"), .linkedFramework("StoreKit")])
     ]
 )
