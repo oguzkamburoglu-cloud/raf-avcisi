@@ -225,7 +225,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 @media (prefers-reduced-motion:reduce){.menubg span,.intro .spark{animation-duration:30s!important}}
 :root:lang(ru){--f-brand:"Fraunces","Roboto",sans-serif}
 .appbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}:root:lang(ru) .appbar h1{font-size:14px}
-.shop .btn{margin-top:8px}.shop .btn small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:2px}.shop .bank{color:var(--muted);font-size:13px;margin:6px 0 0}.shop .link{display:block;margin:10px auto 0}
+.shop .btn{margin-top:8px}.shop s.was{opacity:.6;font-weight:600}.shop i.off{font-style:normal;font-size:12px;font-weight:800;background:#E5484D;color:#fff;border-radius:8px;padding:1px 6px;margin-left:2px;vertical-align:1px}.shop .btn small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:2px}.shop .bank{color:var(--muted);font-size:13px;margin:6px 0 0}.shop .link{display:block;margin:10px auto 0}
 
 /* ---- v11: lively game (jokers bar, PickyList band, Kapış Kapış meter, effects) ---- */
 .banner{position:relative;overflow:hidden;isolation:isolate;transition:background .4s,color .4s}
@@ -2669,7 +2669,7 @@ function openShop(kind){
   const inGame=S&&!S.over&&S.mode&&$("ovStart").hidden;
   if(inGame&&!$("ovShop").dataset.open){shopWasPaused=S.paused;S.paused=true;coach("")}
   $("ovShop").dataset.open="1";
-  const prem=SHOP&&SHOP.premium(),b=bank(),c=coins(),price=id=>SHOP&&SHOP.price(id)?SHOP.price(id):"";
+  const prem=SHOP&&SHOP.premium(),b=bank(),c=coins(),price=id=>{if(!SHOP||!SHOP.price(id))return"";const o=SHOP.sale&&SHOP.sale(id);return o?`<s class="was">${o.was}</s> ${SHOP.price(id)} <i class="off">${LANG==="tr"?"-%"+o.pct:"-"+o.pct+"%"}</i>`:SHOP.price(id)};
   let h=`<h2 class="endtitle">${kind?T("{x} bitti",{x:T(BOOST[kind][1])}):T("Mağaza")}</h2><p class="wallet"><span>🪙 <b class="walletC">${c}</b></span></p>`;
   if(kind){
     h+=`<button class="btn" id="shCoin" ${c<COIN_JK?"disabled":""}>🪙 ${COIN_JK} · ${T("+1 {x} al",{x:T(BOOST[kind][1])})}${c<COIN_JK?`<small>${T("Market paran yetmiyor. Reyon bitirerek kazanırsın.")}</small>`:""}</button>`;
