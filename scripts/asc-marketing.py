@@ -327,7 +327,7 @@ def kod():
     def b64d(x): return json.loads(base64.urlsafe_b64decode(x + "=" * (-len(x) % 4)))
     def b64e(o): return base64.urlsafe_b64encode(json.dumps(o, separators=(",", ":")).encode()).decode().rstrip("=")
     po = A.get_all(f"/v2/inAppPurchases/{prem['id']}/offerCodes")[0]
-    prices = A.get_all(f"/v1/inAppPurchaseOfferCodes/{po['id']}/prices?limit=200")
+    prices = A.get_all(f"/v1/inAppPurchaseOfferCodes/{po['id']}/prices?include=territory,pricePoint&limit=200")
     inc, refs = [], []
     for k, pr in enumerate(prices):
         t = pr["relationships"]["territory"]["data"]["id"]; pp = b64d(pr["relationships"]["pricePoint"]["data"]["id"])
