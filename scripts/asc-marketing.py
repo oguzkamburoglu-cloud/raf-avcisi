@@ -143,13 +143,17 @@ def etkinlik():
             else:
                 l = A.create("appEventLocalizations", {"locale": loc, "name": n, "shortDescription": sd, "longDescription": ld},
                              {"appEvent": A.rel("appEvents", ev["id"])})
-            shots = A.get_all(f"/v1/appEventLocalizations/{l['id']}/appEventScreenshots")
+            shots = []
+            for sh in A.get_all(f"/v1/appEventLocalizations/{l['id']}/appEventScreenshots"):
+                st = (sh["attributes"].get("assetDeliveryState") or {}).get("state")
+                if st in ("AWAITING_UPLOAD", "FAILED"): A.api("DELETE", f"/v1/appEventScreenshots/{sh['id']}")
+                else: shots.append(sh)
             got = {s["attributes"]["appEventAssetType"] for s in shots}
             for kind, asset in (("card", "EVENT_CARD"), ("detail", "EVENT_DETAILS_PAGE")):
                 if asset in got: continue
                 f = os.path.join(ROOT, "store", "etkinlik", LOC7[loc], f"{img}-{kind}.jpg"); data = open(f, "rb").read()
                 A.upload("appEventScreenshots", {"fileName": os.path.basename(f), "fileSize": len(data), "appEventAssetType": asset},
-                         {"appEventLocalization": A.rel("appEventLocalizations", l["id"])}, data)
+                         {"appEventLocalization": A.rel("appEventLocalizations", l["id"])}, data, checksum=False)
             print("  dil", loc, "tamam")
         to_submit.append(("appEvent", "appEvents", ev["id"]))
     if to_submit and "--gonderme" not in sys.argv: submit_items(to_submit, "etkinlikler")

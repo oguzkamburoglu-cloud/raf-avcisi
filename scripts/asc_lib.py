@@ -48,14 +48,14 @@ def create(kind, attrs, rels=None, included=None):
     if included: body["included"] = included
     return api("POST", f"/v1/{kind}", body)["data"]
 
-def upload(kind, attrs, rels, data):
+def upload(kind, attrs, rels, data, checksum=True):
     """Reserve + upload + commit an asset (screenshots, event images, IAP images)."""
     r = create(kind, attrs, rels)
     for op in r["attributes"]["uploadOperations"]:
         urllib.request.urlopen(urllib.request.Request(op["url"], method=op["method"], data=data[op["offset"]:op["offset"] + op["length"]],
                                headers={h["name"]: h["value"] for h in op["requestHeaders"]})).read()
     return api("PATCH", f"/v1/{kind}/{r['id']}", {"data": {"type": kind, "id": r["id"],
-               "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})["data"]
+               "attributes": dict({"uploaded": True}, **({"sourceFileChecksum": hashlib.md5(data).hexdigest()} if checksum else {}))}})["data"]
 
 def app_id():
     return api("GET", f"/v1/apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
