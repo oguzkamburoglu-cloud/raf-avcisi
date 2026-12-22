@@ -1,0 +1,14 @@
+// Raf Avcısı "Arkadaşını davet et" sayacı. Firebase projesi: ailiste (PickyList ile ortak).
+// Bu blok ailiste'nin canlı firestore.rules dosyasına, `match /databases/{database}/documents {` İÇİNE eklenir.
+// Belge: raf_davet/<KOD>, tek alan n (o kodla katılıp 3 reyon bitiren arkadaş sayısı).
+// İzin: kodla TEK belgeyi okumak, n'yi yalnız tam +1 artırmak. Listeleme ve silme kapalı.
+// Kod alfabesi oyundaki INV_AB ile aynı: I, L, O, 0, 1 yok.
+    match /raf_davet/{kod} {
+      function gecerliKod() { return kod.matches('[A-HJKMNP-Z2-9]{7}'); }
+      allow get: if gecerliKod();
+      allow list, delete: if false;
+      allow create: if gecerliKod()
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if gecerliKod()
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+    }
