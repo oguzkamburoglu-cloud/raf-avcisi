@@ -18,12 +18,12 @@ def api(method, path, body=None, soft=False):
         msg = e.read().decode()
         try: det = "; ".join(x.get("detail") or x.get("title", "") for x in json.loads(msg)["errors"])
         except Exception: det = msg[:500]
-        if soft: print(f"  ! {method} {path.split('?')[0]} {e.code}: {det}"); return None
+        if soft: print(f"  ! {method} {path.split('?')[0]} {e.code}: {det}"); print(msg[:6000]); return None
         raise SystemExit(f"::error::{method} {path} → {e.code}: {det}\n{msg[:4000]}")
 
 app_id = api("GET", "/v1/apps?filter[bundleId]=com.listeal.rafavcisi")["data"][0]["id"]
 ver = next(v for v in api("GET", f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS")["data"]
-           if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"))
+           if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"))
 # "Content rights": the game shows ads (third-party content) and open-licensed fonts/emoji, which we may use
 api("PATCH", f"/v1/apps/{app_id}", {"data": {"type": "apps", "id": app_id, "attributes": {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}}, soft=True)
 b = api("GET", f"/v1/appStoreVersions/{ver['id']}/build").get("data")
@@ -32,7 +32,13 @@ print("sürüm", ver["attributes"]["versionString"], "derleme", b and b["attribu
 subs = api("GET", f"/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&filter[state]=UNRESOLVED_ISSUES,READY_FOR_REVIEW").get("data", [])
 sub = subs[0] if subs else api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
         "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})["data"]
-items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion").get("data", [])
+items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion,appStoreVersionExperimentV2").get("data", [])
+# Apple does not allow a version and a product page test in one submission: take the test out (it is sent again later)
+for it in list(items):
+    rel = it.get("relationships", {})
+    if any((rel.get(k) or {}).get("data") for k in ("appStoreVersionExperiment", "appStoreVersionExperimentV2")):
+        api("DELETE", f"/v1/reviewSubmissionItems/{it['id']}", soft=True); items.remove(it)
+        print("sayfa testi bu paketten çıkarıldı:", it["id"])
 print("paketteki öğeler:", [(it["id"], it["attributes"].get("state"), bool((it.get("relationships", {}).get("appStoreVersion") or {}).get("data"))) for it in items])
 if not any((it.get("relationships", {}).get("appStoreVersion") or {}).get("data") for it in items):
     api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
@@ -47,5 +53,6 @@ for i in api("GET", f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")["data"]:
     else:
         print("satın alma", i["attributes"]["productId"], i["attributes"]["state"])
 
-r = api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+r = api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}}, soft=True)
+if not r: raise SystemExit(1)
 print("GÖNDERİLDİ:", r["data"]["attributes"].get("state"))

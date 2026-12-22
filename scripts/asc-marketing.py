@@ -376,7 +376,44 @@ def aday():
         print("öne çıkarma başvurusu gönderildi", n["id"], n["attributes"].get("state"))
     except A.ApiError as e: print("::warning::başvuru gönderilemedi", e.code, e.msg[:900])
 
+def birlestir():
+    """Apple allows 2 submissions in flight per platform. Take the product pages out of their own
+    submission (cancel it) and put them into the app version's submission, then send that."""
+    import time
+    allsubs = A.get_all(f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=50")
+    for s_ in allsubs: print("paket", s_["id"], s_["attributes"].get("state"))
+    vsub = None; pages = []
+    for s_ in allsubs:
+        st = s_["attributes"].get("state")
+        if st not in ("READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "UNRESOLVED_ISSUES"): continue
+        its = A.api("GET", f"/v1/reviewSubmissions/{s_['id']}/items?include=appStoreVersion,appCustomProductPageVersion").get("data", [])
+        rels = [it.get("relationships", {}) for it in its]
+        if st == "READY_FOR_REVIEW" and any((r.get("appStoreVersion") or {}).get("data") for r in rels): vsub = s_
+        cpp = [(r.get("appCustomProductPageVersion") or {}).get("data") for r in rels]
+        if st == "WAITING_FOR_REVIEW" and cpp and all(cpp):
+            pages += [c["id"] for c in cpp]
+            A.api("PATCH", f"/v1/reviewSubmissions/{s_['id']}", {"data": {"type": "reviewSubmissions", "id": s_["id"], "attributes": {"canceled": True}}})
+            print("özel sayfa paketi geri çekildi", s_["id"], len(cpp))
+            for _ in range(40):
+                st2 = A.api("GET", f"/v1/reviewSubmissions/{s_['id']}")["data"]["attributes"].get("state")
+                if st2 not in ("CANCELING", "WAITING_FOR_REVIEW"): break
+                time.sleep(15)
+            print("  durumu", st2)
+    if not vsub: raise SystemExit("sürüm paketi yok")
+    for pid in pages:
+        try:
+            A.api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
+                  "relationships": {"reviewSubmission": A.rel("reviewSubmissions", vsub["id"]), "appCustomProductPageVersion": A.rel("appCustomProductPageVersions", pid)}}}, soft=True)
+            print("  sürüm paketine eklendi", pid)
+        except A.ApiError as e: print("  eklenemedi", pid, e.code, e.msg[:600])
+    try:
+        r = A.api("PATCH", f"/v1/reviewSubmissions/{vsub['id']}", {"data": {"type": "reviewSubmissions", "id": vsub["id"], "attributes": {"submitted": True}}}, soft=True)
+        print("GÖNDERİLDİ", vsub["id"], r["data"]["attributes"].get("state"))
+    except A.ApiError as e:
+        print("::warning::gönderilemedi", e.code, e.msg[:1500]); raise SystemExit(1)
+
 if cmd == "durum": durum()
+elif cmd == "birlestir": birlestir()
 elif cmd == "etkinlik": etkinlik()
 elif cmd == "sayfa": sayfa()
 elif cmd == "deney": deney()
