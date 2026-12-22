@@ -18,7 +18,7 @@ def api(method, path, body=None, soft=False):
         msg = e.read().decode()
         try: det = "; ".join(x.get("detail") or x.get("title", "") for x in json.loads(msg)["errors"])
         except Exception: det = msg[:500]
-        if soft: print(f"  ! {method} {path.split('?')[0]} {e.code}: {det}"); return None
+        if soft: print(f"  ! {method} {path.split('?')[0]} {e.code}: {det}"); print(msg[:6000]); return None
         raise SystemExit(f"::error::{method} {path} → {e.code}: {det}\n{msg[:4000]}")
 
 app_id = api("GET", "/v1/apps?filter[bundleId]=com.listeal.rafavcisi")["data"][0]["id"]
@@ -53,5 +53,6 @@ for i in api("GET", f"/v1/apps/{app_id}/inAppPurchasesV2?limit=50")["data"]:
     else:
         print("satın alma", i["attributes"]["productId"], i["attributes"]["state"])
 
-r = api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+r = api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}}, soft=True)
+if not r: raise SystemExit(1)
 print("GÖNDERİLDİ:", r["data"]["attributes"].get("state"))
