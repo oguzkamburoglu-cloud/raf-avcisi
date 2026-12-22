@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asc_lib as A
 
 A.init(sys.argv[1]); cmd = sys.argv[2] if len(sys.argv) > 2 else "durum"
+if "-" in cmd:  # workflow input pazarlama-kod-para → cmd "kod", flag --para
+    cmd, *_fl = cmd.split("-"); sys.argv += ["--" + f for f in _fl]
 APP = A.app_id()
 
 def durum():
@@ -158,6 +160,204 @@ def etkinlik():
         to_submit.append(("appEvent", "appEvents", ev["id"]))
     if to_submit and "--gonderme" not in sys.argv: submit_items(to_submit, "etkinlikler")
 
+# ---------- custom product pages + product page optimization (screenshot order) ----------
+SHOT = lambda lang, name: os.path.join(ROOT, "store", "screenshots", lang, "ios", name + ".png")
+ORDER = {
+ "cook":   ["3-cook", "1-play", "4-market", "2-belt", "5-map", "6-menu"],
+ "market": ["4-market", "1-play", "3-cook", "2-belt", "5-map", "6-menu"],
+ "puzzle": ["2-belt", "1-play", "5-map", "3-cook", "4-market", "6-menu"],
+}
+KW = {
+ "cook": r"yemek|tarif|mutfak|cook|recipe|kitchen|koch|rezept|küche|cocin|receta|cuisin|recette|cozinh|receita|кух|рецепт|готов",
+ "market": r"market|bakkal|süper|store|shop|grocer|супер|магаз|supermar|laden|tienda|loja|magasin|einkauf|compra|course|покуп",
+ "puzzle": r"bulmaca|eşle|üçlü|puzzle|match|sort|rätsel|rompe|casse|quebra|головолом|ряд|сорт|triple|3",
+}
+PROMO = {
+ "cook": {
+  "tr": "Yemek tarifi modunda malzemeleri doğra, karıştır, ocakta pişir! Menemenden pizzaya 15 tarif ve market rafları seni bekliyor.",
+  "en-US": "Chop, stir and cook in Recipe mode! From menemen to pizza, 15 recipes and a whole supermarket of shelves to sort.",
+  "de-DE": "Schneiden, rühren, kochen im Rezeptmodus! Von Menemen bis Pizza: 15 Rezepte und ein ganzer Supermarkt voller Regale.",
+  "es-ES": "¡Corta, mezcla y cocina en el modo Recetas! De menemen a pizza: 15 recetas y un súper lleno de estantes por ordenar.",
+  "fr-FR": "Coupe, mélange et cuisine en mode Recettes ! Du menemen à la pizza : 15 recettes et tout un supermarché à ranger.",
+  "pt-BR": "Corte, misture e cozinhe no modo Receitas! Do menemen à pizza: 15 receitas e um mercado inteiro de prateleiras.",
+  "ru": "Режь, мешай и готовь в режиме рецептов! От менемена до пиццы: 15 рецептов и целый супермаркет полок.",
+ },
+ "market": {
+  "tr": "Kendi marketini kur! Müşteriler gelsin, hasılat birikirken tezgâhlarını yükselt, siparişleri teslim et, rafları düzenle.",
+  "en-US": "Build your own store! Customers walk in, earnings pile up while you upgrade stalls, deliver orders and sort the shelves.",
+  "de-DE": "Bau deinen eigenen Laden! Kunden kommen, Einnahmen wachsen, du verbesserst Stände, lieferst Bestellungen, sortierst Regale.",
+  "es-ES": "¡Monta tu propio súper! Llegan clientes, crecen las ganancias, mejoras puestos, entregas pedidos y ordenas estantes.",
+  "fr-FR": "Monte ton propre magasin ! Les clients arrivent, la recette grimpe, tu améliores tes stands et ranges les rayons.",
+  "pt-BR": "Monte seu próprio mercado! Clientes chegam, os ganhos crescem, você melhora as bancas, entrega pedidos e arruma prateleiras.",
+  "ru": "Построй свой магазин! Приходят покупатели, растёт выручка, улучшай прилавки, выполняй заказы и расставляй полки.",
+ },
+ "puzzle": {
+  "tr": "Aynı üç ürünü yan yana diz, rafı temizle! Kayan bant, donmuş raflar, zafer yolu ve haftalık lig: her reyon yeni bir bulmaca.",
+  "en-US": "Line up three of a kind and clear the shelf! Conveyor belts, frozen shelves, victory road and a weekly league: every aisle is new.",
+  "de-DE": "Drei Gleiche nebeneinander, Regal leer! Förderbänder, gefrorene Regale, Siegesweg und Wochenliga: jeder Gang ist neu.",
+  "es-ES": "¡Junta tres iguales y vacía el estante! Cintas, estantes congelados, camino de la victoria y liga semanal: cada pasillo es nuevo.",
+  "fr-FR": "Aligne trois produits identiques et vide le rayon ! Tapis roulants, rayons gelés, route de la victoire et ligue de la semaine.",
+  "pt-BR": "Junte três iguais e limpe a prateleira! Esteiras, prateleiras congeladas, caminho da vitória e liga semanal: tudo novo.",
+  "ru": "Собери три одинаковых и очисти полку! Ленты, замёрзшие полки, путь к победе и недельная лига: каждый отдел новый.",
+ },
+}
+for v in PROMO.values():
+    for loc, t in v.items(): assert len(t) <= 170, (loc, len(t))
+PAGES = [("Yemek tarifi", "cook"), ("Marketini kur", "market"), ("Apple Ads bulmaca", "puzzle")]
+
+def fill_shots(loc_rel, loc_id, lang, order):
+    """loc_rel: appCustomProductPageLocalization | appStoreVersionExperimentTreatmentLocalization"""
+    path = {"appCustomProductPageLocalization": "appCustomProductPageLocalizations",
+            "appStoreVersionExperimentTreatmentLocalization": "appStoreVersionExperimentTreatmentLocalizations"}[loc_rel]
+    sets = A.get_all(f"/v1/{path}/{loc_id}/appScreenshotSets")
+    st = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None) or \
+        A.create("appScreenshotSets", {"screenshotDisplayType": "APP_IPHONE_67"}, {loc_rel: A.rel(path, loc_id)})
+    for old in A.get_all(f"/v1/appScreenshotSets/{st['id']}/appScreenshots"): A.api("DELETE", f"/v1/appScreenshots/{old['id']}")
+    for name in order:
+        f = SHOT(lang, name); data = open(f, "rb").read()
+        A.upload("appScreenshots", {"fileName": name + ".png", "fileSize": len(data)}, {"appScreenshotSet": A.rel("appScreenshotSets", st["id"])}, data)
+
+def link_keywords(loc_id, loc, theme):
+    import re
+    try:
+        kws = A.get_all(f"/v1/apps/{APP}/searchKeywords?filter[platform]=IOS&filter[locale]={loc}&limit=200")
+        pick = [k for k in kws if re.search(KW[theme], k["id"], re.I)][:10]
+        if pick:
+            A.api("POST", f"/v1/appCustomProductPageLocalizations/{loc_id}/relationships/searchKeywords",
+                  {"data": [{"type": "appKeywords", "id": k["id"]} for k in pick]}, soft=True)
+        print("   anahtar kelimeler", loc, [k["id"] for k in pick])
+    except (A.ApiError, SystemExit) as e:
+        print("   anahtar kelime bağlanamadı", loc, str(e)[:300])
+
+def sayfa():
+    have = {p["attributes"]["name"]: p for p in A.get_all(f"/v1/apps/{APP}/appCustomProductPages")}
+    items = []
+    for name, theme in PAGES:
+        pg = have.get(name)
+        if not pg:
+            pg = A.api("POST", "/v1/appCustomProductPages", {"data": {"type": "appCustomProductPages", "attributes": {"name": name},
+                "relationships": {"app": A.rel("apps", APP), "appCustomProductPageVersions": {"data": [{"type": "appCustomProductPageVersions", "id": "${v1}"}]}}},
+                "included": [{"type": "appCustomProductPageVersions", "id": "${v1}", "relationships": {
+                    "appCustomProductPageLocalizations": {"data": [{"type": "appCustomProductPageLocalizations", "id": "${l1}"}]}}},
+                    {"type": "appCustomProductPageLocalizations", "id": "${l1}", "attributes": {"locale": "tr", "promotionalText": PROMO[theme]["tr"]}}]})["data"]
+            print("özel sayfa oluşturuldu", name, pg["id"])
+        vers = A.get_all(f"/v1/appCustomProductPages/{pg['id']}/appCustomProductPageVersions")
+        ver = next((v for v in vers if v["attributes"].get("state") in ("PREPARE_FOR_SUBMISSION", "REJECTED", "READY_FOR_REVIEW")), None)
+        if not ver:
+            print("özel sayfa", name, "düzenlenebilir sürüm yok:", [v["attributes"].get("state") for v in vers]); continue
+        locs = {l["attributes"]["locale"]: l for l in A.get_all(f"/v1/appCustomProductPageVersions/{ver['id']}/appCustomProductPageLocalizations")}
+        for loc, lang in LOC7.items():
+            l = locs.get(loc) or A.create("appCustomProductPageLocalizations", {"locale": loc, "promotionalText": PROMO[theme][loc]},
+                                          {"appCustomProductPageVersion": A.rel("appCustomProductPageVersions", ver["id"])})
+            A.api("PATCH", f"/v1/appCustomProductPageLocalizations/{l['id']}", {"data": {"type": "appCustomProductPageLocalizations", "id": l["id"],
+                  "attributes": {"promotionalText": PROMO[theme][loc]}}})
+            fill_shots("appCustomProductPageLocalization", l["id"], lang, ORDER[theme])
+            link_keywords(l["id"], loc, theme)
+            print("  ", name, loc, "tamam")
+        if ver["attributes"].get("state") != "READY_FOR_REVIEW": items.append(("appCustomProductPageVersion", "appCustomProductPageVersions", ver["id"]))
+    if items and "--gonderme" not in sys.argv: submit_items(items, "özel sayfalar")
+    for p in A.get_all(f"/v1/apps/{APP}/appCustomProductPages"): print("sayfa", p["attributes"]["name"], p["attributes"].get("url"))
+
+def deney():
+    name = "Ilk ekran testi Ara 2026"
+    xs = [x for x in A.get_all(f"/v1/apps/{APP}/appStoreVersionExperimentsV2") if x["attributes"].get("name") == name]
+    x = xs[0] if xs else A.api("POST", "/v2/appStoreVersionExperiments", {"data": {"type": "appStoreVersionExperiments",
+            "attributes": {"name": name, "platform": "IOS", "trafficProportion": 60}, "relationships": {"app": A.rel("apps", APP)}}})["data"]
+    st = x["attributes"].get("state"); print("deney", name, st, x["id"])
+    if "--baslat" in sys.argv:
+        A.api("PATCH", f"/v2/appStoreVersionExperiments/{x['id']}", {"data": {"type": "appStoreVersionExperiments", "id": x["id"], "attributes": {"started": True}}})
+        print("deney başlatıldı"); return
+    if st not in (None, "PREPARE_FOR_SUBMISSION", "REJECTED"): return
+    trs = {t["attributes"]["name"]: t for t in A.get_all(f"/v2/appStoreVersionExperiments/{x['id']}/appStoreVersionExperimentTreatments")}
+    for tname, theme in (("Yemek tarifi onde", "cook"), ("Market onde", "market")):
+        t = trs.get(tname) or A.create("appStoreVersionExperimentTreatments", {"name": tname},
+                                        {"appStoreVersionExperimentV2": A.rel("appStoreVersionExperiments", x["id"])})
+        locs = {l["attributes"]["locale"]: l for l in A.get_all(f"/v1/appStoreVersionExperimentTreatments/{t['id']}/appStoreVersionExperimentTreatmentLocalizations")}
+        for loc, lang in LOC7.items():
+            l = locs.get(loc) or A.create("appStoreVersionExperimentTreatmentLocalizations", {"locale": loc},
+                                          {"appStoreVersionExperimentTreatment": A.rel("appStoreVersionExperimentTreatments", t["id"])})
+            fill_shots("appStoreVersionExperimentTreatmentLocalization", l["id"], lang, ORDER[theme])
+        print("  seçenek", tname, "tamam")
+    if "--gonderme" not in sys.argv: submit_items([("appStoreVersionExperimentV2", "appStoreVersionExperiments", x["id"])], "sayfa testi")
+
+# ---------- promoted in-app purchases ----------
+def tanitim():
+    iaps = {i["attributes"]["productId"]: i for i in A.get_all(f"/v1/apps/{APP}/inAppPurchasesV2?limit=50")}
+    have = {}
+    for p in A.get_all(f"/v1/apps/{APP}/promotedPurchases"):
+        r = A.api("GET", f"/v1/promotedPurchases/{p['id']}?include=inAppPurchaseV2")
+        for i in r.get("included", []): have[i["attributes"]["productId"]] = p
+    for pid in ("baslangic_paketi", "para_3500"):
+        iap = iaps[pid]
+        imgs = A.api("GET", f"/v2/inAppPurchases/{iap['id']}/images").get("data", [])
+        if not imgs:
+            f = os.path.join(ROOT, "store", "tanitim", pid + ".png"); data = open(f, "rb").read()
+            A.upload("inAppPurchaseImages", {"fileName": pid + ".png", "fileSize": len(data)}, {"inAppPurchase": A.rel("inAppPurchases", iap["id"])}, data)
+            print("tanıtım görseli yüklendi", pid)
+        if pid not in have:
+            p = A.create("promotedPurchases", {"visibleForAllUsers": True, "enabled": True},
+                         {"app": A.rel("apps", APP), "inAppPurchaseV2": A.rel("inAppPurchases", iap["id"])})
+            have[pid] = p; print("tanıtılan satın alma eklendi", pid, p["id"])
+    order = [have[k]["id"] for k in ("premium", "baslangic_paketi", "para_3500") if k in have]
+    try:
+        A.api("PATCH", f"/v1/apps/{APP}/relationships/promotedPurchases", {"data": [{"type": "promotedPurchases", "id": i} for i in order]}, soft=True)
+        print("sıra:", "premium, baslangic_paketi, para_3500")
+    except A.ApiError as e: print("sıra ayarlanamadı", e.code, e.msg[:300])
+    for p in A.get_all(f"/v1/apps/{APP}/promotedPurchases"): print("tanıtılan", p["attributes"])
+
+# ---------- offer codes (promo codes for in-app purchases) ----------
+def kod():
+    iaps = {i["attributes"]["productId"]: i for i in A.get_all(f"/v1/apps/{APP}/inAppPurchasesV2?limit=50")}
+    prem = iaps["premium"]
+    for o in A.get_all(f"/v2/inAppPurchases/{prem['id']}/offerCodes"):
+        pr = A.api("GET", f"/v1/inAppPurchaseOfferCodes/{o['id']}/prices?include=pricePoint,territory&limit=3")
+        print("Premium kod fiyat örneği", json.dumps(pr.get("data", [])[:1])[:400], json.dumps(pr.get("included", [])[:2])[:500])
+        for c in A.get_all(f"/v1/inAppPurchaseOfferCodes/{o['id']}/oneTimeUseCodes"):
+            csv = A.api("GET", f"/v1/inAppPurchaseOfferCodeOneTimeUseCodes/{c['id']}/values", raw=True).decode()
+            out = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "kodlar"); os.makedirs(out, exist_ok=True)
+            open(os.path.join(out, f"premium-{c['id']}.csv"), "w").write(csv)
+            print("Premium tek kullanımlık kodlar:", len(csv.strip().splitlines()), "satır → artifact kodlar/")
+    if "--para" not in sys.argv: return
+    coin = iaps["para_1200"]
+    name = "Hediye 1200 para"
+    if any(o["attributes"]["name"] == name for o in A.get_all(f"/v2/inAppPurchases/{coin['id']}/offerCodes")):
+        print("para kodu zaten var"); return
+    # free in every territory: the offer price point with customerPrice 0
+    pts = A.get_all(f"/v2/inAppPurchases/{coin['id']}/pricePoints?include=territory&limit=200&filter[territory]=USA")
+    print("fiyat noktaları (USA) ilk", [p["attributes"].get("customerPrice") for p in pts[:3]])
+
+# ---------- featuring nomination ----------
+NOM_NAME = "Raf Avcisi 2.5 - living market, weekly league, victory road"
+NOM_DESC = ("Shelf Hunter (Raf Avcısı) is a cosy grocery sorting puzzle from a solo developer, the game companion of the PickyList "
+ "shopping list app. Version 2.5 turns the game into a living supermarket: walking customers, earnings while you are away, "
+ "orders to deliver and stall upgrades. Players also get a Weekly League (20 players, Bronze to Diamond), a Victory Road "
+ "every weekend with lucky chests, a Recipe mode where you chop, stir and cook 15 dishes, and a Kitchen unpacking mode. "
+ "No text-heavy screens: the whole game is played with icons, so it works for every age and in 12 languages. "
+ "In-app events for the winter season, Victory Road weekends and the Weekly League run through January.")
+NOM_NOTES = "Free to play, rewarded ads optional, Premium removes ad prompts. Solo indie developer from Türkiye. Game Center leaderboards."
+def aday():
+    try:
+        have = [n for st in ("DRAFT", "SUBMITTED") for n in A.get_all(f"/v1/nominations?filter[state]={st}&limit=50")]
+    except SystemExit as e: have = []; print("liste okunamadı", str(e)[:300])
+    for n in have: print("öne çıkarma başvurusu", n["attributes"].get("name"), n["attributes"].get("state"))
+    if any(n["attributes"].get("name") == NOM_NAME for n in have): return
+    evs = [e for e in A.get_all(f"/v1/apps/{APP}/appEvents") if e["attributes"].get("eventState") not in ("ARCHIVED", "PAST")]
+    rels = {"relatedApps": {"data": [{"type": "apps", "id": APP}]}}
+    if evs: rels["inAppEvents"] = {"data": [{"type": "appEvents", "id": e["id"]} for e in evs]}
+    try:
+        n = A.api("POST", "/v1/nominations", {"data": {"type": "nominations", "attributes": {
+            "name": NOM_NAME, "type": "APP_ENHANCEMENTS", "description": NOM_DESC, "notes": NOM_NOTES, "submitted": True,
+            "publishStartDate": "2026-12-28T00:00:00Z", "deviceFamilies": ["IPHONE"],
+            "locales": ["tr", "en-US", "de-DE", "es-ES", "fr-FR", "pt-BR", "ru"], "hasInAppEvents": bool(evs),
+            "launchInSelectMarketsFirst": False, "preOrderEnabled": False}, "relationships": rels}}, soft=True)["data"]
+        print("öne çıkarma başvurusu gönderildi", n["id"], n["attributes"].get("state"))
+    except A.ApiError as e: print("::warning::başvuru gönderilemedi", e.code, e.msg[:900])
+
 if cmd == "durum": durum()
 elif cmd == "etkinlik": etkinlik()
+elif cmd == "sayfa": sayfa()
+elif cmd == "deney": deney()
+elif cmd == "tanitim": tanitim()
+elif cmd == "kod": kod()
+elif cmd == "aday": aday()
 else: raise SystemExit(f"bilinmeyen komut {cmd}")
