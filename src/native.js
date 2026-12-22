@@ -45,7 +45,11 @@
     var gReady = platform === "ios", gAuth = false;
     var signIn = function (interactive) {
       return G.signIn({ interactive: !!interactive })
-        .then(function (r) { gAuth = !!(r && r.authenticated); return gAuth; })
+        .then(function (r) {
+          gAuth = !!(r && r.authenticated);
+          if (gAuth && window.rafAchSync) window.rafAchSync();
+          return gAuth;
+        })
         .catch(function () { return false; });
     };
     window.RAF_GAMES = {
@@ -55,6 +59,24 @@
         if (!gReady || !gAuth) return;
         G.submitScore({ leaderboard: board, score: Math.round(score) }).catch(function () {});
       },
+      // Play Games achievements (Android only). Each key is sent once per install;
+      // the Play Games SDK queues it while offline.
+      unlock: platform === "android" ? function (key) {
+        if (!gReady || !gAuth) return;
+        var sent = {};
+        try { sent = JSON.parse(localStorage.getItem("raf_ach_sent") || "{}") || {}; } catch (e) {}
+        if (sent[key]) return;
+        G.unlock({ achievement: key }).then(function (r) {
+          if (!r || !r.sent) return;
+          sent[key] = 1;
+          try { localStorage.setItem("raf_ach_sent", JSON.stringify(sent)); } catch (e) {}
+        }).catch(function () {});
+      } : null,
+      achShow: platform === "android" ? function () {
+        (gAuth ? Promise.resolve(true) : signIn(true)).then(function (ok) {
+          if (ok) G.showAchievements().catch(function () {});
+        });
+      } : null,
       show: function (board) {
         if (!gReady) return;
         (gAuth ? Promise.resolve(true) : signIn(true)).then(function (ok) {
