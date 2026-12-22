@@ -185,7 +185,7 @@
 
   var AdMob = P.AdMob, IAP = amazon ? P.AmazonIap : P.NativePurchases;
   var adReady = false, adLoading = false, canAds = false, privacyReq = false;
-  var prices = {};
+  var prices = {}, offers = {}, sale = {};
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var premium = lsGet("raf_premium") === "1";
@@ -380,8 +380,26 @@
     if (!IAP) return;
     IAP.getProducts({ productIdentifiers: Object.keys(PRODUCT_IDS).map(function (k) { return PRODUCT_IDS[k]; }), productType: "inapp" })
       .then(function (r) {
+        // Google Play returns one entry per offer of a product: the regular price, plus any active
+        // discounted offer (e.g. a holiday sale set up in Play Console or with the Play API). The
+        // cheapest one is shown and bought; its full price is kept to show it struck through.
+        var best = {};
         (r.products || []).forEach(function (p) {
-          Object.keys(PRODUCT_IDS).forEach(function (k) { if (PRODUCT_IDS[k] === p.identifier) prices[k] = p.priceString; });
+          var k = kindOf(p.identifier);
+          if (!k || !p.priceString) return;
+          if (!best[k] || (typeof p.price === "number" && p.price < best[k].price)) best[k] = p;
+        });
+        Object.keys(best).forEach(function (k) {
+          var p = best[k];
+          prices[k] = p.priceString;
+          offers[k] = p.offerToken || "";
+          var full = p.fullPrice, pct = p.discountDisplayInfo && p.discountDisplayInfo.percentageDiscount;
+          if (typeof full === "number" && full > p.price) {
+            var was;
+            try { was = new Intl.NumberFormat(navigator.language || "en", { style: "currency", currency: p.currencyCode }).format(full); }
+            catch (e) { was = (p.currencySymbol || "") + full.toFixed(2); }
+            sale[k] = { was: was, pct: pct || Math.round((1 - p.price / full) * 100) };
+          } else delete sale[k];
         });
       })
       .catch(function () {});
@@ -452,6 +470,7 @@
     buying = true;
     return IAP.purchaseProduct({
       productIdentifier: PRODUCT_IDS[kind], productType: "inapp", quantity: 1,
+      offerToken: (!amazon && platform === "android" && offers[kind]) || undefined,   // the discounted offer, if one is on
       isConsumable: kind !== "premium"   // packs and coins can be bought again; Premium is bought once
     })
       .then(function () { if (kind === "premium") setPremium(); return true; })
@@ -462,6 +481,8 @@
   window.RAF_SHOP = {
     premium: function () { return premium; },
     price: function (kind) { return prices[kind] || ""; },
+    // a Google Play discounted offer on this product: { was: "₺89,99", pct: 30 } or null
+    sale: function (kind) { return sale[kind] || null; },
     rewarded: showRewarded,
     buy: buy,
     restore: function () { return (IAP ? IAP.restorePurchases().catch(function () {}) : Promise.resolve()).then(checkPremium); },
