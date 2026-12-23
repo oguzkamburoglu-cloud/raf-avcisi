@@ -1,0 +1,8 @@
+Event Name,Property Name,Property Type
+levelEnd,won,BOOL
+levelEnd,points,INT64
+levelEnd,stars,INT64
+levelEnd,triples,INT64
+levelEnd,bestCombo,INT64
+levelEnd,mode,STRING
+progressUpdate,currentProgress,INT64

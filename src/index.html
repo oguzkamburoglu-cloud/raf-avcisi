@@ -34,6 +34,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;background:var(--surface);box-sizing:border-box}
+/* Play Games Level Up (large screens): on a tablet or an open foldable held upright the game fills the whole width (no side bars); in landscape it stays a centered column */
+@media (min-width:600px) and (orientation:portrait){#app{max-width:none}}
 .pad{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
 
 /* app bar */
@@ -2394,7 +2396,7 @@ function afterClear(si,t){
   el.classList.add("clear");
   squeeze(el);
   el.querySelectorAll(".item").forEach(x=>x.classList.add("pop"));
-  S.combo++;clearTimeout(comboTimer);comboTimer=setTimeout(()=>{S.combo=0;comboHide()},4000);
+  S.combo++;S.mxc=Math.max(S.mxc||0,S.combo);clearTimeout(comboTimer);comboTimer=setTimeout(()=>{S.combo=0;comboHide()},4000);
   if(S.combo>=3)award("combo3");
   if(S.combo===3)track("combo");
   track("clears");stat("clears");statMax("maxCombo",S.combo);{const pc=store.get("prodCount",{});if(!pc[t]&&!S.tut)setTimeout(()=>showToast(PRODUCTS[t][0],T("Albüme eklendi"),PRODUCTS[t][3]),400);pc[t]=(pc[t]||0)+1;store.set("prodCount",pc)}
@@ -2580,6 +2582,7 @@ function winNow(){
   reviewMaybe(stars,notifNow);
   const hd=hardNow(),hardBonus=hd===2?500:hd===1?200:0,firstHard=hd&&store.get("level",1)<=S.level;
   S.score+=timeBonus+hardBonus;
+  gStatEnd(true,stars);
   const replay=S.mode==="level"&&S.level<store.get("level",1);
   let coinGain=S.mode==="daily"?40:S.kind==="bonus"?25:10+stars*5+(hd===2?40:hd===1?20:0);
   if(replay)coinGain=Math.ceil(coinGain/2);
@@ -2677,6 +2680,7 @@ function lose(title,msg){
   floorKill();comboHide();finOff();
   if(S.mode==="level"){const f=store.get("fails",{});f[S.level]=(f[S.level]||0)+1;store.set("fails",f)}
   ev("level_lose",{level:S.level,mode:S.mode,kind:S.kind||""});
+  gStatEnd(false,0);
   S.over=true;clearInterval(timerId);sfx.lose();stat("losses");stat("moves",S.moves);store.set("save",null);buzz(120);
   const wl=S.mode==="level"?wst():0;if(wl){store.set("wst",0);ev("streak_lost",{n:wl})}
   const miss=S.list.filter(x=>!x.done).slice(0,10).map(x=>PRODUCTS[x.t][0]).join(" ");
@@ -3967,6 +3971,11 @@ function achList(){
   if(Object.keys(store.get("albumClaim",{})).length)out.push("album");
   const lg=store.get("lg",null);if(lg&&lg.t>=2)out.push("gold");
   return out}
+/* Play Games Game Stats (Android, Level Up): one "levelEnd" event per finished aisle and the
+   furthest aisle as "progressUpdate"; schema in store/play-games/game-stats/ (Play Console). */
+function gStatEnd(won,stars){try{const G=window.RAF_GAMES;if(!G||!G.stat||!G.ready())return;
+  G.stat("levelEnd",{won:!!won,points:Math.max(0,Math.round(S.score-(S.startScore||0))),stars:stars|0,triples:S.clears|0,bestCombo:S.mxc|0,mode:S.mode==="level"?(S.kind||"normal"):String(S.mode||"")},!(won&&S.mode==="level"));
+  if(won&&S.mode==="level")G.stat("progressUpdate",{currentProgress:Math.max(store.get("level",1)-1,S.level)},true)}catch(e){}}
 function achSync(){try{const G=window.RAF_GAMES;if(G&&G.unlock&&G.ready())achList().forEach(k=>G.unlock(k))}catch(e){}}
 window.rafAchSync=()=>setTimeout(achSync,0);
 function openBoard(){

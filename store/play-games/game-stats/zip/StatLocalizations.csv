@@ -1,0 +1,49 @@
+Stat Id,Stat Display Name,Locale,Localized Stat Display Name,Localized Stat Description
+aisles_cleared,Aisles cleared,tr,Temizlenen reyon,Temizlediğin reyon sayısı.
+aisles_cleared,Aisles cleared,de,Geräumte Gänge,"Anzahl der Gänge, die du geräumt hast."
+aisles_cleared,Aisles cleared,es,Pasillos completados,Número de pasillos que has completado.
+aisles_cleared,Aisles cleared,fr,Rayons vidés,Nombre de rayons que tu as vidés.
+aisles_cleared,Aisles cleared,pt-BR,Corredores concluídos,Número de corredores que você concluiu.
+aisles_cleared,Aisles cleared,ru,Пройдено рядов,Сколько рядов ты прошёл.
+points_scored,Points scored,tr,Toplanan puan,Raflarda topladığın toplam puan.
+points_scored,Points scored,de,Erzielte Punkte,Gesamtpunkte in den Regalen.
+points_scored,Points scored,es,Puntos conseguidos,Puntos totales conseguidos en las estanterías.
+points_scored,Points scored,fr,Points marqués,Total des points marqués dans les rayons.
+points_scored,Points scored,pt-BR,Pontos marcados,Total de pontos marcados nas prateleiras.
+points_scored,Points scored,ru,Набрано очков,"Всего очков, набранных на полках."
+triples_matched,Triples matched,tr,Eşlenen üçlü,Eşlediğin aynı üç ürün grubu sayısı.
+triples_matched,Triples matched,de,Gefundene Dreier,Gruppen aus drei gleichen Produkten.
+triples_matched,Triples matched,es,Tríos emparejados,Grupos de tres productos iguales emparejados.
+triples_matched,Triples matched,fr,Trios assemblés,Groupes de trois produits identiques assemblés.
+triples_matched,Triples matched,pt-BR,Trios combinados,Grupos de três produtos iguais combinados.
+triples_matched,Triples matched,ru,Собрано троек,Группы из трёх одинаковых товаров.
+best_combo,Best combo,tr,En iyi kombo,Art arda en uzun eşleşme zincirin.
+best_combo,Best combo,de,Beste Kombo,Deine längste Serie von Treffern am Stück.
+best_combo,Best combo,es,Mejor combo,Tu cadena más larga de parejas seguidas.
+best_combo,Best combo,fr,Meilleur combo,Ta plus longue série d’associations d’affilée.
+best_combo,Best combo,pt-BR,Melhor combo,Sua maior sequência de combinações seguidas.
+best_combo,Best combo,ru,Лучшее комбо,Самая длинная серия совпадений подряд.
+stars_earned,Stars earned,tr,Kazanılan yıldız,Reyon temizleyerek kazandığın yıldızlar.
+stars_earned,Stars earned,de,Verdiente Sterne,Sterne für geräumte Gänge.
+stars_earned,Stars earned,es,Estrellas ganadas,Estrellas ganadas al completar pasillos.
+stars_earned,Stars earned,fr,Étoiles gagnées,Étoiles gagnées en vidant des rayons.
+stars_earned,Stars earned,pt-BR,Estrelas ganhas,Estrelas ganhas ao concluir corredores.
+stars_earned,Stars earned,ru,Получено звёзд,Звёзды за пройденные ряды.
+best_aisle_score,Best aisle score,tr,En iyi reyon puanı,Tek bir reyondaki en yüksek puanın.
+best_aisle_score,Best aisle score,de,Bester Gang,Höchste Punktzahl in einem einzelnen Gang.
+best_aisle_score,Best aisle score,es,Mejor pasillo,Puntuación más alta en un solo pasillo.
+best_aisle_score,Best aisle score,fr,Meilleur rayon,Meilleur score dans un seul rayon.
+best_aisle_score,Best aisle score,pt-BR,Melhor corredor,Maior pontuação em um único corredor.
+best_aisle_score,Best aisle score,ru,Лучший ряд,Лучший счёт в одном ряду.
+daily_lists,Daily lists played,tr,Oynanan günün listesi,Oynadığın günlük alışveriş listesi sayısı.
+daily_lists,Daily lists played,de,Tageslisten gespielt,Gespielte tägliche Einkaufslisten.
+daily_lists,Daily lists played,es,Listas del día jugadas,Listas de compras diarias jugadas.
+daily_lists,Daily lists played,fr,Listes du jour jouées,Listes de courses du jour jouées.
+daily_lists,Daily lists played,pt-BR,Listas do dia jogadas,Listas de compras diárias jogadas.
+daily_lists,Daily lists played,ru,Списков дня сыграно,Сыгранные ежедневные списки покупок.
+furthest_aisle,Aisle,tr,Reyon,Temizlediğin en ileri reyon.
+furthest_aisle,Aisle,de,Gang,Weitester geräumter Gang.
+furthest_aisle,Aisle,es,Pasillo,Pasillo más lejano completado.
+furthest_aisle,Aisle,fr,Rayon,Rayon le plus loin vidé.
+furthest_aisle,Aisle,pt-BR,Corredor,Corredor mais distante concluído.
+furthest_aisle,Aisle,ru,Ряд,Самый дальний пройденный ряд.
