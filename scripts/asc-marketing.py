@@ -422,7 +422,37 @@ def paketler():
             rel = {k: (v.get("data") or {}).get("id") for k, v in it.get("relationships", {}).items() if isinstance(v, dict) and v.get("data")}
             print("   öğe", it["id"], it["attributes"].get("state"), rel)
 
+def testi_cek():
+    """Apple allows 2 submissions in flight per platform. Cancel the product page test's own
+    submission (only one that holds nothing but an experiment), then send the app version's submission.
+    The test is sent again once a slot is free (pazarlama-deney)."""
+    import time, base64
+    vsub = None
+    for s_ in A.get_all(f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=50"):
+        st = s_["attributes"].get("state")
+        its = A.api("GET", f"/v1/reviewSubmissions/{s_['id']}/items?limit=50").get("data", []) if st in ("READY_FOR_REVIEW", "WAITING_FOR_REVIEW") else []
+        kinds = set()
+        for it in its:
+            try: kinds.add(base64.b64decode(it["id"] + "==").decode().split("|")[1])
+            except Exception: kinds.add("?")
+        if st == "READY_FOR_REVIEW" and kinds == {"6"}: vsub = s_
+        if st == "WAITING_FOR_REVIEW" and kinds == {"4"}:
+            A.api("PATCH", f"/v1/reviewSubmissions/{s_['id']}", {"data": {"type": "reviewSubmissions", "id": s_["id"], "attributes": {"canceled": True}}})
+            print("sayfa testi paketi geri çekildi", s_["id"])
+            for _ in range(40):
+                st2 = A.api("GET", f"/v1/reviewSubmissions/{s_['id']}")["data"]["attributes"].get("state")
+                if st2 not in ("CANCELING", "WAITING_FOR_REVIEW"): break
+                time.sleep(15)
+            print("  durumu", st2)
+    if not vsub: raise SystemExit("sürüm paketi yok")
+    try:
+        r = A.api("PATCH", f"/v1/reviewSubmissions/{vsub['id']}", {"data": {"type": "reviewSubmissions", "id": vsub["id"], "attributes": {"submitted": True}}}, soft=True)
+        print("GÖNDERİLDİ", vsub["id"], r["data"]["attributes"].get("state"))
+    except A.ApiError as e:
+        print("::warning::gönderilemedi", e.code, e.msg[:1500]); raise SystemExit(1)
+
 if cmd == "durum": durum()
+elif cmd == "testi_cek": testi_cek()
 elif cmd == "paketler": paketler()
 elif cmd == "birlestir": birlestir()
 elif cmd == "etkinlik": etkinlik()
