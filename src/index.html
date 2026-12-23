@@ -1555,6 +1555,56 @@ body:has(.lkc) .fx{z-index:350}
 .pkb::after{content:"";position:absolute;left:12px;bottom:-6px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes pkb{0%{transform:translate(-20%,10px) scale(.4);opacity:0}20%{transform:translate(-20%,-6px) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translate(-20%,-40px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pk .pkbody{animation:none!important}}
+/* v53: Picky tüyo */
+.tipring{position:fixed;z-index:39;pointer-events:none;border-radius:50%;border:4px solid #FFC400;box-shadow:0 0 14px #FFC400,inset 0 0 10px rgba(255,196,0,.6);animation:tipring .85s ease-out 4 forwards}
+@keyframes tipring{0%{transform:scale(.7);opacity:0}30%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+/* v53: Picky stage on the home screen */
+.pkstage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:background .4s,opacity .45s}
+.pkstage.dim{background:rgba(10,40,22,.55)}
+.pkstage:not(.dim){pointer-events:none}
+.pkstage.bye{opacity:0;background:transparent}
+.pkwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pk.pkbig{position:relative;left:auto;bottom:auto;transform:none;width:132px;height:144px;animation:pkin .9s cubic-bezier(.3,.7,.4,1) both}
+.pk.pkbig.hop .pkbody{animation:pkhop .5s ease-out}
+.pk.pkbig.out{animation:pkout .5s ease-in forwards}
+@keyframes pkin{0%{transform:translate(-38vw,50vh) scale(.35);opacity:0}15%{opacity:1}45%{transform:translate(-14vw,-14vh) scale(.8) rotate(-12deg)}72%{transform:translate(0,0) scale(1.12,.88)}86%{transform:translate(0,-10px) scale(.96,1.05)}100%{transform:none}}
+@keyframes pkout{0%{transform:none}35%{transform:translateY(-24px) scale(1.05)}100%{transform:translate(-38vw,55vh) scale(.3);opacity:0}}
+.pksb{position:relative;background:#fff;border-radius:24px;padding:12px 18px;box-shadow:0 8px 22px rgba(0,0,0,.25);font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;min-width:90px;text-align:center;max-width:86vw}
+.pksb::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-11px;border:11px solid transparent;border-top-color:#fff;border-bottom:0}
+.pksb.pop{animation:pksbpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pksbpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.pksb .big{font-size:54px;display:inline-block;animation:pkwave .5s ease-in-out 3;transform-origin:70% 80%}
+@keyframes pkwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+.pksb .row{display:flex;align-items:center;gap:4px;font-size:40px;line-height:1.1}
+.pksb .row b{font-weight:400;display:inline-block}
+.pksb .ar{font-size:26px;color:#1F9D55;font-family:system-ui,sans-serif;font-weight:800;margin:0 4px}
+.pksb .mt:nth-child(1){animation:pkmt1 1.1s ease-in-out .3s both}.pksb .mt:nth-child(3){animation:pkmt3 1.1s ease-in-out .3s both}.pksb .mt:nth-child(2){animation:pkmt2 1.1s ease-in-out .3s both}
+@keyframes pkmt1{0%{transform:none}60%{transform:translateX(26px)}100%{transform:translateX(26px) scale(.2);opacity:0}}
+@keyframes pkmt3{0%{transform:none}60%{transform:translateX(-26px)}100%{transform:translateX(-26px) scale(.2);opacity:0}}
+@keyframes pkmt2{0%,60%{transform:none}80%{transform:scale(1.35)}100%{transform:none}}
+.pksb .sp{animation:pksp .6s ease-out 1.1s both}
+@keyframes pksp{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.35)}100%{transform:none;opacity:1}}
+.pksb .st{animation:pksp .45s ease-out both}.pksb .st:nth-of-type(3){animation-delay:.35s}.pksb .st:nth-of-type(4){animation-delay:.7s}.pksb .st:nth-of-type(5){animation-delay:1.05s}
+.pksb .pt{animation:pkpt .6s ease-in-out infinite}
+@keyframes pkpt{0%,100%{transform:none}50%{transform:translateY(8px)}}
+.pkdots{display:flex;gap:7px}.pkdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}.pkdots i.on{background:#fff}
+.pkpl{display:flex;align-items:center;gap:10px;text-decoration:none;color:#14532D;font:800 17px/1.25 system-ui,-apple-system,sans-serif;background:#E8F7EE;border-radius:18px;padding:12px 14px;margin:6px 0 2px;box-shadow:inset 0 0 0 2px #1F9D55;text-align:left}
+.pkpl svg{width:40px;height:40px;flex:none}.pkpl b{font-size:22px;color:#1F9D55}
+.pkx{position:absolute;top:-12px;right:-12px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:16px;color:#555}
+/* v53: Picky in the market */
+.pk.mkpk{left:6px;bottom:6px;transform:none;width:44px;height:48px;z-index:4}
+.mkpkb{position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:1px 6px;font-size:20px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.2);animation:mkpkb 1.2s ease-in-out infinite;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
+@keyframes mkpkb{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+@media (prefers-reduced-motion:reduce){.pk.pkbig{animation:none}.pksb *{animation:none!important}}
+.item.tipsrc,.bslot.tipsrc,.slot.tipsrc{animation:tipglow .7s ease-in-out 5;position:relative;z-index:2}
+@keyframes tipglow{0%,100%{transform:none;filter:drop-shadow(0 0 0 rgba(255,200,0,0))}50%{transform:translateY(-6px) scale(1.14);filter:drop-shadow(0 0 9px #ffc400) drop-shadow(0 0 3px #fff)}}
+.tiphand{position:fixed;left:0;top:0;z-index:40;font-size:34px;line-height:1;pointer-events:none;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:tiphand 1.7s ease-in-out 2 forwards}
+@keyframes tiphand{0%{transform:translate(var(--x1),var(--y1)) scale(1.2);opacity:0}
+  10%{transform:translate(var(--x1),var(--y1)) scale(1);opacity:1}18%{transform:translate(var(--x1),var(--y1)) scale(.82)}26%{transform:translate(var(--x1),var(--y1)) scale(1)}
+  70%{transform:translate(var(--x2),var(--y2)) scale(1);opacity:1}78%{transform:translate(var(--x2),var(--y2)) scale(.82)}88%{transform:translate(var(--x2),var(--y2)) scale(1);opacity:1}
+  100%{transform:translate(var(--x2),var(--y2)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tiphand{animation-duration:2.6s}}
 @media (max-width:350px){.pk{width:38px;height:42px;left:0}}
 
 /* v50 living market */
@@ -1881,7 +1931,7 @@ const sfx={
 // The app opens the game with #pickylist (bonus) or #pl-domates-kiyma-kahve (bonus + that list).
 // When the game is self-hosted, ?from=pickylist&list=domates,kiyma also works.
 const PLAY_URL="https://play.google.com/store/apps/details?id=com.listeal.app";
-const APPSTORE_URL=""; // fill in when known
+const APPSTORE_URL="https://apps.apple.com/app/id6805133674"; // PickyList: Grocery List (com.listeal.app)
 // Store link appended to a shared result. Only the App Store listing is live, so Android builds add no link yet.
 function shareLink(){const pf=window.RAF_NATIVE?RAF_NATIVE.platform:"";return pf==="android"?"":"\nhttps://apps.apple.com/app/id6832235609?ct=paylasim&mt=8"}
 function appUrl(){const pf=window.RAF_NATIVE?RAF_NATIVE.platform:"";const ios=pf==="ios"||(!pf&&/iPhone|iPad|iPod/.test(navigator.userAgent));return (ios&&APPSTORE_URL)?APPSTORE_URL:PLAY_URL}
@@ -3322,21 +3372,52 @@ function listHop(){
   el.classList.add("hop");el.addEventListener("animationend",()=>el.classList.remove("hop"),{once:true});
   if(S.mode==="level"&&S.level>=2&&!store.get("tip_hop",false)){store.set("tip_hop",true);coach(T("Zıplayan ürünler listende: önce onları topla!"),3800)}
 }
-/* ---------- v17: no random hopping. A product only moves when it is a real hint: ----------
-   after the player pauses, the suggested product wiggles and the shelf it should go to flashes. */
-setInterval(()=>{
-  if(!S||S.over||S.paused||!S.mode||!$("ovStart").hidden||S.tut||S.sel||S.rushT>0)return;
-  const l=S.mode==="daily"?8:S.level,wait=(l<=5?7:l<=15?10:14)+(hardNow()?4:0);
-  if(Date.now()-(S.lastAct||0)<wait*1000){
-    // products that are on your list hop now and then, so the board tells you what to look for
-    listHop._n=(listHop._n||0)+1;if(listHop._n%3===0)listHop();return}
-  S.lastAct=Date.now();const m=hintMove();if(!m)return;
+/* ---------- v53: Picky tüyo. When the player is stuck (sits still, or keeps tapping without clearing anything),
+   Picky lights a 💡 and a hand shows the next move: the product glows, the hand carries it to the shelf that flashes.
+   Tapping Picky during play also asks for a tip (at most every 12 s). ---------- */
+var TIP={s:null,at:0,sig:"",prog:0,el:null,tm:0,n:0};
+function tipWait(){const l=S.mode==="daily"?8:S.level,h=hardNow()?2:0;return {idle:(l<=5?5:l<=15?6:8)+h,prog:(l<=5?15:l<=15?18:22)+h*2,again:(l<=5?6:8)+h}}
+function tipClear(){clearTimeout(TIP.tm);if(TIP.el){TIP.el.remove();TIP.el=null}document.querySelectorAll(".tipsrc").forEach(e=>e.classList.remove("tipsrc"))}
+function tipShow(byTap){
+  if(!S||S.over||!S.mode)return false;
+  const m=hintMove();if(!m){if(byTap){pkSay("sad",1400);pkBubble("🤷")}return false}
+  tipClear();TIP.at=Date.now();TIP.n++;
   const b=$("board");let el=null;
-  if(m.from[0]==="b")el=$("bslots").children[m.from[1]];else{const sh=b.children[m.from[0]],sl=sh&&sh.querySelectorAll(".slot")[m.from[1]];el=sl&&sl.querySelector(".item")}
-  if(el){el.classList.remove("nudge");void el.offsetWidth;el.classList.add("nudge");el.addEventListener("animationend",()=>el.classList.remove("nudge"),{once:true})}
-  if(m.to==="b"){const bk=$("basket");bk.classList.add("ready");setTimeout(()=>bk.classList.remove("ready"),2400)}
-  else{const t=b.children[m.to];if(t){t.classList.add("hintto");setTimeout(()=>t.classList.remove("hintto"),2600)}}
-  if(!store.get("tip_idle",false)){store.set("tip_idle",true);coach(T("Takıldın mı? Sallanan ürün sana önerilen hamle: onu yanıp sönen rafa taşı."),4600)}
+  if(m.from[0]==="b")el=$("bslots").children[m.from[1]];else{const sh=b.children[m.from[0]],sl=sh&&sh.querySelectorAll(".slot")[m.from[1]];el=sl&&(sl.querySelector(".item")||sl)}
+  const to=m.to==="b"?$("basket"):b.children[m.to];if(!el||!to)return false;
+  // bring both ends into view on boards that scroll
+  try{const sr=el.getBoundingClientRect(),br=b.getBoundingClientRect();if(m.from[0]!=="b"&&(sr.top<br.top||sr.bottom>br.bottom))el.scrollIntoView({block:"center"})}catch(e){}
+  el.classList.add("tipsrc");
+  if(m.to==="b"){to.classList.add("ready");setTimeout(()=>to.classList.remove("ready"),3400)}
+  else{to.classList.remove("hintto");void to.offsetWidth;to.classList.add("hintto");setTimeout(()=>to.classList.remove("hintto"),3400)}
+  let dst=to;if(m.to!=="b"){const free=[...to.querySelectorAll(".slot")].find(x=>!x.querySelector(".item"));if(free)dst=free}
+  const r1=el.getBoundingClientRect(),r2=dst.getBoundingClientRect();
+  const h=document.createElement("div");h.className="tiphand";h.textContent="👆";
+  h.style.setProperty("--x1",(r1.left+r1.width/2-14)+"px");h.style.setProperty("--y1",(r1.top+r1.height*.55)+"px");
+  h.style.setProperty("--x2",(r2.left+r2.width/2-14)+"px");h.style.setProperty("--y2",(r2.top+r2.height*.55)+"px");
+  const rg=document.createElement("div");rg.className="tipring";const rs=Math.max(r1.width,r1.height)*1.25;
+  rg.style.cssText=`left:${r1.left+r1.width/2-rs/2}px;top:${r1.top+r1.height/2-rs/2}px;width:${rs}px;height:${rs}px`;
+  const box=document.createElement("div");box.appendChild(rg);box.appendChild(h);
+  document.body.appendChild(box);TIP.el=box;TIP.tm=setTimeout(tipClear,3600);
+  pkSay("wow",2400);pkBubble("💡");tone(988,.06,"triangle",.06);tone(1319,.09,"triangle",.06,.07);
+  ev("picky_tip",{tap:byTap?1:0,level:S.level||0});
+  if(!byTap&&!store.get("tip_idle",false)){store.set("tip_idle",true);coach(T("Takıldın mı? Sallanan ürün sana önerilen hamle: onu yanıp sönen rafa taşı."),4600)}
+  return true;
+}
+function tipActive(){return !!S&&!S.over&&!S.paused&&!!S.mode&&$("ovStart").hidden&&!S.tut&&!(S.rushT>0)}
+setInterval(()=>{
+  if(!S)return;const now=Date.now();
+  if(TIP.s!==S){TIP.s=S;TIP.prog=now;TIP.at=0;TIP.sig="";tipClear()}
+  const sig=(S.clears||0)+"/"+(S.list?S.list.filter(x=>x.done).length:0);
+  if(sig!==TIP.sig){TIP.sig=sig;TIP.prog=now}
+  if(TIP.el&&(S.lastAct||0)>TIP.at)tipClear();
+  if(!tipActive()||document.hidden){TIP.prog=Math.max(TIP.prog,now-1000*5);return}
+  const w=tipWait(),idle=now-(S.lastAct||0),np=now-TIP.prog,since=now-TIP.at;
+  const stuck=idle>=w.idle*1000||np>=w.prog*1000;
+  if(!stuck||since<w.again*1000){
+    // products that are on your list hop now and then, so the board tells you what to look for
+    if(!stuck){listHop._n=(listHop._n||0)+1;if(listHop._n%3===0)listHop()}return}
+  tipShow(false);
 },1000);
 $("rushM").onclick=()=>{if(S&&!S.over)coach(T("🛍️ Raf temizledikçe yukarıdaki çanta dolar. Dolunca Kapış Kapış başlar: 8 saniye saat durur, puanlar 2x!"),4200)};
 
@@ -3435,7 +3516,7 @@ function showStart(){
   $("dailyInfo").innerHTML=(r?T("Bugünkü en iyi: {x}",{x:T("{n} puan",{n:r.score})})+" · "+"★".repeat(r.stars):T("Herkese aynı liste, her gün yenisi"))+(sk.n>1?` · <span class="streak">🔥 ${T("{n} gün",{n:sk.n})}</span>`:"");
   const mt=missionsToday();$("misCount").textContent=mt.ids.filter(id=>mt.done[id]).length+"/"+mt.ids.length;
   $("wheelBang").hidden=!wheelReady();walletRefresh();evtRefresh();ckRefresh();hmRefresh();lgRefresh();lifeRefresh();homeLayout();vrRefresh();
-  $("ovStart").hidden=false;
+  $("ovStart").hidden=false;pkHome();
 }
 // v20: build your own market with the stars you earn. Six corners, five pieces each; each corner opens after the one before.
 const MKT=[
@@ -3569,7 +3650,7 @@ function mk2Open(popAt){
     else if(k>=5&&lv<3){const uc=mk2UpCost(si,lv);h+=`<button class="btn" id="mk2up" ${coins()<uc?"disabled":""}>${T("Yükselt")} ${"★".repeat(lv+1)} · 🪙 ${uc}</button>`}
     h+=`</div>`}
   if(!nx)h+=`<p class="msign">🏆 ${T("Marketin tamam!")}</p>`;
-  h+="</div>";card.innerHTML=h;$("ovMkt").hidden=false;
+  h+="</div>";card.innerHTML=h;$("ovMkt").hidden=false;mkPkMount();
   $("mktClose").onclick=()=>{mk2Stop();$("ovMkt").hidden=true;showStart()};
   card.querySelectorAll(".mtabs button").forEach(b=>b.onclick=()=>{mk2Stop();openMarket(b.dataset.t)});
   card.querySelectorAll(".mk2b").forEach(b=>b.onclick=()=>{MK2SEL=+b.dataset.si;mk2Open()});
@@ -5073,9 +5154,81 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   window.addEventListener("resize",()=>{if(DRON&&DR&&!DR.over)drLayout()});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&DRON&&DR&&!DR.over&&DR.started&&!DR.paused)drPauseCard()});
 
+
+  // ---------- v53: Picky on the home screen (hops in and shows the game), PickyList once, market helper ----------
+  function pkSvg(){const p=document.getElementById("pk");return p?p.innerHTML:""}
+  var PKS=null,PK_SESSION=false;
+  function pkStageClose(){if(!PKS)return;const st=PKS;PKS=null;clearTimeout(st.tm);const b=st.el.querySelector(".pkbig");if(b)b.classList.add("out");st.el.classList.add("bye");setTimeout(()=>st.el.remove(),520)}
+  function pkStage(slides,opt){
+    opt=opt||{};if(PKS)pkStageClose();
+    const el=document.createElement("div");el.className="pkstage"+(opt.dim?" dim":"");
+    el.innerHTML=`<div class="pkwrap"><div class="pksb" hidden></div><div class="pk pkbig" data-m="happy">${pkSvg()}</div></div>${slides.length>1?'<div class="pkdots">'+slides.map(()=>"<i></i>").join("")+"</div>":""}`;
+    document.body.appendChild(el);const st={el,i:-1,tm:0};PKS=st;
+    const sb=el.querySelector(".pksb"),pk=el.querySelector(".pkbig");
+    const show=i=>{if(PKS!==st)return;if(i>=slides.length){if(opt.done)opt.done();pkStageClose();return}
+      st.i=i;const sl=slides[i];sb.hidden=false;sb.innerHTML=sl.h;sb.classList.remove("pop");void sb.offsetWidth;sb.classList.add("pop");
+      pk.dataset.m=sl.m||"happy";pk.classList.remove("hop");void pk.offsetWidth;pk.classList.add("hop");
+      el.querySelectorAll(".pkdots i").forEach((d,k)=>d.classList.toggle("on",k===i));
+      tone(660+i*110,.06,"triangle",.05);if(sl.on)sl.on(sb);
+      clearTimeout(st.tm);if(sl.ms)st.tm=setTimeout(()=>show(i+1),sl.ms)};
+    st.next=()=>show(st.i+1);
+    el.addEventListener("pointerdown",e=>{if(e.target.closest("a,button"))return;e.preventDefault();if(st.i>=0)st.next()});
+    setTimeout(()=>show(0),opt.wait||650);
+    return st;
+  }
+  function pkIntro(){
+    ev("picky_intro",{});
+    pkStage([
+      {h:'<span class="big">👋</span>',m:"cheer",ms:1700},
+      {h:'<span class="row"><b class="mt">🍎</b><b class="mt">🍎</b><b class="mt">🍎</b><span class="ar">➜</span><b class="sp">✨</b></span>',m:"happy",ms:2400},
+      {h:'<span class="row"><b>📝</b><span class="ar">➜</span><b class="st">⭐</b><b class="st">⭐</b><b class="st">⭐</b></span>',m:"cheer",ms:2200},
+      {h:'<span class="row"><b>⭐</b><span class="ar">➜</span><b>🏪</b><b class="sp">💰</b></span>',m:"wow",ms:2200},
+      {h:'<span class="row"><b class="sp">💡</b><b class="pt">👇</b></span>',m:"happy",ms:2200}
+    ],{dim:true,done:()=>store.set("pkIntro",1)});
+    store.set("pkIntro",1);
+  }
+  function pkPickyList(){
+    store.set("pkPL",1);ev("picky_pl",{});
+    const st=pkStage([{h:`<a class="pkpl" href="${appUrl()}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#logo"/></svg><span>${T("PickyList'le listeni yap, puanı kap!")}</span><b>↗</b></a><button class="pkx" aria-label="${T("Kapat")}">✕</button>`,m:"cheer",ms:0,
+      on:sb=>{sb.querySelector(".pkpl").addEventListener("click",()=>{ev("picky_pl_open",{});setTimeout(pkStageClose,300)});sb.querySelector(".pkx").onclick=()=>pkStageClose()}}],{dim:true});
+  }
+  function pkHello(){store.set("pkHi",dayKey());pkStage([{h:'<span class="big">👋</span>',m:"cheer",ms:1500}],{wait:500})}
+  function pkHome(){
+    if(PK_SESSION)return;
+    let n=0;const tryIt=()=>{
+      if(PK_SESSION||PKS)return;
+      const it=document.getElementById("intro"),busy=$("ovStart").hidden||(it&&!it.hidden)||document.hidden||[...document.querySelectorAll(".ov")].some(o=>o.id!=="ovStart"&&!o.hidden);
+      if(busy){if(++n<40&&!$("ovStart").hidden||it&&!it.hidden)setTimeout(tryIt,800);return}
+      PK_SESSION=true;
+      if(!store.get("pkIntro",0))pkIntro();
+      else if(!store.get("pkPL",0)&&store.get("level",1)>=4&&!LINK.from)pkPickyList();
+      else if(store.get("pkHi","")!==dayKey())pkHello();
+    };setTimeout(tryIt,1400);
+  }
+  // market: Picky runs the shop. His bubble shows the most useful job; tapping him does it.
+  function mkPkTask(){
+    try{
+      if(Math.floor(mk2Cash())>=1)return {e:"💰",go:()=>mk2Collect(1)};
+      const o=mk2Ord().findIndex(x=>mk2Prog(x)>=x.n);if(o>=0)return {e:"🛍️",go:()=>mk2Deliver(o)};
+      const nx=mktNext();if(nx&&starsFree()>=mktCost(nx[0],nx[1]))return {e:"🔨",go:()=>{MK2SEL=nx[0];mk2Open();const b=$("mktBuild");if(b&&!b.disabled)b.click()}};
+      for(let si=0;si<MKT.length;si++){const lv=mk2Lv(si);if(mk2Pc(si)>=5&&lv<3&&coins()>=mk2UpCost(si,lv))return {e:"⬆️",go:()=>{MK2SEL=si;mk2Open();const b=$("mk2up");if(b&&!b.disabled)b.click()}}}
+    }catch(e){}
+    return {e:"▶️",go:()=>{const c=$("mktClose");if(c)c.click();setTimeout(()=>{const p=$("play");if(p&&!$("ovStart").hidden)p.click()},250)}};
+  }
+  function mkPkMount(){
+    const sc=$("mk2");if(!sc||sc.querySelector(".mkpk"))return;
+    const t=mkPkTask(),b=document.createElement("button");b.className="pk mkpk";b.dataset.m=t.e==="▶️"?"idle":"happy";b.setAttribute("aria-label","Picky");
+    b.innerHTML=pkSvg()+`<span class="mkpkb">${t.e}</span>`;
+    b.addEventListener("click",e=>{e.stopPropagation();b.dataset.m="cheer";tone(880,.07,"triangle",.07);buzz(10);ev("picky_market",{a:t.e});t.go()});
+    sc.appendChild(b);
+  }
   // ---------- C6: Picky ----------
   var PK_EM=["👍","😍","😂","😮","🔥","👏"],PK_I=0,PK_TM=0;
   function pkBase(){return S&&S.mode&&!S.over&&!S.relax&&S.kind!=="moves"&&S.time>0&&S.time<=10?"worry":"idle"}
+  function pkBubble(em){
+    const p=document.getElementById("pk");if(!p)return;const r=p.getBoundingClientRect(),b=document.createElement("span");b.className="pkb";b.textContent=em;
+    b.style.left=(r.left+r.width*.35)+"px";b.style.top=(r.top-34)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1350);
+  }
   function pkSay(m,ms){
     const p=document.getElementById("pk");if(!p)return;clearTimeout(PK_TM);
     p.dataset.m=m;p.classList.remove("hop");
@@ -5084,8 +5237,8 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   (function(){
     const p=document.getElementById("pk");if(!p)return;
     p.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
-      const em=PK_EM[PK_I++%PK_EM.length],r=p.getBoundingClientRect(),b=document.createElement("span");b.className="pkb";b.textContent=em;
-      b.style.left=(r.left+r.width*.35)+"px";b.style.top=(r.top-34)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1350);
+      if(tipActive()&&Date.now()-TIP.at>12000){if(tipShow(true))return}
+      pkBubble(PK_EM[PK_I++%PK_EM.length]);
       pkSay("happy",1200);void p.offsetWidth;tone(880+(PK_I%4)*110,.07,"triangle",.07);buzz(10);ev("picky_emote",{});
     });
     setInterval(()=>{const q=document.getElementById("pk");if(!q||q.dataset.m!=="idle"||document.hidden)return;q.classList.add("blink");setTimeout(()=>q.classList.remove("blink"),170)},3300);
@@ -5095,6 +5248,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   try{const evq=new URLSearchParams(location.search).get("etkinlik");
     if(evq==="lig"&&lgOn())setTimeout(openLg,2200);
     else if(evq==="zafer"&&window.RAF_V47&&store.get("level",1)>=6)setTimeout(()=>window.RAF_V47.openVr(),2200);}catch(e){}
+  window.RAF_V53={pkIntro,pkPickyList,pkHello,pkHome,mkPkTask,pkStageClose,tipShow,tipClear,hintMove,tip:()=>TIP,st:()=>S,newGame,setIdle:ms=>{S.lastAct=Date.now()-ms}};
   window.RAF_V48={lgState,lgList,lgRank,lgAdd,lgRefresh,openLg,lgWeek,lgCC,drStart,drMile,drState:()=>DR,drEnd,drTap,pkSay,setLg:g=>store.set("lg",g)};
 })();
 </script>
