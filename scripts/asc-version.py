@@ -20,18 +20,18 @@ def api(method, path, body=None, soft=False):
         raise SystemExit(f"::error::{method} {path} → {e.code}\n{msg[:3000]}")
 
 NEW = {
- "tr": "• Kod kullan: App Store hediye kodlarını dükkândan kullan\n• App Store sayfasındaki paketler artık doğrudan oyunda\n• Etkinlik kartları Zafer Yolu ve Haftalık Lig'i doğrudan açar\n• Hata düzeltmeleri ve iyileştirmeler",
- "en": "• Redeem code: use App Store gift codes right from the shop\n• Packs from the App Store page now go straight into the game\n• Event cards open Victory Road and the Weekly League directly\n• Bug fixes and improvements",
- "de": "• Code einlösen: App-Store-Geschenkcodes direkt im Shop nutzen\n• Pakete von der App-Store-Seite landen jetzt direkt im Spiel\n• Event-Karten öffnen Siegesweg und Wochenliga direkt\n• Fehlerbehebungen und Verbesserungen",
- "es": "• Canjear código: usa códigos regalo de la App Store desde la tienda\n• Los packs de la página de la App Store llegan directo al juego\n• Las tarjetas de eventos abren el Camino de la victoria y la Liga semanal\n• Correcciones y mejoras",
- "fr": "• Utiliser un code : utilise les codes cadeaux App Store depuis la boutique\n• Les packs de la page App Store arrivent directement dans le jeu\n• Les cartes d'événement ouvrent la Route de la victoire et la Ligue de la semaine\n• Corrections et améliorations",
- "pt": "• Resgatar código: use códigos-presente da App Store direto na loja\n• Pacotes da página da App Store agora vão direto para o jogo\n• Os cartões de evento abrem o Caminho da vitória e a Liga semanal\n• Correções e melhorias",
- "ru": "• Активировать код: подарочные коды App Store прямо в магазине игры\n• Наборы со страницы App Store теперь сразу попадают в игру\n• Карточки событий сразу открывают Путь к победе и Недельную лигу\n• Исправления и улучшения",
- "it": "• Riscatta codice: usa i codici regalo dell'App Store dal negozio\n• I pacchetti della pagina App Store arrivano subito nel gioco\n• Le schede evento aprono direttamente Strada della vittoria e Lega settimanale\n• Correzioni e miglioramenti",
- "ja": "• コードを使う：ショップからApp Storeのギフトコードを利用\n• App Storeページのパックがそのままゲームに届きます\n• イベントカードから勝利ロードと週間リーグを直接開けます\n• 不具合の修正と改善",
- "ko": "• 코드 사용: 상점에서 App Store 기프트 코드를 바로 사용\n• App Store 페이지의 패키지가 바로 게임에 들어와요\n• 이벤트 카드에서 승리의 길과 주간 리그를 바로 열어요\n• 버그 수정 및 개선",
- "zh-Hans": "• 兑换代码：在商店中直接使用 App Store 礼品代码\n• App Store 页面上的礼包现在直接进入游戏\n• 活动卡片可直接打开胜利之路和每周联赛\n• 问题修复和改进",
- "zh-Hant": "• 兌換代碼：在商店中直接使用 App Store 禮品代碼\n• App Store 頁面上的禮包現在直接進入遊戲\n• 活動卡片可直接打開勝利之路和每週聯賽\n• 問題修復和改進"
+ "tr": "• Picky takıldığında ipucu veriyor ve marketinde sana yardım ediyor\n• Mutfak bölümleri daha zorlu: daha çok açık dolap, sıradaki dolapları gör, 5 yuvalı sepet\n• Hata düzeltmeleri ve iyileştirmeler",
+ "en": "• Picky gives you tips when you're stuck and helps out in your market\n• Kitchen levels are more challenging: more open cupboards, a peek at the next ones, a 5-slot basket\n• Bug fixes and improvements",
+ "de": "• Picky gibt dir Tipps, wenn du feststeckst, und hilft in deinem Markt\n• Küchenlevel sind kniffliger: mehr offene Schränke, Vorschau auf die nächsten, Korb mit 5 Plätzen\n• Fehlerbehebungen und Verbesserungen",
+ "es": "• Picky te da pistas cuando te atascas y te ayuda en tu súper\n• Los niveles de cocina son más desafiantes: más armarios abiertos, vista de los siguientes y cesta de 5 huecos\n• Correcciones y mejoras",
+ "fr": "• Picky te donne des astuces quand tu bloques et t'aide dans ton magasin\n• Les niveaux cuisine sont plus corsés : plus de placards ouverts, aperçu des suivants, panier à 5 places\n• Corrections et améliorations",
+ "pt": "• Picky dá dicas quando você trava e ajuda no seu mercado\n• As fases de cozinha estão mais desafiadoras: mais armários abertos, prévia dos próximos e cesta de 5 espaços\n• Correções e melhorias",
+ "ru": "• Пики подсказывает, когда вы застряли, и помогает в вашем магазине\n• Уровни кухни стали сложнее: больше открытых шкафов, видны следующие, корзина на 5 мест\n• Исправления и улучшения",
+ "it": "• Picky ti dà suggerimenti quando sei bloccato e ti aiuta nel tuo market\n• I livelli cucina sono più impegnativi: più armadietti aperti, anteprima dei prossimi, cestino da 5 posti\n• Correzioni e miglioramenti",
+ "ja": "• 行き詰まったらPickyがヒントをくれて、お店でも手伝ってくれます\n• キッチンステージがより手ごたえアップ：開いた戸棚が増え、次の戸棚が見え、カゴは5枠に\n• 不具合の修正と改善",
+ "ko": "• 막히면 Picky가 힌트를 주고 마켓에서도 도와줘요\n• 주방 레벨이 더 도전적으로: 열린 찬장 증가, 다음 찬장 미리 보기, 5칸 바구니\n• 버그 수정 및 개선",
+ "zh-Hans": "• 卡关时 Picky 会给你提示，还会在你的超市里帮忙\n• 厨房关卡更有挑战：更多打开的橱柜、可预览接下来的橱柜、5 格篮子\n• 问题修复和改进",
+ "zh-Hant": "• 卡關時 Picky 會給你提示，還會在你的超市裡幫忙\n• 廚房關卡更有挑戰：更多打開的櫥櫃、可預覽接下來的櫥櫃、5 格籃子\n• 問題修復和改進"
 }
 def pick(loc):
     if loc in NEW: return NEW[loc]
