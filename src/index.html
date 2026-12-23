@@ -1791,11 +1791,13 @@ const store={get(k,d){try{const v=localStorage.getItem("raf_"+k);return v==null?
 var ECO=store.get("eco",0);if(!ECO){ECO=(store.get("level",1)>1||store.get("tutDone",false)||store.get("score",0)>0||store.get("coins",0)>0||store.get("bank",null))?1:2;store.set("eco",ECO)}
 var ECO_LV=6,ECO_GIFT=.5,ECO_EARN=.7,ECO_JK={undo:1,hint:0,shuf:0,frz:0,shelf:0,look:1,cut:0};
 function lean(){return ECO===2}
+// v53: joker limits apply to every player (old installs too); coin cuts stay new-installs only. Jokers already in the bank are kept.
+function leanJk(){return true}
 window.RAF_V52={eco:()=>ECO,set:v=>{ECO=v;store.set("eco",v)},gC,gE,gBank:n=>gBank(n),bank:()=>bank(),S:()=>S,store,
   newGame:(l,m)=>newGame(l,m),day:()=>DAY_COIN.slice(),race:()=>RACE_PRIZE.map(x=>x[0]),rate:()=>mk2Rate(),wst:n=>wstGift(n)};
 function gC(n){return lean()?Math.max(5,Math.round(n*ECO_GIFT/5)*5):n}
 function gE(n){return lean()?Math.max(1,Math.round(n*ECO_EARN)):n}
-function gBank(n){if(!lean()){addBank(n);return "+"+n+" ↩️🔍🧲🪄❄️🗄️✂️"}
+function gBank(n){if(!leanJk()){addBank(n);return "+"+n+" ↩️🔍🧲🪄❄️🗄️✂️"}
   const b=bank(),got={};for(let i=0;i<n;i++){const k=pickJk();b[k]=(b[k]||0)+1;got[k]=(got[k]||0)+1}store.set("bank",b);
   return Object.keys(got).map(k=>"+"+got[k]+" "+BOOST[k][0]).join(" ")}
 
@@ -2030,7 +2032,7 @@ function bulbs(){
   el.classList.toggle("all",lit===tot);S.bulbN=lit;
 }
 function wst(){return store.get("wst",0)}
-function wstGift(n){const g=lean()?(n>=10?["hint","frz"]:n>=5?["hint"]:[]):n>=10?["hint","frz","shuf"]:n>=5?["hint","frz"]:n>=3?["hint"]:[];return g.map(k=>k==="frz"&&!jkOn("frz")?"undo":k)}
+function wstGift(n){const g=leanJk()?(n>=10?["hint","frz"]:n>=5?["hint"]:[]):n>=10?["hint","frz","shuf"]:n>=5?["hint","frz"]:n>=3?["hint"]:[];return g.map(k=>k==="frz"&&!jkOn("frz")?"undo":k)}
 function wstNext(n){return n<3?3:n<5?5:n<10?10:0}
 function wstBadge(){const b=$("wsb");if(!b)return;const n=S&&S.mode==="level"?wst():0;b.hidden=!n;b.textContent="🔥"+n;b.classList.toggle("hot",n>=3)}
 // every 5th aisle is a hard one (less time, longer list), every 10th a boss aisle; both pay extra
@@ -2193,7 +2195,7 @@ function newGame(l,mode){
   S={level:l,mode,kind:lv.kind||"",gold:-1,theme:mode==="daily"?THEMES[5]:themeOf(l),shelves:lv.shelves,list:lv.list,time:lv.sp.time,total:lv.sp.time,score:base,startScore:base,
      sel:null,hist:[],undo:3,hint:1,shuf:1,frz:1,shelf:1,look:1,cut:1,lit:false,frzT:0,xsh:0,shN0:lv.shelves.length,combo:0,clears:0,moves:0,over:false,mult:1,fromList:!!forced,
      tut:mode==="level"&&l===1&&!store.get("tutDone",false),basket:[],bcap:3,sale:-1,paused:false,rush:0,rushT:0,lastAct:Date.now()};
-  if(lean()&&!S.tut&&(mode==="level"&&l>=ECO_LV||mode==="daily"&&store.get("level",1)>=ECO_LV))Object.assign(S,ECO_JK);
+  if(leanJk()&&!S.tut&&(mode==="level"&&l>=ECO_LV||mode==="daily"&&store.get("level",1)>=ECO_LV))Object.assign(S,ECO_JK);
   S.belt=lv.belt||null;S.beltN=4;S.exp=null;S.color=mode==="level"?lv.color||null:null;S.big=mode==="level"&&!!lv.sp.big;shapeSet();
   S.relax=mode==="level"&&store.get("relax",false)===true&&!mvl()&&S.kind!=="bonus";
   S.bp=mode==="level"&&!S.relax&&!S.tut&&!forced&&bpOf(l,S.kind);if(S.bp){S.time=S.total=bpCap(lv);S.bpMin=S.time}
@@ -3826,7 +3828,7 @@ function openMarket(tab,popAt){
     openMarket("mkt",[si,k]);walletRefresh();
   };
   card.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{const c=b.dataset.claim,cl=store.get("albumClaim",{});if(cl[c])return;cl[c]=true;store.set("albumClaim",cl);
-    const ac=gC(100);addCoins(ac);const bb=bank();(lean()?["undo","look"]:["undo","look","hint","shuf"]).forEach(k=>bb[k]=(bb[k]||0)+1);store.set("bank",bb);confetti(50);sfx.win();ev("album_claim",{cat:c});achSync();
+    const ac=gC(100);addCoins(ac);const bb=bank();(leanJk()?["undo","look"]:["undo","look","hint","shuf"]).forEach(k=>bb[k]=(bb[k]||0)+1);store.set("bank",bb);confetti(50);sfx.win();ev("album_claim",{cat:c});achSync();
     showToast(CATS[c][1],T("{x} albümü tamam!",{x:CATS[c][0]}),"+"+ac+" 🪙");openMarket("alb");walletRefresh()});
 }
 $("evtBtn").onclick=evtInfo;$("raceBtn").onclick=openRace;
