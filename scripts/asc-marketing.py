@@ -412,7 +412,18 @@ def birlestir():
     except A.ApiError as e:
         print("::warning::gönderilemedi", e.code, e.msg[:1500]); raise SystemExit(1)
 
+def paketler():
+    """Lists the in-flight review submissions and what each one holds."""
+    for s_ in A.get_all(f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=50"):
+        st = s_["attributes"].get("state")
+        if st in ("COMPLETE", "CANCELING"): continue
+        print("paket", s_["id"], st, s_["attributes"].get("submittedDate"))
+        for it in A.api("GET", f"/v1/reviewSubmissions/{s_['id']}/items?limit=50").get("data", []):
+            rel = {k: (v.get("data") or {}).get("id") for k, v in it.get("relationships", {}).items() if isinstance(v, dict) and v.get("data")}
+            print("   öğe", it["id"], it["attributes"].get("state"), rel)
+
 if cmd == "durum": durum()
+elif cmd == "paketler": paketler()
 elif cmd == "birlestir": birlestir()
 elif cmd == "etkinlik": etkinlik()
 elif cmd == "sayfa": sayfa()
