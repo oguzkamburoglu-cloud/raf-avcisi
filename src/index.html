@@ -1310,7 +1310,9 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .hmch{display:flex;align-items:center;gap:4px;background:#fff;border-radius:14px;padding:6px 10px;font:900 18px var(--f-ui);color:#0A4521;box-shadow:0 3px 0 var(--pill)}
 .hmprog{flex:1;position:relative;height:16px;border-radius:9px;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 0 rgba(0,0,0,.06);overflow:hidden}
 .hmprog i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#3CC274,#1F9D55);transition:width .4s}
-.hmq{display:flex;align-items:center;gap:2px;background:#fff;border-radius:12px;padding:5px 8px;font:900 15px var(--f-ui);color:#7A4A12;box-shadow:0 3px 0 var(--pill)}
+.hmq{display:flex;align-items:center;gap:3px;background:#fff;border-radius:12px;padding:5px 8px;font:900 15px var(--f-ui);color:#7A4A12;box-shadow:0 3px 0 var(--pill)}
+.hmnx{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 0 rgba(0,0,0,.14);font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.hmnx.n2{width:24px;height:24px;font-size:14px;opacity:.75}.hmq b{font-size:13px;margin-left:1px}
 .hmwall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
 .hmbox{position:relative;height:clamp(112px,19vh,160px);border-radius:16px 16px 10px 10px;padding:8px 6px 6px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden;
   box-shadow:0 5px 0 rgba(60,40,10,.25),inset 0 0 0 3px rgba(255,255,255,.5)}
@@ -1352,7 +1354,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .hmit.no{animation:hmno .3s}
 @keyframes hmno{25%{transform:translateX(-5px) rotate(-6deg)}75%{transform:translateX(5px) rotate(6deg)}}
 .hmit.top{outline:3px solid #FFD54A;outline-offset:-2px;border-radius:12px}
-.hmtray{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px;border-radius:18px;
+.hmtray{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;border-radius:18px;
   background:repeating-linear-gradient(45deg,#E9C38C 0 6px,#D8AA6A 6px 12px);box-shadow:0 5px 0 #A2723A,inset 0 0 0 3px rgba(255,255,255,.35)}
 .hmts{aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:clamp(20px,6vw,32px);max-height:58px}
 .hmts.land span{animation:hmland .26s .4s both}
@@ -4344,18 +4346,37 @@ function ckLose(){
 
 // v42 (U1-U3, U8): "Mutfağı yerleştir". Home from shopping: spilled bags on the kitchen counter.
 // Only uncovered products can be tapped; each goes to the open cupboard of its PickyList category.
-// No cupboard open for it: the 6-slot basket. Basket full: lost. No clock.
+// No cupboard open for it: the 5-slot basket. Basket full: lost. No clock.
+// v54: from Mutfak 2 there are always more kinds than open cupboards, the next two cupboards show in the corner,
+// and a level is kept only if tapping at random loses while a careful player can win (hmRate).
 const HM_CATS=["meyve","sebze","sut","firin","temel","icecek","et","atistirma","temizlik"];
 const HM_F={sut:"fridge",et:"fridge",icecek:"fridge",sebze:"crate",meyve:"crate",temel:"pantry",atistirma:"pantry",hazir:"pantry",firin:"bread",temizlik:"sink"};
-const HM_TRAY=6,HM_OPEN=3;
+const HM_TRAY=5,HM_OPEN=3,HM_NEXT=2;
 var HM={over:true,paused:true},HMON=false;
 function hmSave(){const v=store.get("hm",null);return v&&v.s?v:{u:1,s:{}}}
 function hmMile(l){return l===5||(l>=10&&l%10===0)}
 function hmRefresh(){const sv=hmSave(),b=$("hmBtn");if(!b)return;b.hidden=sv.u<=1&&store.get("level",1)<=5;
   $("hmSub").textContent=T("Mutfak {n}",{n:sv.u});$("hmBang").hidden=!(sv.u>1&&!sv.s[sv.u]&&!store.get("hmSeen",false))}
 function hmSpec(n){
-  const nc=Math.min(3+Math.floor((n-1)/2),HM_CATS.length);
-  return {nc,need:n===1?3:n<=3?4:n<=6?5:6,boxes:Math.min(nc+Math.floor((n-1)/2),10),cap:n===1?0:n===2?1:n<=5?2:3,p:Math.min(.12+.03*n,.4)};
+  if(n===1)return {nc:3,need:3,boxes:3,cap:0,p:0};
+  const nc=Math.min(3+Math.ceil(n/2),HM_CATS.length);
+  return {nc,need:n<=3?4:n<=6?5:6,boxes:Math.min(nc+1+Math.floor(n/2),12),cap:n===2?2:3,p:Math.min(.25+.03*n,.5)};
+}
+// What share of quick plays win: random taps, and a player who taps what fits (else anything).
+function hmRate(L,K){
+  const W=390,H=420,N=L.items.length,SZ=Math.round(Math.max(42,Math.min(84-N*.6,72,W/5.2,H/4.2)));
+  const its=L.items.map(it=>({...it,px:8+it.x*(W-SZ-16),py:22+it.y*(H-SZ-28)}));
+  its.forEach(it=>{it.above=its.filter(o=>o.z>it.z&&Math.abs(o.px-it.px)<SZ*.6&&Math.abs(o.py-it.py)<SZ*.6).map(o=>o.id)});
+  const r=seeded(4242+N),R=a=>a[Math.floor(r()*a.length)],res={rand:0,fit:0};
+  for(const kind of ["rand","fit"])for(let k=0;k<K;k++){
+    const st={open:L.boxes.slice(0,HM_OPEN).map(b=>({...b,got:[]})),q:L.boxes.slice(HM_OPEN).map(b=>({...b,got:[]})),tray:[]},gone=its.map(()=>false);
+    while(st.open.length<HM_OPEN)st.open.push(null);
+    let left=N,ok=true;
+    while(left){const f=its.filter(i=>!gone[i.id]&&i.above.every(a=>gone[a]));
+      const m=kind==="fit"?f.filter(i=>hmPut(st,i.c)>=0):[];const it=m.length?R(m):R(f);
+      gone[it.id]=true;left--;hmApply(st,it,null);if(st.tray.length>=HM_TRAY){ok=false;break}}
+    if(ok&&!st.tray.length)res[kind]++}
+  res.rand/=K;res.fit/=K;return res;
 }
 // One cupboard takes a product: the first open one of that category with room.
 function hmPut(st,c){for(let i=0;i<st.open.length;i++){const b=st.open[i];if(b&&b.c===c&&b.got.length<b.need)return i}return -1}
@@ -4405,7 +4426,16 @@ function hmSettle(st,ev){
     for(let k=0;k<st.tray.length;k++){const it=st.tray[k],i=hmPut(st,it.c);if(i>=0){st.tray.splice(k,1);st.open[i].got.push(it.p);ev&&ev.push({t:"drain",slot:i,k:st.open[i].got.length-1,from:k,p:it.p});ch=true;break}}
   }
 }
-function hmLevel(n){for(let t=0;t<60;t++){const L=hmBuild(n,t);if(L)return L}return hmBuild(1,0)}
+// keep the first level that random taps lose; the "taps what fits" player should win now and then, less often as kitchens go on
+function hmLevel(n){
+  if(n===1)return hmBuild(1,0);
+  const fitHi=n===2?.95:n<=4?.8:n<=9?.7:.55,fitLo=n<=4?.35:n<=9?.25:.2,randHi=n===2?.4:.1;
+  let best=null,bd=1e9;
+  for(let t=0;t<40;t++){const L=hmBuild(n,t);if(!L)continue;
+    const R=hmRate(L,24),d=Math.max(0,R.rand-randHi)*3+Math.max(0,fitLo-R.fit)*2+Math.max(0,R.fit-fitHi);
+    if(!d)return L;if(d<bd){bd=d;best=L}}
+  return best||hmBuild(1,0);
+}
 function hmStart(n,after){
   clearInterval(timerId);if(!after)S={over:true};
   const L=hmLevel(n);
@@ -4441,8 +4471,11 @@ function hmBoxHtml(b,i,cls){
   for(let k=0;k<b.need;k++){const p=b.got[k];sl+=`<b class="${p!=null?"on":""}${cls&&cls.land===k?" land":""}">${p!=null?`<span>${PRODUCTS[p][0]}</span>`:""}</b>`}
   return `<div class="hmbox f-${HM_F[b.c]||"pantry"}${b.done?" done":""}${cls&&cls.c?" "+cls.c:""}" data-s="${i}" aria-label="${C[0]}"><span class="hmcat" style="background:${C[2]}">${C[1]}</span><div class="hmsl">${sl}</div><span class="hmok">✅</span></div>`;
 }
-function hmSnap(){return {open:HM.open.map((b,i)=>b?{c:b.c,need:b.need,got:b.got.slice()}:HM.last&&HM.last[i]?{c:HM.last[i].c,need:HM.last[i].need,got:HM.last[i].got.slice(),done:true}:null),q:HM.q.length,tray:HM.tray.map(it=>it.p)}}
-function hmRenderBoxes(mark,D){D=D||hmSnap();mark=mark||{};$("hmWall").innerHTML=D.open.map((b,i)=>hmBoxHtml(b,i,mark[i])).join("");$("hmQ").innerHTML=`<span class="em">🗄️</span>${D.q}`}
+function hmSnap(){return {open:HM.open.map((b,i)=>b?{c:b.c,need:b.need,got:b.got.slice()}:HM.last&&HM.last[i]?{c:HM.last[i].c,need:HM.last[i].need,got:HM.last[i].got.slice(),done:true}:null),q:HM.q.map(b=>b.c),tray:HM.tray.map(it=>it.p)}}
+function hmRenderBoxes(mark,D){D=D||hmSnap();mark=mark||{};$("hmWall").innerHTML=D.open.map((b,i)=>hmBoxHtml(b,i,mark[i])).join("");hmRenderQ(D.q)}
+// the next cupboards to open, so a careful player knows which products may wait in the basket
+function hmRenderQ(q){const nx=q.slice(0,HM_NEXT),more=q.length-nx.length;
+  $("hmQ").innerHTML=(nx.length?nx.map((c,i)=>`<span class="hmnx${i?" n2":""}" style="background:${(CATS[c]||["","📦","#fff"])[2]}">${(CATS[c]||["","📦"])[1]}</span>`).join(""):`<span class="em">🗄️</span>0`)+(more>0?`<b>+${more}</b>`:"")}
 function hmRenderTray(land,D){D=D||hmSnap();const t=$("hmTray");let h="";for(let k=0;k<HM_TRAY;k++){const p=D.tray[k];h+=`<span class="hmts${p!=null?" on":""}${land===k?" land":""}">${p!=null?`<span>${PRODUCTS[p][0]}</span>`:""}</span>`}
   t.innerHTML=h;t.classList.toggle("w4",D.tray.length===HM_TRAY-2);t.classList.toggle("w5",D.tray.length>=HM_TRAY-1)}
 function hmProg(){const done=HM.items.filter(it=>it.gone).length;$("hmProg").style.width=(done/HM.total*100)+"%"}
@@ -4481,7 +4514,7 @@ function hmPlay(D,evs,from){
     hmFly(from.x,from.y,PRODUCTS[from.p][0],$("hmTray").children[e.k]);setTimeout(()=>tone(330,.07,"triangle",.07),420);nx(440);return}
   if(e.t==="shut"){const el=$("hmWall").children[e.slot];if(el){el.classList.add("shut");const r=el.getBoundingClientRect();setTimeout(()=>{burst(r.left+r.width/2,r.top+r.height/2,"⭐",8);sfx.clear(2);buzz([20,30,20])},380)}
     nx(720);return}
-  if(e.t==="open"){const b=e.box,o=D.open[e.slot];D.open[e.slot]=b?{c:b.c,need:b.need,got:[]}:o?{...o,done:true}:null;if(b)D.q--;const m={};if(b)m[e.slot]={c:"in"};hmRenderBoxes(m,D);hmRenderTray(null,D);
+  if(e.t==="open"){const b=e.box,o=D.open[e.slot];D.open[e.slot]=b?{c:b.c,need:b.need,got:[]}:o?{...o,done:true}:null;if(b)D.q.shift();const m={};if(b)m[e.slot]={c:"in"};hmRenderBoxes(m,D);hmRenderTray(null,D);
     if(b)tone(988,.06,"triangle",.06);nx(b?300:60);return}
   if(e.t==="drain"){const src=$("hmTray").children[e.from],r=src?src.getBoundingClientRect():null;
     D.tray.splice(e.from,1);D.open[e.slot].got.push(e.p);const m={};m[e.slot]={land:e.k};hmRenderBoxes(m,D);hmRenderTray(null,D);
@@ -4494,7 +4527,8 @@ function hmCheck(){
   if(HM.items.every(it=>it.gone)&&!HM.tray.length){hmWin();return}
   if(HM.tray.length>=HM_TRAY)hmLose();
 }
-function hmHint(){const it=HM.items.find(o=>!o.gone&&!hmCovered(o)&&hmPut(HM,o.c)>=0)||HM.items.find(o=>!o.gone&&!hmCovered(o));hmHand(it)}
+function hmHint(){const fr=HM.items.filter(o=>!o.gone&&!hmCovered(o)),nx=HM.q.slice(0,HM_NEXT).map(b=>b.c);
+  hmHand(fr.find(o=>hmPut(HM,o.c)>=0)||fr.find(o=>o.c===nx[0])||fr.find(o=>o.c===nx[1])||fr[0])}
 function hmHand(it){const P=$("hmPile");if(!P)return;let h=$("hmHandEl");if(!it){if(h)h.remove();return}
   if(!h){h=document.createElement("span");h.id="hmHandEl";h.className="hmhand";h.textContent="👆";P.appendChild(h)}
   h.style.left=(it.px+HM.sz*.45)+"px";h.style.top=(it.py+HM.sz*.55)+"px";h.style.zIndex=999;
@@ -4528,7 +4562,7 @@ function hmExit(){HM.over=true;HMON=false;$("hmGame").hidden=true;$("hmGame").in
 function hmDone(){HM.over=true;HMON=false;const a=HM.after;$("hmGame").hidden=true;$("hmGame").innerHTML="";if(a)a();else showStart()}
 function hmWin(){
   if(HM.over)return;HM.over=true;hmHand(null);
-  const st=HM.peak<=2?3:HM.peak<=4?2:1;
+  const st=HM.peak<=1?3:HM.peak<=3?2:1;
   const sv=hmSave(),first=!sv.s[HM.n];sv.s[HM.n]=Math.max(sv.s[HM.n]||0,st);if(HM.n>=sv.u)sv.u=HM.n+1;store.set("hm",sv);achSync();
   const coin=gE(first?20+st*10:5);addCoins(coin);ev("kitchen_win",{n:HM.n,stars:st,peak:HM.peak});
   // U3: the messy kitchen turns tidy
