@@ -1,8 +1,8 @@
 Stat Id,Event Name,Event Property Name,Aggregation Type,Stat Display Name,Stat Description,Filter Property,Filter Operator,Filter Value,Is Competitive,Min limit,Max limit,Icon File Name,Good value direction,Unit,Format,Rate Unit,Game Loop Limits,Min Per Game Loop,Max Per Game Loop
-aisles_cleared,levelEnd,won,COUNT,Aisles cleared,Number of aisles you cleared.,won,=,TRUE,TRUE,0,120,aisles_cleared.png,INCREASING,,,PER_HOUR,,,
+aisles_cleared,levelEnd,triples,COUNT,Aisles cleared,Number of aisles you cleared.,won,=,TRUE,TRUE,0,120,aisles_cleared.png,INCREASING,,,PER_HOUR,,,
 points_scored,levelEnd,points,SUM,Points scored,Total points scored on the shelves.,,,,TRUE,0,5000000,points_scored.png,INCREASING,,,PER_HOUR,,,
 triples_matched,levelEnd,triples,SUM,Triples matched,Groups of three identical products you matched.,,,,TRUE,0,3000,triples_matched.png,INCREASING,,,PER_HOUR,,,
 best_combo,levelEnd,bestCombo,MAX,Best combo,Your longest chain of matches in a row.,,,,TRUE,0,60,best_combo.png,INCREASING,,,ABSOLUTE,,,
 stars_earned,levelEnd,stars,SUM,Stars earned,Stars earned by clearing aisles.,won,=,TRUE,FALSE,,,stars_earned.png,INCREASING,,,,,,
 best_aisle_score,levelEnd,points,MAX,Best aisle score,Highest score in a single aisle.,,,,FALSE,,,best_aisle_score.png,INCREASING,,,,,,
-daily_lists,levelEnd,won,COUNT,Daily lists played,Number of daily shopping lists you played.,mode,=,daily,FALSE,,,daily_lists.png,INCREASING,,,,,,
+daily_lists,levelEnd,points,COUNT,Daily lists played,Number of daily shopping lists you played.,mode,=,daily,FALSE,,,daily_lists.png,INCREASING,,,,,,
