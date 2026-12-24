@@ -1,0 +1,2 @@
+Stat Id,Event Property Name,Stat Display Name,Stat Description,Icon File Name,Good value direction,Unit
+furthest_aisle,currentProgress,Aisle,Furthest aisle you have cleared.,furthest_aisle.png,INCREASING,

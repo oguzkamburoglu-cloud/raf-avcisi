@@ -48,10 +48,93 @@
         .then(function (r) {
           gAuth = !!(r && r.authenticated);
           if (gAuth && window.rafAchSync) window.rafAchSync();
+          if (gAuth && cloud) cloud.sync();
           return gAuth;
         })
         .catch(function () { return false; });
     };
+    // Cloud save (Android, Play Games Saved Games): the game's progress (every raf_* key in
+    // localStorage, except the ones below that belong to this install) is kept in one snapshot
+    // so it follows the player to a new phone. After sign-in the cloud copy is read first:
+    // - nothing there, or it is the copy this install wrote last: this install's progress is uploaded;
+    // - it came from another install and differs: the player picks which one to keep (no text,
+    //   only icons, aisle and score), so nothing is lost without asking.
+    // Nothing is uploaded until that check is done; after it, on every trip to the background.
+    var cloud = (platform === "android" && !amazon && G.cloudSave) ? (function () {
+      var SKIP = { raf_ach_sent: 1, raf_ad_err: 1, raf_inter_n: 1, raf_iap_seen: 1, raf_premium: 1, raf_cs_t: 1, raf_cs_id: 1 };
+      var checked = false, busy = false;
+      function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function lsPut(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function num(k, d) { var v = parseInt(ls(k), 10); return isNaN(v) ? d : v; }
+      var me = ls("raf_cs_id");
+      if (!me) { me = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); lsPut("raf_cs_id", me); }
+      function keys() {
+        var out = [];
+        try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("raf_") === 0 && !SKIP[k]) out.push(k); } } catch (e) {}
+        return out;
+      }
+      function local() {
+        var d = {};
+        keys().forEach(function (k) { d[k] = ls(k); });
+        return { v: 1, t: Date.now(), id: me, lv: num("raf_level", 1), sc: num("raf_score", 0), d: d };
+      }
+      function upload() {
+        if (!checked) return Promise.resolve(false);
+        var c = local();
+        return G.cloudSave({ data: JSON.stringify(c), desc: "🛒 " + c.lv + " · ⭐ " + c.sc })
+          .then(function (r) { if (r && r.saved) lsPut("raf_cs_t", String(c.t)); return !!(r && r.saved); })
+          .catch(function () { return false; });
+      }
+      function apply(c) {
+        keys().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+        Object.keys(c.d || {}).forEach(function (k) { if (k.indexOf("raf_") === 0 && !SKIP[k] && c.d[k] != null) lsPut(k, c.d[k]); });
+        lsPut("raf_cs_t", String(c.t));
+        location.reload();
+      }
+      function ask(c, l) {
+        return new Promise(function (resolve) {
+          var css = document.createElement("style");
+          css.textContent = "#rafCloud{position:fixed;inset:0;z-index:99999;background:rgba(20,30,25,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit}" +
+            "#rafCloud .cc{background:#FBF5EC;border-radius:24px;padding:22px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}" +
+            "#rafCloud .ct{font-size:44px;line-height:1.1;margin-bottom:14px}" +
+            "#rafCloud .row{display:flex;gap:12px}" +
+            "#rafCloud button{flex:1;border:0;border-radius:18px;padding:16px 8px;background:#fff;box-shadow:0 4px 0 #1F9D55,0 6px 14px rgba(0,0,0,.12);font:inherit;font-weight:800;font-size:20px;color:#173B2A;cursor:pointer}" +
+            "#rafCloud button b{display:block;font-size:46px;line-height:1.15;margin-bottom:6px}" +
+            "#rafCloud .cv{display:block;margin-top:4px;white-space:nowrap}";
+          var box = document.createElement("div");
+          box.id = "rafCloud";
+          box.innerHTML = "<div class=cc><div class=ct>☁️ ⇄ 📱</div><div class=row>" +
+            "<button id=rafCloudC><b>☁️</b><div class=cv>🛒 " + c.lv + "</div><div class=cv>⭐ " + c.sc + "</div></button>" +
+            "<button id=rafCloudL><b>📱</b><div class=cv>🛒 " + l.lv + "</div><div class=cv>⭐ " + l.sc + "</div></button></div></div>";
+          document.head.appendChild(css);
+          document.body.appendChild(box);
+          function pick(which) { box.remove(); css.remove(); resolve(which); }
+          document.getElementById("rafCloudC").onclick = function () { pick("cloud"); };
+          document.getElementById("rafCloudL").onclick = function () { pick("local"); };
+        });
+      }
+      function sync() {
+        if (checked || busy) return;
+        busy = true;
+        G.cloudLoad().then(function (r) {
+          if (!r || !r.ok) { busy = false; return; }
+          var c = null;
+          if (r.found && r.data) { try { c = JSON.parse(r.data); } catch (e) { c = null; } }
+          var l = local();
+          checked = true;
+          busy = false;
+          if (!c || !c.d || String(c.t) === ls("raf_cs_t") || c.id === me) return upload();
+          if (c.lv === l.lv && c.sc === l.sc) { lsPut("raf_cs_t", String(c.t)); return upload(); }
+          return ask(c, l).then(function (which) {
+            if (which === "cloud") apply(c); else upload();
+          });
+        }).catch(function () { busy = false; });
+      }
+      if (P.App) P.App.addListener("pause", function () { upload(); });
+      return { sync: sync, upload: upload };
+    })() : null;
+    window.RAF_CLOUD = cloud;
+
     window.RAF_GAMES = {
       platform: platform,
       ready: function () { return gReady; },
@@ -71,6 +154,12 @@
           sent[key] = 1;
           try { localStorage.setItem("raf_ach_sent", JSON.stringify(sent)); } catch (e) {}
         }).catch(function () {});
+      } : null,
+      // Play Games Game Stats (Android): event + properties as declared in Play Console
+      // (store/play-games/game-stats/). upload = send the buffered events now (end of an aisle).
+      stat: platform === "android" ? function (name, props, upload) {
+        if (!gReady || !gAuth || !G.gameEvent) return;
+        G.gameEvent({ name: name, props: props || {}, upload: !!upload }).catch(function () {});
       } : null,
       achShow: platform === "android" ? function () {
         (gAuth ? Promise.resolve(true) : signIn(true)).then(function (ok) {
