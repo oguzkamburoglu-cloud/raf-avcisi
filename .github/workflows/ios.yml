@@ -9,12 +9,16 @@ on:
         description: "Sürüm (ör. 1.0.1)"
         required: true
         default: "1.0"
+      runner:
+        description: "GitHub makinesi (boş = macos-latest; arm64 dolu ise macos-15-intel)"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
 
 jobs:
   build:
-    runs-on: macos-latest   # fallback: the xcode-27 runner did not pick up jobs on 22 Dec
+    runs-on: ${{ github.event.inputs.runner || 'macos-latest' }}   # macos-15-intel when arm64 runners have no capacity
     steps:
       - uses: actions/checkout@v5
       - uses: maxim-lobanov/setup-xcode@v1
