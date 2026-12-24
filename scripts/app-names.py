@@ -22,6 +22,9 @@ NAMES = {  # language code: name under the icon (keep short; iOS cuts after ~12-
     "ko": "선반 헌터",
     "zh-Hans": "货架猎人",
     "zh-Hant": "貨架獵人",
+    "id": "Pemburu Rak",
+    "vi": "Thợ Săn Kệ",
+    "th": "นักล่าชั้นวาง",
 }
 DEFAULT = "en"
 root = pathlib.Path(__file__).resolve().parent.parent

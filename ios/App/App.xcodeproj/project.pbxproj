@@ -51,6 +51,9 @@
 		7A1F14515CFE3D4B2659A06F /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh-Hans; path = zh-Hans.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7A1FF99C8A141735E32DCF9E /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh-Hant; path = zh-Hant.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7A1F0F1B2FF0000000A1B001 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7A1FB80BB7740288FDA1F201 /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7A1F35B36B28916D38B34ABD /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7A1F1FDC0F893412CE55F0D2 /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = th.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -162,6 +165,9 @@
 				ko,
 				"zh-Hans",
 				"zh-Hant",
+				id,
+				vi,
+				th,
 				Base,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -245,6 +251,9 @@
 				7A1FED73F6B46391B95E1D03 /* ko */,
 				7A1F14515CFE3D4B2659A06F /* zh-Hans */,
 				7A1FF99C8A141735E32DCF9E /* zh-Hant */,
+				7A1FB80BB7740288FDA1F201 /* id */,
+				7A1F35B36B28916D38B34ABD /* vi */,
+				7A1F1FDC0F893412CE55F0D2 /* th */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
