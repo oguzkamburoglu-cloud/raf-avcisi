@@ -4,6 +4,7 @@
   "private": true,
   "description": "Raf Avcısı - PickyList'in market rafı bulmaca oyunu",
   "scripts": {
+    "postinstall": "node scripts/patch-native.mjs",
     "build": "node scripts/build-www.mjs",
     "sync": "npm run build && npx cap sync",
     "assets": "npx -y @capacitor/assets@3 generate --iconBackgroundColor '#1F9D55' --iconBackgroundColorDark '#1F9D55' --splashBackgroundColor '#FBF5EC' --splashBackgroundColorDark '#FBF5EC'",

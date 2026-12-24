@@ -12,6 +12,8 @@ import com.google.android.gms.games.PlayGamesSdk;
 import com.google.android.gms.games.SnapshotsClient;
 import com.google.android.gms.games.playergameevent.PlayerGameEvent;
 import java.util.Iterator;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import org.json.JSONObject;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
@@ -36,6 +38,13 @@ import com.google.android.play.core.review.ReviewManagerFactory;
 public class RafGameServicesPlugin extends Plugin {
 
     private boolean ready = false;
+
+    /** Saved Games results are read and written here, not on the main thread (snapshot file I/O caused ANRs). */
+    private final Executor io = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "RafGameServices-io");
+        t.setDaemon(true);
+        return t;
+    });
 
     private String res(String name) {
         int id = getContext().getResources().getIdentifier(name, "string", getContext().getPackageName());
@@ -135,7 +144,7 @@ public class RafGameServicesPlugin extends Plugin {
         if (!ready || getActivity() == null) { JSObject r = new JSObject(); r.put("ok", false); call.resolve(r); return; }
         SnapshotsClient sc = PlayGames.getSnapshotsClient(getActivity());
         sc.open(SAVE_NAME, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED)
-            .addOnCompleteListener(t -> {
+            .addOnCompleteListener(io, t -> {
                 JSObject r = new JSObject();
                 if (!t.isSuccessful() || t.getResult() == null || t.getResult().isConflict() || t.getResult().getData() == null) {
                     r.put("ok", false); call.resolve(r); return;
@@ -162,7 +171,7 @@ public class RafGameServicesPlugin extends Plugin {
         String desc = call.getString("desc", "");
         SnapshotsClient sc = PlayGames.getSnapshotsClient(getActivity());
         sc.open(SAVE_NAME, true, SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED)
-            .addOnCompleteListener(t -> {
+            .addOnCompleteListener(io, t -> {
                 if (!t.isSuccessful() || t.getResult() == null || t.getResult().isConflict() || t.getResult().getData() == null) {
                     done(call, "saved", false); return;
                 }
@@ -171,7 +180,7 @@ public class RafGameServicesPlugin extends Plugin {
                 SnapshotMetadataChange change = new SnapshotMetadataChange.Builder()
                     .setDescription(desc == null ? "" : desc)
                     .build();
-                sc.commitAndClose(s, change).addOnCompleteListener(t2 -> done(call, "saved", t2.isSuccessful()));
+                sc.commitAndClose(s, change).addOnCompleteListener(io, t2 -> done(call, "saved", t2.isSuccessful()));
             });
     }
 
