@@ -35,6 +35,9 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-2461120295843731~7823062303" />
+        <!-- Google: let the Mobile Ads SDK do its start-up and ad loading work off the main thread (fewer ANRs) -->
+        <meta-data android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION" android:value="true" />
+        <meta-data android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING" android:value="true" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
