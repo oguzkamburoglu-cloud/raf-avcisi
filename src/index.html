@@ -1693,6 +1693,25 @@ body:has(.lkc) .fx{z-index:350}
 .navbtn:not(:disabled):active .ic.jki{background:none!important;box-shadow:none!important;transform:translateY(3px) scale(.94)}
 .navbtn .n,.nav.many .navbtn .n{background:none!important;border:0!important;box-shadow:none!important;top:auto;bottom:-3px;right:calc(50% - 38px);height:auto;min-width:0;padding:0;line-height:1;font:900 22px/1 ui-rounded,"SF Pro Rounded","Nunito",sans-serif!important;color:#FFE066;-webkit-text-stroke:6px #6B2E00;paint-order:stroke fill;text-shadow:0 2px 0 #6B2E00;letter-spacing:-.5px;white-space:nowrap}
 @media (max-height:740px){.navbtn .ic.jki,.nav.many .navbtn .ic.jki{width:50px;height:46px}.navbtn .n,.nav.many .navbtn .n{font-size:19px!important;-webkit-text-stroke:5px #6B2E00;right:calc(50% - 33px)}}
+
+/* v56: icon-first cards between aisles */
+.endicon{font-size:64px;line-height:1;text-align:center;margin:2px 0 6px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.near{font:900 20px var(--f-fun)}
+#endCard p.missrow{font-size:28px;letter-spacing:4px;text-align:center;margin:10px 0 4px;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+#retry{font-size:30px}
+.btn.endno{width:auto;min-width:64px;align-self:center;font-size:22px;padding:8px 22px}
+.goal b{font-size:30px}
+.goal b .gte{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.goal .gh{font-size:30px;letter-spacing:0}
+.goal .gh em{font:900 15px var(--f-fun);font-style:normal;margin-left:8px;vertical-align:6px;background:#FFF3C4;color:#8A5A00;border-radius:10px;padding:2px 8px}
+.goal .gk{font-size:24px}
+.goal .gk i{font-size:13px}
+.goal .gtap{font-size:30px;animation:tapHint 1.2s ease-in-out infinite}
+@keyframes tapHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.trans .tname span{font-size:64px;display:inline-block;line-height:1}
+.trans .twarns{display:flex;gap:10px;justify-content:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) 1.9s both}
+.trans .twarn{font-size:30px;padding:6px 14px;animation:none}
+.trans .tskip{font-size:30px;animation:fadeUp .4s ease-out 1.2s both,tapHint 1.2s ease-in-out 1.6s infinite}
 </style>
 </head>
 <body>
@@ -2012,7 +2031,7 @@ function award(id){
   const got=store.get("badges",{});if(got[id])return;
   got[id]=dayKey();store.set("badges",got);
   const b=BADGES.find(x=>x.id===id);if(!b)return;
-  showToast(b.e,T("Rozet: {x}",{x:b.n}),b.d);
+  showToast(b.e,T("Rozet: {x}",{x:b.n}),"");
   if(window.rafAchSync)window.rafAchSync();
 }
 /* daily missions */
@@ -2060,7 +2079,7 @@ function track(id,n){
     if(m.prog[id]>=def.n){
       m.done[id]=true;const rw=REWARDS[m.ids.indexOf(id)%3];
       const ex=store.get("extra",{});ex[rw[0]]=(ex[rw[0]]||0)+1;store.set("extra",ex);
-      showToast("🎯",T("Görev tamam: {x}",{x:def.d(def.n)}),T("Ödül: +1 {x} (sonraki reyonda)",{x:rw[2]}));
+      showToast("🎯",def.e+" ✅","+1 "+rw[1]);
       if(m.ids.every(x=>m.done[x])&&!m.chest){m.chest=true;ev("missions_chest",{});luckyPush(0,"mis");setTimeout(()=>{showToast(rwIcon("chest",1),T("Tüm görevler tamam!"),T("Şanslı sandık"));sfx.win();luckyFlush()},2600)}
     }
     store.set("missions",m);
@@ -2279,7 +2298,7 @@ function newGame(l,mode){
   const forced=mode==="level"?importPending:null;if(mode==="level")importPending=null;
   let lv;
   if(mode==="daily"){EASE=false;const k=dayKey();RNG=seeded(+k.replace(/-/g,""));for(let i=0;i<14;i++){lv=buildLevel(4);if(simPlay(lv).win)break}lv.sp.theme=THEMES[5];RNG=Math.random;EASE=true;}
-  else{if(!forced)RNG=seeded(l*7919+17);try{lv=buildKind(l,forced)}finally{RNG=Math.random}if(easeOf(l,""))setTimeout(()=>showToast("💪",T("Biraz kolaylaştırdık"),T("Bu reyonda zorlandın: şimdi biraz daha az ürün, biraz daha çok süre var.")),3800)}
+  else{if(!forced)RNG=seeded(l*7919+17);try{lv=buildKind(l,forced)}finally{RNG=Math.random}if(easeOf(l,""))setTimeout(()=>showToast("💪","⏱ ⬆ · 🛒 ⬇",""),3800)}
   ev("level_start",{level:l,mode});
   const base=mode==="daily"?0:store.get("score",0);
   S={level:l,mode,kind:lv.kind||"",gold:-1,theme:mode==="daily"?THEMES[5]:themeOf(l),shelves:lv.shelves,list:lv.list,time:lv.sp.time,total:lv.sp.time,score:base,startScore:base,
@@ -2322,10 +2341,12 @@ function goalCard(){
   const hd=hardNow(),k=kindNow(),isNew=k&&!store.get("seen_"+k,false);if(k)store.set("seen_"+k,true);
   const bpNew=S.bp&&!k&&!store.get("seen_bp",false);if(bpNew)store.set("seen_bp",true);
   const wo=S.mode==="level"&&worldOf(S.level),wNew=wo&&!store.get("seen_w"+wo.i,false);if(wNew)store.set("seen_w"+wo.i,true);
-  const wait=!!(hd||k||bpNew||wNew);
+  const wait=!!(isNew||bpNew||wNew);
   g.classList.toggle("hard",hd===1);g.classList.toggle("boss",hd===2);g.classList.toggle("kind",!!k);
-  g.innerHTML=`${hd?`<span class="gh">${hd===2?"👑 "+T("PATRON REYON"):"🔥 "+T("ZOR REYON")}</span>`:""}${k?`<span class="gk">${KINDS[k][0]} ${KINDS[k][1]}${isNew?` <i>${T("YENİ")}</i>`:""}</span>`:""}${bpNew?`<span class="gk">🧺 ${T("Sepet reyonu")} <i>${T("YENİ")}</i></span><div class="bpdemo"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:""}<b>${S.mode==="daily"?T("Günün listesi"):T("Reyon {n}",{n:S.level})+" · "+S.theme.name}</b><div class="ge">${S.list.length>8?(k?KINDS[k][0]:S.bp?"🧺":KINDS.sweep[0]):S.list.map(x=>PRODUCTS[x.t][0]).join("")}</div><small>${wait?aisleInfo():S.bp?T("Listeyi bitir · sepeti taşırma!"):T("Listeyi bitir · hızlı bitir, 3 yıldız kap!")}</small>${wait?`<em class="gtap">${T("Dokun ve başla")}</em>`:""}`;
-  if(wo){const gb=g.querySelector("b");if(gb)gb.insertAdjacentHTML("beforebegin",`<span class="gk gw${wNew?" new":""}" style="--wc:${wo.w.c[1]}">${wo.w.e} ${wo.w.n}${wNew?` <i>${T("YENİ")}</i>`:""}${S.mods.length?` <em>${S.mods.map(m=>KINDS[m][0]).join("")}</em>`:""}</span>`);
+  // v56: the start card is icons first: aisle number, theme, list. Words only the first time a new kind, the basket or a world shows up.
+  const expl=isNew||bpNew||wNew,hb=hd===2?500:hd===1?200:0;
+  g.innerHTML=`${hd?`<span class="gh" role="img" aria-label="${hd===2?T("PATRON REYON"):T("ZOR REYON")}">${hd===2?"👑":"🔥"}<em>⭐ +${hb}</em></span>`:""}${k?`<span class="gk">${KINDS[k][0]}${isNew?` ${KINDS[k][1]} ✨`:""}</span>`:""}${bpNew?`<span class="gk">🧺 ✨</span><div class="bpdemo"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:""}<b aria-label="${S.mode==="daily"?T("Günün listesi"):T("Reyon {n}",{n:S.level})+" · "+S.theme.name}">${S.mode==="daily"?"📅":`<span class="gte">${S.theme.e}</span> ${S.level}`}</b><div class="ge">${S.list.length>8?(k?KINDS[k][0]:S.bp?"🧺":KINDS.sweep[0]):S.list.map(x=>PRODUCTS[x.t][0]).join("")}</div>${expl?`<small>${aisleInfo()}</small>`:""}${wait?`<em class="gtap" aria-label="${T("Dokun ve başla")}">👆</em>`:""}`;
+  if(wo){const gb=g.querySelector("b");if(gb)gb.insertAdjacentHTML("beforebegin",`<span class="gk gw${wNew?" new":""}" style="--wc:${wo.w.c[1]}">${wo.w.e}${wNew?` ${wo.w.n} ✨`:""}${S.mods.length?` <em>${S.mods.map(m=>KINDS[m][0]).join("")}</em>`:""}</span>`);
     if(wNew)setTimeout(()=>{burst(innerWidth/2,innerHeight*.35,wo.w.e,16);tone(523,.14,"triangle",.09);tone(784,.2,"triangle",.09,.15);tone(1047,.3,"triangle",.08,.32)},250)}
   if(S.color||S.big){const gb=g.querySelector("b");if(gb)gb.insertAdjacentHTML("beforebegin",`<span class="gk">${S.big?"🏬 ":""}${S.color?S.color.map(c=>FAM[c][0]).join(""):""}</span>`)}
   g.classList.remove("out");g.hidden=false;S.paused=true;S.goal=true;
@@ -2334,7 +2355,7 @@ function goalCard(){
   const close=()=>{clearTimeout(goalCard._t);document.removeEventListener("pointerup",tap,true);if(g.hidden)return;g.classList.add("out");setTimeout(()=>{g.hidden=true},340);if(S.goal){S.goal=false;if(!S.over&&$("ovPause").hidden&&$("ovShop").hidden)S.paused=false}};
   if(goalCard._off)goalCard._off();let off=false;goalCard._off=()=>{off=true;document.removeEventListener("pointerup",tap,true)};
   if(wait)setTimeout(()=>{if(!off&&S.goal)document.addEventListener("pointerup",tap,true)},350);
-  clearTimeout(goalCard._t);goalCard._t=setTimeout(close,wait?20000:1700);if(hd){buzz(40);tone(196,.25,"sawtooth",.07);tone(147,.35,"sawtooth",.07,.22)}
+  clearTimeout(goalCard._t);goalCard._t=setTimeout(close,wait?20000:hd||k?2400:1700);if(hd){buzz(40);tone(196,.25,"sawtooth",.07);tone(147,.35,"sawtooth",.07,.22)}
   if(k){tone(659,.12,"triangle",.09);tone(880,.16,"triangle",.09,.14)}
 }
 function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()}clearInterval(timerId);timerId=setInterval(()=>{if(S.over||S.paused)return;floorTick();if(S.rushT>0){S.rushT--;if(S.rushT<=0)endRush();renderTop();renderJokers();return}if(S.frzT>0){S.frzT--;if(S.frzT<=0)render();else renderTop();return}wobTick();if(!mvl()&&!S.relax){S.time--;if(S.time===FIN_T&&finOn()){flashCombo("⏱🔥 x2");sfx.rush();buzz([40,60,40])}if(S.time===10){flashCombo("⏰ 10");pkSay("worry",9500)}}renderTop();renderJokers();if(S.time%5===0)saveGame();if(S.time<=0&&(!mvl()||(Date.now()-(S.mvT||0)>1300&&!document.querySelector(".item.pop"))))timeUp()},1000)}
@@ -2678,9 +2699,8 @@ function winNow(){
       <div class="r tot"><span>${T("TOPLAM PUAN")}</span><span>${S.score}</span></div>
       <div class="barcode"></div>
     </div>
-    ${S.mode==="daily"?'<p class="promo">'+T("Yarın yeni bir liste seni bekliyor.")+'</p><div class="endrow"><button class="ib t2" id="toMenu" aria-label="'+T("Ana ekran")+'"><span>🏠</span></button><button class="ib t5" id="share" aria-label="'+T("Sonucu kopyala")+'"><span>📤</span></button><button class="btn" id="next">'+T("Reyonlara devam")+'</button></div>':'<div class="endrow">'+starterBtn()+'<button class="ib t1" id="toMap" aria-label="'+T("Harita")+'"><span>🗺️</span></button><button class="ib t4" id="toRcpt" aria-label="'+T("Fişi göster")+'"><span>🧾</span></button><button class="ib t5" id="share" aria-label="'+T("Sonucu kopyala")+'"><span>📤</span></button><button class="btn nextbig" id="next" aria-label="'+T("Sonraki reyon")+'">▶ '+(S.level+1)+'</button></div>'}
-    <a class="btn out applink" href="${appUrl()}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#logo"/></svg>${S.fromList?T("PickyList'e dön"):T("PickyList'le listeni yap, puanı kap!")}</a>
-    ${S.mode==="daily"?`<p class="promo">${T("PickyList'ten oyuna her gün girişte: +30 sn, her yardımdan +1, 2x puan.")}</p>`:""}`;
+    ${S.mode==="daily"?'<div class="endrow"><button class="ib t2" id="toMenu" aria-label="'+T("Ana ekran")+'"><span>🏠</span></button><button class="ib t5" id="share" aria-label="'+T("Sonucu kopyala")+'"><span>📤</span></button><button class="btn nextbig" id="next" aria-label="'+T("Reyonlara devam")+'">▶</button></div>':'<div class="endrow">'+starterBtn()+'<button class="ib t1" id="toMap" aria-label="'+T("Harita")+'"><span>🗺️</span></button><button class="ib t4" id="toRcpt" aria-label="'+T("Fişi göster")+'"><span>🧾</span></button><button class="ib t5" id="share" aria-label="'+T("Sonucu kopyala")+'"><span>📤</span></button><button class="btn nextbig" id="next" aria-label="'+T("Sonraki reyon")+'">▶ '+(S.level+1)+'</button></div>'}
+    <a class="btn out applink" href="${appUrl()}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#logo"/></svg>${S.fromList?"↩ PickyList":"PickyList"}</a>`;
   const shareText=`PickyList · ${T("Raf Avcısı")}\n${S.mode==="daily"?T("Günün listesi")+" "+new Date().toLocaleDateString(LOC):T("Reyon {n}",{n:S.level})+" · "+S.theme.name}\n${S.list.length>8?KINDS[kindNow()||"sweep"][0]:S.list.map(x=>PRODUCTS[x.t][0]).join("")} ✅ ${"⭐".repeat(stars)}\n${T("{n} puan",{n:S.score})}${S.mode==="daily"&&S.streak>1?" · 🔥 "+T("{n} gün",{n:S.streak}):""}${shareLink()}`;
   $("share").onclick=()=>{
     const done=()=>{flashCombo(T("Kopyalandı"))};
@@ -2702,21 +2722,22 @@ function aisleTransition(from,stars){
   const to=from+1,el=$("trans"),a=themeOf(from),b=themeOf(to),hd=hardOf(to),kd=kindOf(to);
   if(!fxOn()){newGame(to);return}
   el.className="trans"+(hd===2?" boss":hd===1?" hard":"");
-  el.innerHTML=`<div class="tdone">${T("Reyon {n} tamam!",{n:from})}</div>
-    <div class="tstars2">${[1,2,3].map(i=>i<=stars?"★":'<span class="off">★</span>').join("")}</div>
+  el.innerHTML=`<div class="tstars2" aria-label="${T("Reyon {n} tamam!",{n:from})}">${[1,2,3].map(i=>i<=stars?"★":'<span class="off">★</span>').join("")}</div>
     <div class="troad"><span class="tcart">🛒</span><span class="tn a" style="background:${a.bar}">${from}</span><span class="tn b" style="background:${b.bar}">${to}</span></div>
-    <div class="tnext">${T("Reyon {n}",{n:to})}</div>
-    <div class="tname"><span>${b.e}</span> ${b.name}</div>
-    ${hd?`<div class="twarn">${hd===2?"👑 "+T("PATRON REYON"):"🔥 "+T("ZOR REYON")}</div>`:""}
-    ${kd?`<div class="twarn kind">${KINDS[kd][0]} ${KINDS[kd][1]}</div>`:""}
-    <small class="tskip">${T("Dokun ve başla")}</small>`;
+    <div class="tname" aria-label="${T("Reyon {n}",{n:to})} · ${b.name}"><span>${b.e}</span></div>
+    ${hd||kd?`<div class="twarns">${hd?`<span class="twarn" aria-label="${hd===2?T("PATRON REYON"):T("ZOR REYON")}">${hd===2?"👑":"🔥"}</span>`:""}${kd?`<span class="twarn kind" aria-label="${KINDS[kd][1]}">${KINDS[kd][0]}</span>`:""}</div>`:""}
+    <small class="tskip" aria-label="${T("Dokun ve başla")}">👆</small>`;
   el.hidden=false;
   tone(523,.1,"triangle",.1,.55);tone(659,.1,"triangle",.1,.85);tone(784,.1,"triangle",.1,1.15);tone(1047,.22,"triangle",.12,1.6);
   if(hd){tone(196,.3,"sawtooth",.07,1.9);setTimeout(()=>buzz(40),1900)}
   let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(tm);newGame(to);el.classList.add("out");setTimeout(()=>{el.hidden=true;el.innerHTML=""},360)};
   const tm=setTimeout(end,hd||kd?2600:1500);el.onclick=end;
 }
-function lose(title,msg){
+// v56: the end cards say it with icons: what ran out, how close you got, what is missing, try again.
+const END_IC={"Süre doldu":"⏰","Hamle bitti":"👣","Sepet doldu":"🧺","Raflar tıkandı":"🗄️"};
+function endIcon(key){return `<div class="endicon" role="img" aria-label="${T(key)}">${END_IC[key]||"⏰"}</div>`}
+function nearHtml(dn,n){return dn>0?`<div class="near" aria-label="${T("Çok yaklaştın! {d}/{n} ürün tamam.",{d:dn,n})}">🛒 ${dn}/${n}<span class="mbar"><i style="width:${Math.round(dn/n*100)}%"></i></span></div>`:""}
+function lose(key){
   pkSay("sad",6000);
   floorKill();comboHide();finOff();
   if(S.mode==="level"){const f=store.get("fails",{});f[S.level]=(f[S.level]||0)+1;store.set("fails",f)}
@@ -2727,9 +2748,9 @@ function lose(title,msg){
   const miss=S.list.filter(x=>!x.done).slice(0,10).map(x=>PRODUCTS[x.t][0]).join(" ");
   const dn=S.list.filter(x=>x.done).length;
   const lifeHtml=lifeLose()+vrLose();
-  $("endCard").innerHTML=`${wl>=2?`<div class="wslost"><span>🔥${wl}</span><b>💔</b></div>`:""}<h2 class="endtitle">${title}</h2><p>${msg}</p>${dn>0?`<div class="near">${T("Çok yaklaştın! {d}/{n} ürün tamam.",{d:dn,n:S.list.length})}<span class="mbar"><i style="width:${Math.round(dn/S.list.length*100)}%"></i></span></div>`:""}
-    ${S.list.length<=10?`<div class="nearrow">${S.list.map(x=>`<span class="${x.done?"ok":"no"}">${PRODUCTS[x.t][0]}</span>`).join("")}</div>`:miss?`<p>${T("Eksik kalanlar:")} <span style="font-size:24px">${miss}</span></p>`:""}
-    ${lifeHtml}<button class="btn big" id="retry">${lifeNeed()?"❤️ "+lifeClock():"↻ "+T("Tekrar dene")}</button>`;
+  $("endCard").innerHTML=`${wl>=2?`<div class="wslost"><span>🔥${wl}</span><b>💔</b></div>`:""}${endIcon(key)}${nearHtml(dn,S.list.length)}
+    ${S.list.length<=10?`<div class="nearrow">${S.list.map(x=>`<span class="${x.done?"ok":"no"}">${PRODUCTS[x.t][0]}</span>`).join("")}</div>`:miss?`<p class="missrow" aria-label="${T("Eksik kalanlar:")}">${miss}</p>`:""}
+    ${lifeHtml}<button class="btn big" id="retry" aria-label="${T("Tekrar dene")}">${lifeNeed()?"❤️ "+lifeClock():"🔄"}</button>`;
   $("ovEnd").hidden=false;
   $("retry").onclick=()=>{$("ovEnd").hidden=true;if(S.mode!=="daily")store.set("score",S.startScore);newGame(S.level,S.mode)};
 }
@@ -2765,7 +2786,7 @@ function jkNewFx(){
   const k=S&&S.jkNew;if(!k)return;S.jkNew=null;
   const id={frz:"bFreeze",shelf:"bShelf",cut:"bCut"}[k],el=$(id);if(!el)return;
   el.classList.remove("jnew");void el.offsetWidth;el.classList.add("jnew");
-  const seen=store.get("jkTip",{});if(!seen[k]){seen[k]=1;store.set("jkTip",seen);const c=JK_CTX[k];showToast(c[0],c[1],c[2])}
+  const seen=store.get("jkTip",{});if(!seen[k]){seen[k]=1;store.set("jkTip",seen);const c=JK_CTX[k];showToast(c[0],c[1],"")}
 }
 function pickJk(){const a=JK.filter(jkOn);return a[Math.floor(Math.random()*a.length)]}
 // v20: market money. Earned by finishing aisles, chests, market building and the album; spent on jokers and continues.
@@ -2842,7 +2863,7 @@ function closeShop(){
   $("ovShop").hidden=true;
   if($("ovShop").dataset.open){delete $("ovShop").dataset.open;if(S&&!S.over&&S.mode&&$("ovStart").hidden&&$("ovPause").hidden){S.paused=shopWasPaused;render()}}
 }
-function outLose(){if(S.bp)lose(T("Sepet doldu"),T("Sepette yer kalmadı, listede eksikler kaldı."));else if(mvl())lose(T("Hamle bitti"),T("Hamlen kalmadı, listede eksikler kaldı."));else lose(T("Süre doldu"),T("Kasa kapandı, listede eksikler kaldı."))}
+function outLose(){lose(S.bp?"Sepet doldu":mvl()?"Hamle bitti":"Süre doldu")}
 function timeUp(){
   if(S.kind==="bonus"){win();return}
   if(otTry())return;finOff();
@@ -2854,12 +2875,12 @@ function timeUp(){
   S.over=true;clearInterval(timerId);buzz(120);
   const prem=SHOP&&SHOP.premium(),dn=S.list.filter(x=>x.done).length;
   const wr=S.mode==="level"?wst():0;
-  $("endCard").innerHTML=`${wr>=2?`<div class="wsrisk" aria-label="${T("Sepet serisi")}"><span>🔥${wr}</span><b>⚠️</b></div>`:""}${lifeRisk()}<h2 class="endtitle">${S.bp?"🧺 "+T("Sepet doldu"):mvk?T("Hamle bitti"):T("Süre doldu")}</h2><p>${S.bp?T("Son şans! Sepette 6 yer daha ister misin?"):mvk?T("Son hamleler! 8 hamle daha ister misin?"):T("Kasa kapanıyor! 30 saniye daha ister misin?")}</p>
-    ${dn>0?`<div class="near">${T("Çok yaklaştın! {d}/{n} ürün tamam.",{d:dn,n:S.list.length})}<span class="mbar"><i style="width:${Math.round(dn/S.list.length*100)}%"></i></span></div>`:""}
-    ${canAd?`<button class="btn" id="contAd">${S.bp?(prem?"⭐":"🎬")+" +6 🧺":prem?"⭐ "+(mvk?T("+8 hamle al (Premium)"):T("+30 saniye al (Premium)")):"🎬 "+(mvk?T("Reklam izle: +8 hamle"):T("Reklam izle: +30 saniye"))}</button>`:""}
-    ${canJk?`<button class="btn${canAd?" out":""}" id="contJk">❄️ ${S.bp?"+6 🧺":mvk?T("1 Buz kullan: +8 hamle"):T("1 Buz kullan: +30 saniye")}<small>${T("Yedekte: {x}",{x:"❄️ "+frzHave})}</small></button>`:""}
-    ${canCoin?`<button class="btn out" id="contCoin">🪙 ${cc} · ${S.bp?"+6 🧺":mvk?T("+8 hamle"):T("+30 saniye")}<small>${T("Market paran: {n}",{n:coins()})}</small></button>`:""}
-    <p class="bank" id="contMsg"></p><button class="btn out" id="contNo">${T("Bitir")}</button>`;
+  $("endCard").innerHTML=`${wr>=2?`<div class="wsrisk" aria-label="${T("Sepet serisi")}"><span>🔥${wr}</span><b>⚠️</b></div>`:""}${lifeRisk()}${endIcon(S.bp?"Sepet doldu":mvk?"Hamle bitti":"Süre doldu")}
+    ${nearHtml(dn,S.list.length)}
+    ${(()=>{const gain=S.bp?"+6 🧺":mvk?"+8 👣":"+30 ⏱";return `${canAd?`<button class="btn big" id="contAd" aria-label="${mvk?T("Reklam izle: +8 hamle"):T("Reklam izle: +30 saniye")}">${prem?"⭐":"🎬"} ${gain}</button>`:""}
+    ${canJk?`<button class="btn${canAd?" out":""}" id="contJk" aria-label="${mvk?T("1 Buz kullan: +8 hamle"):T("1 Buz kullan: +30 saniye")}">❄️ ${gain}<small>❄️ ${frzHave}</small></button>`:""}
+    ${canCoin?`<button class="btn out" id="contCoin">🪙 ${cc} · ${gain}<small>🪙 ${coins()}</small></button>`:""}`})()}
+    <p class="bank" id="contMsg"></p><button class="btn out endno" id="contNo" aria-label="${T("Bitir")}">✕</button>`;
   $("ovEnd").hidden=false;ev("continue_offer",{level:S.level,n});
   const go=src=>{S.contN=n+1;S.contUsed=true;S.over=false;S.time=Math.max(0,S.time)+tb;S.total+=tb;if(S.bp)S.bpMin=Math.max(S.bpMin||0,0);$("ovEnd").hidden=true;render();startTimer();flashCombo(S.bp?"🧺 +"+tb:mvk?"👣 +8":"⏱ +30");ev("continue_use",{level:S.level,src})};
   let busy=false;
@@ -4463,7 +4484,7 @@ function ckWin(){
   setTimeout(()=>{main.classList.add("cooked");if(CK.lit){$("ckKit").classList.remove("lit");ckS.knob()}const d=document.createElement("span");d.className="ckdone";d.textContent=CK.L.dish;main.appendChild(d);
     sfx.win();burst(pr.left+pr.width/2,pr.top+pr.height/2,CK.L.dish,22);confetti(70);buzz([30,40,30,40,60])},300);
   setTimeout(()=>{
-    ckOverlay(`<div class="card"><p class="ckpre">${T("Bölüm {n}",{n:CK.c})}</p><div class="ckbig">${CK.L.dish}</div><h2 class="endtitle">${T("{x} hazır!",{x:CK.L.name})}</h2>
+    ckOverlay(`<div class="card"><div class="ckbig" role="img" aria-label="${T("{x} hazır!",{x:CK.L.name})}">${CK.L.dish}</div>
       <div class="ckstars">${ckStarsHtml(st)}</div><p class="ckcoin">🪙 +${coin}</p><button class="btn" id="ckNext">▶ ${ckRec(CK.c+1)[0]}</button>
       <div class="icons"><button class="ib t4" id="ckRe" aria-label="${T("Yeniden başla")}"><span>🔄</span></button><button class="ib t1" id="ckBk" aria-label="${T("Yemek tarifleri")}"><span>📖</span></button><button class="ib t2" id="ckHome" aria-label="${T("Ana ekran")}"><span>🏠</span></button></div></div>`);
     $("ckNext").onclick=()=>ckStart(CK.c+1);$("ckRe").onclick=()=>ckStart(CK.c);$("ckBk").onclick=()=>{ckExit();ckOpenBook()};$("ckHome").onclick=ckExit;
@@ -4474,7 +4495,7 @@ function ckLose(){
   const chips=CK.L.steps.map((z,i)=>{const inner=ckIco(z);return `<div class="ckstep ${i<CK.si?"done":i===CK.si?"cur":"next"}"><b>${i+1}</b>${inner}</div>`}).join("");
   ckOverlay(`<div class="card"><h2 class="endtitle">⏱️</h2><div class="ckbig" style="filter:grayscale(.7);opacity:.6">${CK.L.dish}</div>
     <div class="cklpath">${chips}</div>
-    <button class="btn" id="ckRe2">🔄 ${T("Tekrar dene")}</button>
+    <button class="btn" id="ckRe2" aria-label="${T("Tekrar dene")}">🔄</button>
     <div class="icons"><button class="ib t1" id="ckBk" aria-label="${T("Yemek tarifleri")}"><span>📖</span></button><button class="ib t2" id="ckHome" aria-label="${T("Ana ekran")}"><span>🏠</span></button></div></div>`);
   $("ckRe2").onclick=()=>ckStart(CK.c);$("ckBk").onclick=()=>{ckExit();ckOpenBook()};$("ckHome").onclick=ckExit;
 }
@@ -4793,14 +4814,14 @@ $("lifeBtn").onclick=()=>openLives(null);
 function stuckChance(){
   const n=S.contN||0,cc=COIN_CONT[Math.min(n,1)];
   const canAd=!!SHOP&&n<2,canCoin=n<2&&coins()>=cc;
-  if(S.mode==="daily"||S.tut||(!canAd&&!canCoin)){lose(T("Raflar tıkandı"),T("Hiç boş yer kalmadı."));return}
+  if(S.mode==="daily"||S.tut||(!canAd&&!canCoin)){lose("Raflar tıkandı");return}
   S.over=true;clearInterval(timerId);buzz(120);
   const prem=SHOP&&SHOP.premium(),dn=S.list.filter(x=>x.done).length,wr=S.mode==="level"?wst():0;
-  $("endCard").innerHTML=`${wr>=2?`<div class="wsrisk"><span>🔥${wr}</span><b>⚠️</b></div>`:""}${lifeRisk()}<h2 class="endtitle">🗄️ ${T("Raflar tıkandı")}</h2><p>${T("Son şans! Boş bir raf ister misin?")}</p>
-    ${dn>0?`<div class="near">${T("Çok yaklaştın! {d}/{n} ürün tamam.",{d:dn,n:S.list.length})}<span class="mbar"><i style="width:${Math.round(dn/S.list.length*100)}%"></i></span></div>`:""}
-    ${canAd?`<button class="btn" id="stAd">${prem?"⭐":"🎬"} +1 🗄️</button>`:""}
-    ${canCoin?`<button class="btn out" id="stCoin">🪙 ${cc} · +1 🗄️<small>${T("Market paran: {n}",{n:coins()})}</small></button>`:""}
-    <p class="bank" id="stMsg"></p><button class="btn out" id="stNo">${T("Bitir")}</button>`;
+  $("endCard").innerHTML=`${wr>=2?`<div class="wsrisk"><span>🔥${wr}</span><b>⚠️</b></div>`:""}${lifeRisk()}${endIcon("Raflar tıkandı")}
+    ${nearHtml(dn,S.list.length)}
+    ${canAd?`<button class="btn big" id="stAd">${prem?"⭐":"🎬"} +1 🗄️</button>`:""}
+    ${canCoin?`<button class="btn out" id="stCoin">🪙 ${cc} · +1 🗄️<small>🪙 ${coins()}</small></button>`:""}
+    <p class="bank" id="stMsg"></p><button class="btn out endno" id="stNo" aria-label="${T("Bitir")}">✕</button>`;
   $("ovEnd").hidden=false;ev("continue_offer",{level:S.level,n,why:"stuck"});
   const go=src=>{S.contN=n+1;S.contUsed=true;S.over=false;S.xsh=(S.xsh||0)+1;S.shelves.forEach(x=>delete x.pos);S.shelves.push({layers:[[null,null,null]]});
     $("ovEnd").hidden=true;render();startTimer();flashCombo("🗄️ ➕");sfx.bag();ev("continue_use",{level:S.level,src,why:"stuck"});
@@ -4809,7 +4830,7 @@ function stuckChance(){
   if(canAd)$("stAd").onclick=async()=>{if(busy)return;busy=true;$("stMsg").textContent=T("Bekle…");const ok=await SHOP.rewarded();busy=false;
     if(ok)go("ad");else $("stMsg").textContent=T("Reklam şu an hazır değil, biraz sonra tekrar dene.")};
   if(canCoin)$("stCoin").onclick=()=>{if(coins()<cc)return;addCoins(-cc);go("coins")};
-  $("stNo").onclick=()=>{S.over=false;lose(T("Raflar tıkandı"),T("Hiç boş yer kalmadı."))};
+  $("stNo").onclick=()=>{S.over=false;lose("Raflar tıkandı")};
 }
 window.RAF_V44={lives:()=>lives(),setLives:n=>{store.set("lives",{n,t:Date.now()});lifeRefresh()},bp:()=>S&&{bp:S.bp,time:S.time,total:S.total,min:S.bpMin},bpCap:l=>{RNG=seeded(l*7919+17);try{const lv=buildKind(l,null);return {cap:bpCap(lv),bp:bpOf(l,lv.kind),kind:lv.kind,sim:simPlay(lv)}}finally{RNG=Math.random}}};
 $("ckBtn").onclick=()=>{tone(1,.01);startMusic();ckOpenBook()};
@@ -5007,7 +5028,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
       ${r.fin?"":`<button class="btn" id="vrGo">▶</button>`}`;
     ov.hidden=false;$("vrClose").onclick=()=>{ov.hidden=true};if($("vrGo"))$("vrGo").onclick=()=>{ov.hidden=true;$("play").click()};
   }
-  window.RAF_V47={finOn,otTry,luckyChest,luckyPush,luckyFlush,lkOdds,lkReward,vrState,vrWin,vrLose,vrRefresh,openVr,st:()=>S,setLevel:n=>store.set("level",n),winNow:()=>winNow(),timeUp:()=>timeUp(),lose:()=>lose(T("Süre doldu"),""),force(v){window.RAF_VR_FORCE=v;vrRefresh()}};
+  window.RAF_V47={finOn,otTry,luckyChest,luckyPush,luckyFlush,lkOdds,lkReward,vrState,vrWin,vrLose,vrRefresh,openVr,st:()=>S,setLevel:n=>store.set("level",n),winNow:()=>winNow(),timeUp:()=>timeUp(),lose:()=>lose("Süre doldu"),force(v){window.RAF_VR_FORCE=v;vrRefresh()}};
 
   /* ---------- v48: weekly league (S1), falling-products break (S5), Picky (C6) ---------- */
   var LG_T=[["🥉","#D08A4E","Bronz lig"],["🥈","#9AA7B6","Gümüş lig"],["🥇","#F2B21B","Altın lig"],["💎","#3FB7EA","Elmas lig"]];
