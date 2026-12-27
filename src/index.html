@@ -1701,6 +1701,7 @@ body:has(.lkc) .fx{z-index:350}
 #retry{font-size:30px}
 .btn.endno{width:auto;min-width:64px;align-self:center;font-size:22px;padding:8px 22px}
 .goal b{font-size:30px}
+.goal .ge .gn{font:900 28px var(--f-fun);color:var(--ic-deep);letter-spacing:0;vertical-align:4px}
 .goal b .gte{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .goal .gh{font-size:30px;letter-spacing:0}
 .goal .gh em{font:900 15px var(--f-fun);font-style:normal;margin-left:8px;vertical-align:6px;background:#FFF3C4;color:#8A5A00;border-radius:10px;padding:2px 8px}
@@ -1708,6 +1709,7 @@ body:has(.lkc) .fx{z-index:350}
 .goal .gk i{font-size:13px}
 .goal .gtap{font-size:30px;animation:tapHint 1.2s ease-in-out infinite}
 @keyframes tapHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.trans .tbadge{position:absolute;top:-16px;right:-12px;font-size:26px;font-style:normal;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
 .trans .tname span{font-size:64px;display:inline-block;line-height:1}
 .trans .twarns{display:flex;gap:10px;justify-content:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) 1.9s both}
 .trans .twarn{font-size:30px;padding:6px 14px;animation:none}
@@ -2341,12 +2343,12 @@ function goalCard(){
   const hd=hardNow(),k=kindNow(),isNew=k&&!store.get("seen_"+k,false);if(k)store.set("seen_"+k,true);
   const bpNew=S.bp&&!k&&!store.get("seen_bp",false);if(bpNew)store.set("seen_bp",true);
   const wo=S.mode==="level"&&worldOf(S.level),wNew=wo&&!store.get("seen_w"+wo.i,false);if(wNew)store.set("seen_w"+wo.i,true);
-  const wait=!!(isNew||bpNew||wNew);
+  const wait=false;
   g.classList.toggle("hard",hd===1);g.classList.toggle("boss",hd===2);g.classList.toggle("kind",!!k);
   // v56: the start card is icons first: aisle number, theme, list. Words only the first time a new kind, the basket or a world shows up.
-  const expl=isNew||bpNew||wNew,hb=hd===2?500:hd===1?200:0;
-  g.innerHTML=`${hd?`<span class="gh" role="img" aria-label="${hd===2?T("PATRON REYON"):T("ZOR REYON")}">${hd===2?"👑":"🔥"}<em>⭐ +${hb}</em></span>`:""}${k?`<span class="gk">${KINDS[k][0]}${isNew?` ${KINDS[k][1]} ✨`:""}</span>`:""}${bpNew?`<span class="gk">🧺 ✨</span><div class="bpdemo"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:""}<b aria-label="${S.mode==="daily"?T("Günün listesi"):T("Reyon {n}",{n:S.level})+" · "+S.theme.name}">${S.mode==="daily"?"📅":`<span class="gte">${S.theme.e}</span> ${S.level}`}</b><div class="ge">${S.list.length>8?(k?KINDS[k][0]:S.bp?"🧺":KINDS.sweep[0]):S.list.map(x=>PRODUCTS[x.t][0]).join("")}</div>${expl?`<small>${aisleInfo()}</small>`:""}${wait?`<em class="gtap" aria-label="${T("Dokun ve başla")}">👆</em>`:""}`;
-  if(wo){const gb=g.querySelector("b");if(gb)gb.insertAdjacentHTML("beforebegin",`<span class="gk gw${wNew?" new":""}" style="--wc:${wo.w.c[1]}">${wo.w.e}${wNew?` ${wo.w.n} ✨`:""}${S.mods.length?` <em>${S.mods.map(m=>KINDS[m][0]).join("")}</em>`:""}</span>`);
+  const expl=false,hb=hd===2?500:hd===1?200:0;
+  g.innerHTML=`${hd?`<span class="gh" role="img" aria-label="${hd===2?T("PATRON REYON"):T("ZOR REYON")}">${hd===2?"👑":"🔥"}<em>⭐ +${hb}</em></span>`:""}${k?`<span class="gk">${KINDS[k][0]}${isNew?" ✨":""}</span>`:""}${bpNew?`<span class="gk">🧺 ✨</span><div class="bpdemo"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:""}<b aria-label="${S.mode==="daily"?T("Günün listesi"):T("Reyon {n}",{n:S.level})+" · "+S.theme.name}">${S.mode==="daily"?"📅":`<span class="gte">${S.theme.e}</span> ${S.level}`}</b><div class="ge">${S.list.length>8?`🛒<span class="gn">${S.list.length}</span>`:S.list.map(x=>PRODUCTS[x.t][0]).join("")}</div>${expl?`<small>${aisleInfo()}</small>`:""}${wait?`<em class="gtap" aria-label="${T("Dokun ve başla")}">👆</em>`:""}`;
+  if(wo){const gb=g.querySelector("b");if(gb)gb.insertAdjacentHTML("beforebegin",`<span class="gk gw${wNew?" new":""}" style="--wc:${wo.w.c[1]}">${wo.w.e}${wNew?" ✨":""}${S.mods.length?` <em>${S.mods.map(m=>KINDS[m][0]).join("")}</em>`:""}</span>`);
     if(wNew)setTimeout(()=>{burst(innerWidth/2,innerHeight*.35,wo.w.e,16);tone(523,.14,"triangle",.09);tone(784,.2,"triangle",.09,.15);tone(1047,.3,"triangle",.08,.32)},250)}
   if(S.color||S.big){const gb=g.querySelector("b");if(gb)gb.insertAdjacentHTML("beforebegin",`<span class="gk">${S.big?"🏬 ":""}${S.color?S.color.map(c=>FAM[c][0]).join(""):""}</span>`)}
   g.classList.remove("out");g.hidden=false;S.paused=true;S.goal=true;
@@ -2355,7 +2357,7 @@ function goalCard(){
   const close=()=>{clearTimeout(goalCard._t);document.removeEventListener("pointerup",tap,true);if(g.hidden)return;g.classList.add("out");setTimeout(()=>{g.hidden=true},340);if(S.goal){S.goal=false;if(!S.over&&$("ovPause").hidden&&$("ovShop").hidden)S.paused=false}};
   if(goalCard._off)goalCard._off();let off=false;goalCard._off=()=>{off=true;document.removeEventListener("pointerup",tap,true)};
   if(wait)setTimeout(()=>{if(!off&&S.goal)document.addEventListener("pointerup",tap,true)},350);
-  clearTimeout(goalCard._t);goalCard._t=setTimeout(close,wait?20000:hd||k?2400:1700);if(hd){buzz(40);tone(196,.25,"sawtooth",.07);tone(147,.35,"sawtooth",.07,.22)}
+  clearTimeout(goalCard._t);goalCard._t=setTimeout(close,isNew||bpNew||wNew?2600:hd||k?2400:1700);if(hd){buzz(40);tone(196,.25,"sawtooth",.07);tone(147,.35,"sawtooth",.07,.22)}
   if(k){tone(659,.12,"triangle",.09);tone(880,.16,"triangle",.09,.14)}
 }
 function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()}clearInterval(timerId);timerId=setInterval(()=>{if(S.over||S.paused)return;floorTick();if(S.rushT>0){S.rushT--;if(S.rushT<=0)endRush();renderTop();renderJokers();return}if(S.frzT>0){S.frzT--;if(S.frzT<=0)render();else renderTop();return}wobTick();if(!mvl()&&!S.relax){S.time--;if(S.time===FIN_T&&finOn()){flashCombo("⏱🔥 x2");sfx.rush();buzz([40,60,40])}if(S.time===10){flashCombo("⏰ 10");pkSay("worry",9500)}}renderTop();renderJokers();if(S.time%5===0)saveGame();if(S.time<=0&&(!mvl()||(Date.now()-(S.mvT||0)>1300&&!document.querySelector(".item.pop"))))timeUp()},1000)}
@@ -2723,9 +2725,7 @@ function aisleTransition(from,stars){
   if(!fxOn()){newGame(to);return}
   el.className="trans"+(hd===2?" boss":hd===1?" hard":"");
   el.innerHTML=`<div class="tstars2" aria-label="${T("Reyon {n} tamam!",{n:from})}">${[1,2,3].map(i=>i<=stars?"★":'<span class="off">★</span>').join("")}</div>
-    <div class="troad"><span class="tcart">🛒</span><span class="tn a" style="background:${a.bar}">${from}</span><span class="tn b" style="background:${b.bar}">${to}</span></div>
-    <div class="tname" aria-label="${T("Reyon {n}",{n:to})} · ${b.name}"><span>${b.e}</span></div>
-    ${hd||kd?`<div class="twarns">${hd?`<span class="twarn" aria-label="${hd===2?T("PATRON REYON"):T("ZOR REYON")}">${hd===2?"👑":"🔥"}</span>`:""}${kd?`<span class="twarn kind" aria-label="${KINDS[kd][1]}">${KINDS[kd][0]}</span>`:""}</div>`:""}
+    <div class="troad"><span class="tcart">🛒</span><span class="tn a" style="background:${a.bar}">${from}</span><span class="tn b${hd===2?" boss":hd===1?" hard":""}" style="background:${hd===2?"#6B45E0":hd===1?"#E5331B":b.bar}" aria-label="${T("Reyon {n}",{n:to})} · ${b.name}">${to}${hd?`<i class="tbadge">${hd===2?"👑":"🔥"}</i>`:kd?`<i class="tbadge">${KINDS[kd][0]}</i>`:""}</span></div>
     <small class="tskip" aria-label="${T("Dokun ve başla")}">👆</small>`;
   el.hidden=false;
   tone(523,.1,"triangle",.1,.55);tone(659,.1,"triangle",.1,.85);tone(784,.1,"triangle",.1,1.15);tone(1047,.22,"triangle",.12,1.6);
