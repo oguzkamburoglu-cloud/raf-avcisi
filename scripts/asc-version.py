@@ -20,18 +20,18 @@ def api(method, path, body=None, soft=False):
         raise SystemExit(f"::error::{method} {path} → {e.code}\n{msg[:3000]}")
 
 NEW = {
- "tr": "• Picky takıldığında ipucu veriyor ve marketinde sana yardım ediyor\n• Mutfak bölümleri daha zorlu: daha çok açık dolap, sıradaki dolapları gör, 5 yuvalı sepet\n• Hata düzeltmeleri ve iyileştirmeler",
- "en": "• Picky gives you tips when you're stuck and helps out in your market\n• Kitchen levels are more challenging: more open cupboards, a peek at the next ones, a 5-slot basket\n• Bug fixes and improvements",
- "de": "• Picky gibt dir Tipps, wenn du feststeckst, und hilft in deinem Markt\n• Küchenlevel sind kniffliger: mehr offene Schränke, Vorschau auf die nächsten, Korb mit 5 Plätzen\n• Fehlerbehebungen und Verbesserungen",
- "es": "• Picky te da pistas cuando te atascas y te ayuda en tu súper\n• Los niveles de cocina son más desafiantes: más armarios abiertos, vista de los siguientes y cesta de 5 huecos\n• Correcciones y mejoras",
- "fr": "• Picky te donne des astuces quand tu bloques et t'aide dans ton magasin\n• Les niveaux cuisine sont plus corsés : plus de placards ouverts, aperçu des suivants, panier à 5 places\n• Corrections et améliorations",
- "pt": "• Picky dá dicas quando você trava e ajuda no seu mercado\n• As fases de cozinha estão mais desafiadoras: mais armários abertos, prévia dos próximos e cesta de 5 espaços\n• Correções e melhorias",
- "ru": "• Пики подсказывает, когда вы застряли, и помогает в вашем магазине\n• Уровни кухни стали сложнее: больше открытых шкафов, видны следующие, корзина на 5 мест\n• Исправления и улучшения",
- "it": "• Picky ti dà suggerimenti quando sei bloccato e ti aiuta nel tuo market\n• I livelli cucina sono più impegnativi: più armadietti aperti, anteprima dei prossimi, cestino da 5 posti\n• Correzioni e miglioramenti",
- "ja": "• 行き詰まったらPickyがヒントをくれて、お店でも手伝ってくれます\n• キッチンステージがより手ごたえアップ：開いた戸棚が増え、次の戸棚が見え、カゴは5枠に\n• 不具合の修正と改善",
- "ko": "• 막히면 Picky가 힌트를 주고 마켓에서도 도와줘요\n• 주방 레벨이 더 도전적으로: 열린 찬장 증가, 다음 찬장 미리 보기, 5칸 바구니\n• 버그 수정 및 개선",
- "zh-Hans": "• 卡关时 Picky 会给你提示，还会在你的超市里帮忙\n• 厨房关卡更有挑战：更多打开的橱柜、可预览接下来的橱柜、5 格篮子\n• 问题修复和改进",
- "zh-Hant": "• 卡關時 Picky 會給你提示，還會在你的超市裡幫忙\n• 廚房關卡更有挑戰：更多打開的櫥櫃、可預覽接下來的櫥櫃、5 格籃子\n• 問題修復和改進"
+ "tr": "• Reyon 31'den sonra yeni dünyalar, daha kısa ve temposu değişen reyonlar\n• Oyun artık 21 dilde\n• Yeni joker ikonları ve yazısız, ikonlu bölüm kartları\n• Hata düzeltmeleri ve iyileştirmeler",
+ "en": "• New worlds after Aisle 31, with shorter aisles and changing pace\n• The game now speaks 21 languages\n• New booster icons and icon-only level cards\n• Bug fixes and improvements",
+ "de": "• Neue Welten ab Gang 31, mit kürzeren Gängen und wechselndem Tempo\n• Das Spiel gibt es jetzt in 21 Sprachen\n• Neue Booster-Symbole und Levelkarten nur mit Symbolen\n• Fehlerbehebungen und Verbesserungen",
+ "es": "• Nuevos mundos a partir del pasillo 31, con pasillos más cortos y ritmo cambiante\n• El juego ya está en 21 idiomas\n• Nuevos iconos de potenciadores y tarjetas de nivel solo con iconos\n• Correcciones y mejoras",
+ "fr": "• De nouveaux mondes après le rayon 31, avec des rayons plus courts et un rythme variable\n• Le jeu est maintenant disponible en 21 langues\n• Nouvelles icônes de bonus et cartes de niveau en icônes\n• Corrections et améliorations",
+ "pt": "• Novos mundos depois do corredor 31, com corredores mais curtos e ritmo variado\n• O jogo agora tem 21 idiomas\n• Novos ícones de reforços e cartões de fase só com ícones\n• Correções e melhorias",
+ "ru": "• Новые миры после 31-го ряда: ряды короче, темп меняется\n• Игра теперь на 21 языке\n• Новые значки бустеров и карточки уровней из одних значков\n• Исправления и улучшения",
+ "it": "• Nuovi mondi dopo la corsia 31, con corsie più brevi e ritmo variabile\n• Il gioco ora parla 21 lingue\n• Nuove icone dei potenziamenti e schede livello solo con icone\n• Correzioni e miglioramenti",
+ "ja": "• 31番通路以降に新しいワールド。通路は短く、テンポに変化\n• ゲームが21言語に対応\n• 新しいブースターアイコンと、アイコンだけのステージカード\n• 不具合の修正と改善",
+ "ko": "• 31번 통로 이후 새로운 월드, 더 짧은 통로와 변화하는 템포\n• 이제 21개 언어 지원\n• 새 부스터 아이콘과 아이콘만 있는 레벨 카드\n• 버그 수정 및 개선",
+ "zh-Hans": "• 第 31 条货道之后开启新世界，货道更短、节奏多变\n• 游戏现已支持 21 种语言\n• 全新道具图标，关卡卡片只用图标\n• 问题修复和改进",
+ "zh-Hant": "• 第 31 條貨道之後開啟新世界，貨道更短、節奏多變\n• 遊戲現已支援 21 種語言\n• 全新道具圖示，關卡卡片只用圖示\n• 問題修復和改進"
 }
 def pick(loc):
     if loc in NEW: return NEW[loc]
