@@ -498,9 +498,14 @@
             sale[k] = { was: was, pct: pct || Math.round((1 - p.price / full) * 100) };
           } else delete sale[k];
         });
+        faLog("iap_products", { n: Object.keys(best).length });
       })
-      .catch(function () {});
+      .catch(function (e) { faLog("iap_products", { n: 0, err: errText(e) }); });
   }
+  // v57: purchase funnel in Firebase Analytics (start, cancel, fail with the store's message), so a
+  // broken store is visible in the data instead of looking like nobody tried to buy.
+  function faLog(name, params) { try { if (window.RAF_ANALYTICS) window.RAF_ANALYTICS.log(name, params || {}); } catch (e) {} }
+  function errText(e) { var m = (e && (e.message || e.code || e.errorMessage)) || String(e || ""); return String(m).slice(0, 90); }
   function checkPremium() {
     if (!IAP) return Promise.resolve();
     return IAP.getPurchases({ productType: "inapp" })
@@ -616,6 +621,7 @@
   function buy(kind) {
     if (!IAP || !PRODUCT_IDS[kind]) return Promise.resolve(false);
     buying = true;
+    faLog("purchase_start", { id: kind, price: prices[kind] || "" });
     return IAP.purchaseProduct({
       productIdentifier: PRODUCT_IDS[kind], productType: "inapp", quantity: 1,
       offerToken: (!amazon && platform === "android" && offers[kind]) || undefined,   // the discounted offer, if one is on
@@ -625,7 +631,11 @@
         if (platform === "ios" && t && t.transactionId) iosRemember(t.transactionId);
         if (kind === "premium") setPremium(); return true;
       })
-      .catch(function () { return false; })
+      .catch(function (e) {
+        var m = errText(e);
+        faLog(/cancel/i.test(m) ? "purchase_cancel" : "purchase_fail", { id: kind, err: m });
+        return false;
+      })
       .then(function (ok) { buying = false; return ok; });
   }
 
