@@ -2174,9 +2174,11 @@ function levelSpec(l,kind){
   // v55: short aisles: at most 14 kinds (16 on a big aisle), about 2-3 minutes
   if(kind!=="bonus")types=Math.min(types,big?16:14);
   const fe=easeOf(l,kind);if(fe)types=Math.max(3,types-fe);
+  // v57: the very first aisle is a quick win: 3 kinds on 5 shelves (most new players left during aisle 1)
+  const first=l===1&&kind==="";if(first)types=3;
   const items=types*3;
   let shelves=Math.ceil(items/(3*layers))+(wo?[3,2,2,2][tr]+(big?1:0):3)+(e<=8?1:0);
-  shelves=Math.max(4,Math.min(shelves,big?24:12));
+  shelves=Math.max(4,Math.min(shelves,big?24:12));if(first)shelves=5;
   let listCount=Math.min(2+Math.floor(e/3),6);
   const hd=hardOf(l),per=wo?Math.max(2.1,[2.8,2.6,2.45,2.3][tr]-.04*Math.min(wo.i,5)-.05*Math.min(wo.tour,3)):Math.max(2.4,3.3-e*.04);
   let time=Math.round((40+items*per)*(hd===2?.78:hd===1?.86:1));
@@ -2305,7 +2307,7 @@ function newGame(l,mode){
   const base=mode==="daily"?0:store.get("score",0);
   S={level:l,mode,kind:lv.kind||"",gold:-1,theme:mode==="daily"?THEMES[5]:themeOf(l),shelves:lv.shelves,list:lv.list,time:lv.sp.time,total:lv.sp.time,score:base,startScore:base,
      sel:null,hist:[],undo:3,hint:1,shuf:1,frz:1,shelf:1,look:1,cut:1,lit:false,frzT:0,xsh:0,shN0:lv.shelves.length,combo:0,clears:0,moves:0,over:false,mult:1,fromList:!!forced,
-     tut:mode==="level"&&l===1&&!store.get("tutDone",false),basket:[],bcap:3,sale:-1,paused:false,rush:0,rushT:0,lastAct:Date.now()};
+     tut:mode==="level"&&l===1&&!store.get("tutDone",false),first:mode==="level"&&l===1&&!store.get("tutDone",false),basket:[],bcap:3,sale:-1,paused:false,rush:0,rushT:0,lastAct:Date.now()};
   if(leanJk()&&!S.tut&&(mode==="level"&&l>=ECO_LV||mode==="daily"&&store.get("level",1)>=ECO_LV))Object.assign(S,ECO_JK);
   S.belt=lv.belt||null;S.beltN=4;S.exp=null;S.mods=mode==="level"?lv.mods||[]:[];S.color=mode==="level"?lv.color||null:null;S.big=mode==="level"&&!!lv.sp.big;shapeSet();
   S.relax=mode==="level"&&store.get("relax",false)===true&&!mvl()&&S.kind!=="bonus";
@@ -2360,7 +2362,7 @@ function goalCard(){
   clearTimeout(goalCard._t);goalCard._t=setTimeout(close,isNew||bpNew||wNew?2600:hd||k?2400:1700);if(hd){buzz(40);tone(196,.25,"sawtooth",.07);tone(147,.35,"sawtooth",.07,.22)}
   if(k){tone(659,.12,"triangle",.09);tone(880,.16,"triangle",.09,.14)}
 }
-function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()}clearInterval(timerId);timerId=setInterval(()=>{if(S.over||S.paused)return;floorTick();if(S.rushT>0){S.rushT--;if(S.rushT<=0)endRush();renderTop();renderJokers();return}if(S.frzT>0){S.frzT--;if(S.frzT<=0)render();else renderTop();return}wobTick();if(!mvl()&&!S.relax){S.time--;if(S.time===FIN_T&&finOn()){flashCombo("⏱🔥 x2");sfx.rush();buzz([40,60,40])}if(S.time===10){flashCombo("⏰ 10");pkSay("worry",9500)}}renderTop();renderJokers();if(S.time%5===0)saveGame();if(S.time<=0&&(!mvl()||(Date.now()-(S.mvT||0)>1300&&!document.querySelector(".item.pop"))))timeUp()},1000)}
+function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()}clearInterval(timerId);timerId=setInterval(()=>{if(S.over||S.paused)return;floorTick();if(S.rushT>0){S.rushT--;if(S.rushT<=0)endRush();renderTop();renderJokers();return}if(S.frzT>0){S.frzT--;if(S.frzT<=0)render();else renderTop();return}wobTick();if(!mvl()&&!S.relax&&!S.first){S.time--;if(S.time===FIN_T&&finOn()){flashCombo("⏱🔥 x2");sfx.rush();buzz([40,60,40])}if(S.time===10){flashCombo("⏰ 10");pkSay("worry",9500)}}renderTop();renderJokers();if(S.time%5===0)saveGame();if(S.time<=0&&(!mvl()||(Date.now()-(S.mvT||0)>1300&&!document.querySelector(".item.pop"))))timeUp()},1000)}
 
 const LOCKED=Object.freeze([-999,-999,-999]); // a shuttered shelf looks full of boxes to the game logic
 function front(si){const s=S.shelves[si];return s.lock>0?LOCKED:s.layers[0]}
@@ -2475,7 +2477,7 @@ function afterClear(si,t){
   if(PRODUCTS[t][2]===evtCat()&&!S.tut)evtAdd();
   if(t===S.gold){S.gold=-1;const gk=pickJk();S[gk]++;setTimeout(()=>{flashCombo("⭐ +1 "+BOOST[gk][0]);sfx.bag();renderJokers()},800);}
   sfx.clear(S.combo);buzz(25);
-  if(S.tut){S.tut=false;store.set("tutDone",true);coach(T("Harika! Raf temizlendi, listedeki ürün işaretlendi."),2600);}
+  if(S.tut){S.tut=false;store.set("tutDone",true);ev("tut_done",{});coach(T("Harika! Raf temizlendi, listedeki ürün işaretlendi."),2600);}
   if(S.combo>1)comboShow();
   front(si).fill(null);
   openBox();tickLocks(si);
@@ -2871,7 +2873,9 @@ function timeUp(){
   const mvk=mvl(),n=S.contN||0,tb=S.bp?6:mvk?8:30;
   const frzHave=(S.frz||0)+(bank().frz||0);
   const canAd=!!SHOP&&n<2,canJk=n<1&&frzHave>0&&jkOn("frz"),cc=COIN_CONT[Math.min(n,1)],canCoin=n<2&&coins()>=cc;
-  if(!canAd&&!canJk&&!canCoin){outLose();return}
+  // v57: a paid way on in the moment it matters: the one-time starter pack (Reyon 3+), else 1200 coins when coins are short
+  const buyK=!SHOP||n>=2||S.mode!=="level"||S.level<3?"":!store.get("starterBought",false)&&SHOP.price("starter")?"starter":!canCoin&&SHOP.price("coins1")?"coins1":"";
+  if(!canAd&&!canJk&&!canCoin&&!buyK){outLose();return}
   S.over=true;clearInterval(timerId);buzz(120);
   const prem=SHOP&&SHOP.premium(),dn=S.list.filter(x=>x.done).length;
   const wr=S.mode==="level"?wst():0;
@@ -2879,7 +2883,8 @@ function timeUp(){
     ${nearHtml(dn,S.list.length)}
     ${(()=>{const gain=S.bp?"+6 🧺":mvk?"+8 👣":"+30 ⏱";return `${canAd?`<button class="btn big" id="contAd" aria-label="${mvk?T("Reklam izle: +8 hamle"):T("Reklam izle: +30 saniye")}">${prem?"⭐":"🎬"} ${gain}</button>`:""}
     ${canJk?`<button class="btn${canAd?" out":""}" id="contJk" aria-label="${mvk?T("1 Buz kullan: +8 hamle"):T("1 Buz kullan: +30 saniye")}">❄️ ${gain}<small>❄️ ${frzHave}</small></button>`:""}
-    ${canCoin?`<button class="btn out" id="contCoin">🪙 ${cc} · ${gain}<small>🪙 ${coins()}</small></button>`:""}`})()}
+    ${canCoin?`<button class="btn out" id="contCoin">🪙 ${cc} · ${gain}<small>🪙 ${coins()}</small></button>`:""}
+    ${buyK?`<button class="btn out" id="contBuy" aria-label="${buyK==="starter"?T("Başlangıç paketi"):"1200 🪙"}">${buyK==="starter"?"🎁":"🪙"} ${gain}<small>${SHOP.price(buyK)} · ${buyK==="starter"?"🪙500 + 🧰×3":"🪙1200"}</small></button>`:""}`})()}
     <p class="bank" id="contMsg"></p><button class="btn out endno" id="contNo" aria-label="${T("Bitir")}">✕</button>`;
   $("ovEnd").hidden=false;ev("continue_offer",{level:S.level,n});
   const go=src=>{S.contN=n+1;S.contUsed=true;S.over=false;S.time=Math.max(0,S.time)+tb;S.total+=tb;if(S.bp)S.bpMin=Math.max(S.bpMin||0,0);$("ovEnd").hidden=true;render();startTimer();flashCombo(S.bp?"🧺 +"+tb:mvk?"👣 +8":"⏱ +30");ev("continue_use",{level:S.level,src})};
@@ -2889,6 +2894,10 @@ function timeUp(){
     if(ok)go("ad");else $("contMsg").textContent=T("Reklam şu an hazır değil, biraz sonra tekrar dene.")};
   if(canJk)$("contJk").onclick=()=>{if(S.frz>0)S.frz--;else{const b=bank();b.frz=Math.max(0,(b.frz||0)-1);store.set("bank",b)}go("joker")};
   if(canCoin)$("contCoin").onclick=()=>{if(coins()<cc)return;addCoins(-cc);go("coins")};
+  if(buyK){ev("offer_show",{id:buyK,where:"continue",level:S.level});$("contBuy").onclick=async()=>{if(busy)return;busy=true;$("contMsg").textContent=T("Bekle…");
+    const ok=await SHOP.buy(buyK);busy=false;
+    if(ok){if(buyK==="starter"){store.set("starterBought",true);addCoins(500);addBank(3)}else addCoins(1200);ev("purchase",{id:buyK,where:"continue"});go("buy");try{confetti(30);sfx.win()}catch(e){}}
+    else $("contMsg").textContent=T("Satın alma tamamlanmadı.")}}
   $("contNo").onclick=()=>{S.over=false;outLose()};
 }
 /* boosters */
@@ -3442,7 +3451,7 @@ function listHop(){
    Picky lights a 💡 and a hand shows the next move: the product glows, the hand carries it to the shelf that flashes.
    Tapping Picky during play also asks for a tip (at most every 12 s). ---------- */
 var TIP={s:null,at:0,sig:"",prog:0,el:null,tm:0,n:0};
-function tipWait(){const l=S.mode==="daily"?8:S.level,h=hardNow()?2:0;return {idle:(l<=5?5:l<=15?6:8)+h,prog:(l<=5?15:l<=15?18:22)+h*2,again:(l<=5?6:8)+h}}
+function tipWait(){if(S.first)return {idle:3,prog:6,again:4};const l=S.mode==="daily"?8:S.level,h=hardNow()?2:0;return {idle:(l<=5?5:l<=15?6:8)+h,prog:(l<=5?15:l<=15?18:22)+h*2,again:(l<=5?6:8)+h}}
 function tipClear(){clearTimeout(TIP.tm);if(TIP.el){TIP.el.remove();TIP.el=null}document.querySelectorAll(".tipsrc").forEach(e=>e.classList.remove("tipsrc"))}
 function tipShow(byTap){
   if(!S||S.over||!S.mode)return false;
@@ -4840,7 +4849,7 @@ window.RAF_CK=()=>CK;window.RAF_CKT={tap:i=>ckTap(i),station:a=>ckStation(a),sta
 $("dailyBtn").onclick=()=>{$("ovStart").hidden=true;tone(1,.01);startMusic();newGame(0,"daily")};
 const savedLevel=store.get("level",1);
 showStart();
-runIntro(()=>{if(wheelReady()&&store.get("level",1)>=2&&!LINK.from)setTimeout(()=>{if(!$("ovStart").hidden){$("ovStart").hidden=true;openWheel()}},500)});
+runIntro(()=>{if(store.get("level",1)===1&&!store.get("tutDone",false)&&!loadSave()){setTimeout(()=>{if(!$("ovStart").hidden&&[...document.querySelectorAll(".ov")].every(o=>o.id==="ovStart"||o.hidden)){ev("auto_start",{});$("play").click()}},400);return}if(wheelReady()&&store.get("level",1)>=2&&!LINK.from)setTimeout(()=>{if(!$("ovStart").hidden){$("ovStart").hidden=true;openWheel()}},500)});
 $("play").onclick=()=>{$("ovStart").hidden=true;tone(1,.01);startMusic();const sv=loadSave();if(sv)resumeGame(sv);else newGame(store.get("level",1))};
 $("pause").onclick=pauseGame;
 function setMusicLabel(){const l=T("Müzik: {s}",{s:musicOn?T("Açık"):T("Kapalı")});$("pMusic").classList.toggle("off",!musicOn);$("pMusic").setAttribute("aria-label",l);$("pMusic").title=l}setMusicLabel();
@@ -4863,7 +4872,8 @@ function notifPlan(){
   ])}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)notifPlan()});
-window.RAF_ONPAUSE=()=>{if(S&&!S.over&&S.mode&&$("ovStart").hidden&&$("ovMap").hidden&&!S.goal)pauseGame();clearInterval(timerId);try{ac&&ac.suspend()}catch(e){}};
+window.RAF_V57={S:()=>S,tapItem:(a,b)=>tapItem(a,b),tapShelf:a=>tapShelf(a),hint:()=>hintMove(),timeUp:()=>timeUp()}; // hooks for automated tests
+window.RAF_ONPAUSE=()=>{if(S&&!S.over&&S.mode&&!S.quitLogged){S.quitLogged=true;ev("level_leave",{level:S.level,mode:S.mode,clears:S.clears||0,moves:S.moves||0,left:S.time||0,first:S.first?1:0})}if(S&&!S.over&&S.mode&&$("ovStart").hidden&&$("ovMap").hidden&&!S.goal)pauseGame();clearInterval(timerId);try{ac&&ac.suspend()}catch(e){}};
 window.RAF_ONRESUME=()=>{try{ac&&ac.resume()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)RAF_ONPAUSE();else RAF_ONRESUME()});
 
@@ -5273,7 +5283,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
       const it=document.getElementById("intro"),busy=$("ovStart").hidden||(it&&!it.hidden)||document.hidden||[...document.querySelectorAll(".ov")].some(o=>o.id!=="ovStart"&&!o.hidden);
       if(busy){if(++n<40&&!$("ovStart").hidden||it&&!it.hidden)setTimeout(tryIt,800);return}
       PK_SESSION=true;
-      if(!store.get("pkIntro",0))pkIntro();
+      if(!store.get("pkIntro",0)){if(store.get("level",1)>=2)pkIntro()}
       else if(!store.get("pkPL",0)&&store.get("level",1)>=4&&!LINK.from)pkPickyList();
       else if(store.get("pkHi","")!==dayKey())pkHello();
     };setTimeout(tryIt,1400);
