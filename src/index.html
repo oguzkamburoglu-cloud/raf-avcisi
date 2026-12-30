@@ -230,20 +230,21 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 .item.pw-b .pwb{box-shadow:0 0 0 2.5px #FF5A36,0 2px 0 2.5px rgba(0,0,0,.22)}
 .item.pwnew .pwb{transform:scale(1.4)}
 @keyframes pwb{50%{transform:scale(1.3) rotate(-10deg)}}
+.fx .pwbag{position:absolute;font-size:92px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
 .fx .pwcart{position:absolute;left:0;font-size:68px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
 #pfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:13}
 body:has(.bchest) #pfx,body:has(.lkc) #pfx{z-index:351}
-.item.zapd{filter:brightness(1.35) drop-shadow(0 0 6px #7FD0FF) drop-shadow(0 0 14px #3FA7FF);animation:zapj .07s steps(2) infinite}
+.item.zapd{filter:brightness(1.3) drop-shadow(0 0 6px #FF8A8A) drop-shadow(0 0 12px #FF3B3B);animation:zapj .09s steps(2) infinite}
 @keyframes zapj{0%{transform:scale(1.18) translate(-1.5px,1px) rotate(-4deg)}100%{transform:scale(1.22) translate(1.5px,-1px) rotate(3deg)}}
-.shelf .back span.zapd{filter:brightness(1.4) drop-shadow(0 0 8px #7FD0FF);opacity:1}
+.shelf .back span.zapd{filter:brightness(1.4) drop-shadow(0 0 8px #FF6B6B);opacity:1}
 .item.zapd.boom{filter:brightness(1.5) drop-shadow(0 0 10px #FF8A00);animation:zapj .05s steps(2) infinite}
 .fx .pwsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fx .pwring{position:absolute;width:min(70vw,320px);height:min(70vw,320px);border-radius:50%;border:8px solid #FFC400;background:radial-gradient(circle,rgba(255,255,255,.55) 0,rgba(255,90,54,.45) 45%,rgba(255,90,54,0) 70%)}
 .pwflash{position:fixed;inset:0;background:#fff;opacity:.5;pointer-events:none;z-index:13;animation:pwfl .25s ease-out forwards}
 @keyframes pwfl{to{opacity:0}}
 .fx .pwbask{position:absolute;font-size:64px;line-height:1;transform:translate(-50%,-50%);font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
-.item.pw-d{background:conic-gradient(rgba(255,77,77,.55),rgba(255,196,0,.55),rgba(61,220,132,.55),rgba(63,167,255,.55),rgba(176,77,255,.55),rgba(255,77,77,.55));border-radius:50%}
-.item.pw-d .pwb{box-shadow:0 0 0 2.5px #B04DFF,0 2px 0 2.5px rgba(0,0,0,.22)}
+.item.pw-d{background:radial-gradient(circle at 50% 55%,rgba(255,170,230,.95) 0,rgba(214,77,180,.5) 42%,rgba(214,77,180,0) 70%);border-radius:50%}
+.item.pw-d .pwb{box-shadow:0 0 0 2.5px #D64DB4,0 2px 0 2.5px rgba(0,0,0,.22)}
 .item.disc{animation:pwdisc .7s cubic-bezier(.5,0,.8,.4) forwards}
 .shelf .back span.disc{animation:pwdisc .7s ease-in forwards;opacity:1}
 @keyframes pwdisc{0%{filter:brightness(1)}35%{transform:translateY(-6px) scale(1.25);filter:brightness(1.8) drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #E1D4FF);opacity:1}100%{transform:translateY(-18px) scale(.2);filter:brightness(3) drop-shadow(0 0 16px #fff);opacity:0}}
@@ -3206,7 +3207,7 @@ function render(){
 /* ---------- v58: power products (⚡ lightning, 💣 bomb), chains and the checkout party ---------- */
 // A fast streak puts a power on a product on the shelves: 2 clears inside the combo window give ⚡, 3 give 💣 (from Reyon 7).
 // Clearing that product's trio fires it. Every blast takes whole sets (every copy of a product), so no aisle can lock up.
-const PW_LV={z:3,b:7,d:12},PW_IC={z:"⚡",b:"🏷️",d:"🌈"},PW_COST={z:80,b:120};
+const PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🛍️"},PW_COST={z:80,b:120};
 function pwOn(k){if(!S||S.tut||S.fest||S.over)return false;const l=S.mode==="daily"?store.get("level",1):S.mode==="level"?S.level:0;return l>=(PW_LV[k]||999)}
 function pwOf(t){return (S&&S.pw||[]).find(p=>p.t===t)}
 function pwCount(){const c={};S.shelves.forEach(sh=>sh.layers.forEach(L=>L.forEach(x=>{if(x==null)return;const t=x<0?-x-1:x;c[t]=(c[t]||0)+1})));(S.basket||[]).forEach(t=>{c[t]=(c[t]||0)+1});if(S.floor)c[S.floor.t]=(c[S.floor.t]||0)+1;return c}
@@ -3326,15 +3327,14 @@ function pfxLoot(x,y,n,o){o=o||{};for(let i=0;i<n;i++){const a=pfxR(0,6.283),v=p
 function pfxScanIt(q,delay){pfx({ty:"scan",add:1,x:q.x,y:q.y,w:58,h:48,life:300,delay});pfx({ty:"code",x:q.x,y:q.y+30,life:620,delay:(delay||0)+120,z:8})}
 function pfxStar(x,y,c,s,delay){pfx({ty:"star",add:1,x,y,c:c||"#BFE8FF",s:s||22,life:360,delay:delay||0})}
 function pfxCol(t){const f=t!=null&&t>=0?famOf(t):"";return f&&FAM[f]?FAM[f][1]:"#FFE082"}
-// ⚡ a forked, flickering bolt; the target crackles, then a spark shower and a glint
-function pfxBolt(a,b,delay){delay=delay||0;
-  pfx({ty:"glow",add:1,x:a.x,y:a.y,s0:30,s1:70,c:"#59B8FF",life:200,delay});
-  pfx({ty:"bolt",add:1,a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},life:260,delay});
-  pfx({ty:"glow",add:1,x:b.x,y:b.y,s0:40,s1:130,c:"#59B8FF",life:320,delay:delay+30});
-  pfx({ty:"flare",add:1,x:b.x,y:b.y,w:170,h:9,c:"#9BD8FF",life:260,delay:delay+30});
-  pfxStar(b.x,b.y,"#BFE8FF",26,delay+40);
-  for(let i=0;i<3;i++){const an=pfxR(0,6.283),L=pfxR(18,34);pfx({ty:"bolt",add:1,nb:0,a:{x:b.x,y:b.y},b:{x:b.x+Math.cos(an)*L,y:b.y+Math.sin(an)*L},life:140,delay:delay+60+i*55})}
-  pfxSparks(b.x,b.y,10,["#E8F7FF","#9BD8FF","#59B8FF","#fff"],{v0:200,v1:560,gr:700,delay:delay+30,l0:260,l1:520});
+// 💳 card tap: contactless waves at the source, a red scanner beam to the target, flickering bolt; the target crackles, then a spark shower and a glint
+function pfxBolt(a,b,delay){delay=delay||0;const R="#FF3B3B";
+  for(let i=0;i<3;i++)pfx({ty:"ring",add:1,x:a.x,y:a.y,r0:6,r1:34,w:4,c:"#FF8A8A",life:300,delay:delay+i*70});
+  pfx({ty:"beam",add:1,a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},cs:[R,"#FF6B6B"],ci:0,life:300,delay});
+  pfx({ty:"glow",add:1,x:b.x,y:b.y,s0:36,s1:110,c:R,life:320,delay:delay+60});
+  pfx({ty:"flare",add:1,x:b.x,y:b.y,w:150,h:8,c:"#FF6B6B",life:260,delay:delay+60});
+  pfxStar(b.x,b.y,"#FFB3B3",22,delay+70);
+  pfxSparks(b.x,b.y,8,["#FFD0D0","#FF6B6B","#fff"],{v0:150,v1:420,gr:600,delay:delay+60,l0:240,l1:480});
   pfxScanIt(b,delay+70);
 }
 // 🏷️ sale tag: a gold flash, a spiky "%" sale sticker bursts open, red and gold rings, price tags, coins and receipt paper fly out
@@ -3377,6 +3377,19 @@ function pfxCart(bx,cy,hits){if(!fxOn())return;const c=pfxTop("pwcart",-90,cy,"�
     f.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,0)-70}px) rotate(200deg) scale(1.2)`},{transform:`translate(${dx}px,${dy}px) rotate(360deg) scale(.55)`}],{duration:430,easing:"ease-in",fill:"forwards"}).onfinish=()=>{f.remove();
       c.animate([{transform:`translate(-50%,-50%) translateX(${X+90}px)`},{transform:`translate(-50%,-50%) translateX(${X+90}px) scale(1.12,.88)`},{transform:`translate(-50%,-50%) translateX(${X+90}px)`}],{duration:160});pfxStar(X-14,cy-26,"#FFE082",16);try{tone(1320+i*60,.05,"triangle",.04)}catch(e){}}},880+i*55)});
   setTimeout(()=>{c.animate([{transform:`translate(-50%,-50%) translateX(${X+90}px)`},{transform:`translate(-50%,-50%) translateX(${X+90+60}px) rotate(-6deg)`,offset:.2},{transform:`translate(-50%,-50%) translateX(${innerWidth+200}px) rotate(-6deg)`}],{duration:520,easing:"ease-in",fill:"forwards"}).onfinish=()=>c.remove()},Math.min(12,hits.length)*55+1450)}
+// 🛍️ shopping bag: the targets light up in their colour, a big bag drops onto the shelves, the products hop in, the bag pops away
+function pfxBag(br,hits,H){if(!fxOn())return;const X=br.left+br.width/2,cy=br.top+br.height*.46;
+  pfx({ty:"dim",a:.32,life:1700,z:-10});
+  hits.forEach((h,i)=>{const c=H[i%H.length];pfx({ty:"ring",add:1,x:h.x,y:h.y,r0:6,r1:42,w:6,c,life:420,delay:300+i*30});pfx({ty:"glow",add:1,x:h.x,y:h.y,s0:30,s1:100,c,life:700,fade:1,a:.8,delay:300+i*30})});
+  const b=pfxTop("pwbag",X,cy,"🛍️");
+  b.animate([{transform:`translate(-50%,-50%) translateY(${-cy-120}px) rotate(-14deg)`},{transform:"translate(-50%,-50%) translateY(10px) scale(1.1,.9)",offset:.75},{transform:"translate(-50%,-50%)"}],{duration:520,delay:300,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
+  setTimeout(()=>{pfx({ty:"ring",add:1,x:X,y:cy+30,r0:20,r1:120,w:8,c:"#FFE08A",life:380});for(let i=0;i<6;i++)pfx({ty:"smoke",x:X+pfxR(-40,40),y:cy+38,vx:pfxR(-120,120),vy:pfxR(-40,0),drag:.9,s0:18,s1:50,a:.2,life:500})},690);
+  const n=Math.min(14,hits.length);hits.slice(0,n).forEach((h,i)=>{const em=h.n?h.n.textContent.trim():"";if(!em)return;setTimeout(()=>{if(!S||S.over)return;const f=pfxTop("fly",h.x,h.y,em),dx=X-h.x,dy=cy-34-h.y,c=H[i%H.length];
+    for(let j=1;j<7;j++){const q=j/7,px=h.x+dx*q,py=h.y+dy*q+(Math.min(dy*.5,0)-80)*4*q*(1-q);pfx({ty:"glow",add:1,x:px,y:py,s0:22,s1:8,c,life:320,delay:q*400})}
+    f.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,0)-80}px) rotate(200deg) scale(1.25)`},{transform:`translate(${dx}px,${dy}px) rotate(360deg) scale(.5)`}],{duration:420,easing:"ease-in",fill:"forwards"}).onfinish=()=>{f.remove();
+      b.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.14,.86)"},{transform:"translate(-50%,-50%)"}],{duration:150});pfxStar(X,cy-34,c,18);try{tone(1320+i*70,.05,"triangle",.04)}catch(e){}}},820+i*50)});
+  setTimeout(()=>{pfx({ty:"glow",add:1,x:X,y:cy,s0:60,s1:240,c:"#FFE08A",life:420});pfxSparks(X,cy,18,["#FFF3C4","#FFD54F","#fff"].concat(H),{v0:220,v1:600,gr:600,l0:400,l1:800});pfxLoot(X,cy,8,{v0:150,v1:380,up:200});
+    b.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) scale(1.25)",offset:.3},{transform:`translate(-50%,-50%) translateY(${-cy-140}px) scale(.8) rotate(10deg)`}],{duration:520,easing:"ease-in",fill:"forwards"}).onfinish=()=>b.remove()},n*50+1320)}
 // 🎉 paper confetti that tumbles in 3D
 function pfxConfetti(n){const W=innerWidth;for(let i=0;i<n;i++)pfx({ty:"shard",x:pfxR(0,W),y:pfxR(-60,-10),vx:pfxR(-60,60),vy:pfxR(80,260),drag:.985,gr:260,c:pfxPick(["#FF4D6D","#FFC400","#3DDC84","#3FA7FF","#B04DFF","#FF8A00","#ffffff"]),w:pfxR(6,11),h:pfxR(4,7),r:pfxR(0,6),vr:pfxR(-9,9),ph:pfxR(0,6),life:pfxR(1800,2800),delay:pfxR(0,500),z:20})}
 sfx.bip=()=>{tone(1950,.07,"square",.035)};
@@ -3384,7 +3397,7 @@ function pwBolt(a,b){pfxBolt(a,b);setTimeout(()=>sfx.bip(),110)}
 function pwFlash(c){pfx({ty:"flash",add:1,c:c||"#ffffff",a:.35,life:220})}
 function pwShake(px){if(!fxOn())return;const els=[$("app"),PFX.c].filter(Boolean),t0=performance.now(),D=320+px*30;
   const f=n=>{const k=(n-t0)/D;if(k>=1){els.forEach(e=>e.style.translate="");return}const m=px*Math.pow(1-k,2),x=(Math.random()*2-1)*m,y=(Math.random()*2-1)*m*.7;els.forEach(e=>e.style.translate=`${x.toFixed(1)}px ${y.toFixed(1)}px`);requestAnimationFrame(f)};requestAnimationFrame(f)}
-sfx.zap=i=>{tone(1100+Math.min(i,10)*170,.05,"square",.05);try{if(!muted&&ac)noise(ac.currentTime,.08,.07,3500)}catch(e){}};
+sfx.zap=i=>{tone(1500+Math.min(i,10)*90,.05,"sine",.05)};
 sfx.boom=()=>{tone(150,.18,"sine",.09);tone(990,.08,"triangle",.05,.02);try{if(!muted&&ac){kick(ac.currentTime,.35);noise(ac.currentTime,.12,.07,2600)}}catch(e){}};
 function pwDone(){if(S)S.pwBusy=Math.max(0,(S.pwBusy||1)-1)}
 function pwFam(){ // the colour family with the most products left (types sorted by count)
@@ -3417,9 +3430,9 @@ function pwFire(p,si,from,depth){
   const icon=[...k].map(x=>PW_IC[x]).join("");
   if(pair){flashCombo(icon+"💥");pwFlash();buzz([30,30,30,30,60])}
   if(nd){ // disco: the ball comes down and spins, straight coloured lights reach every target at once
-    if(!pair)flashCombo(depth?"🌈🔗":"🌈");
+    if(!pair)flashCombo(depth?"🛍️🔗":"🛍️");
     const br=$("board").getBoundingClientRect(),bx=br.left+br.width/2,by=br.top+44;
-    const H=["#ff4d6d","#ffc400","#3ddc84","#3fa7ff","#b04dff"];pfxDisco(bx,by,hits,H);pfxCart(bx,Math.min(innerHeight-60,br.bottom-46),hits);
+    const H=["#ff4d6d","#ffc400","#3ddc84","#3fa7ff","#b04dff"];pfxBag(br,hits,H);
     setTimeout(()=>{if(!S||S.over)return;hits.forEach(h=>{if(h.n)h.n.classList.add("disc")});
       [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.12,"triangle",.06,i*.09));buzz([30,40,30,40,80]);
     },440);
@@ -3435,7 +3448,7 @@ function pwFire(p,si,from,depth){
     if(nz){let a=from;hs.forEach((h,i)=>setTimeout(()=>{pwBolt(a,h);a=h;sfx.zap(i)},i*50))}
     setTimeout(go,nz?Math.max(300,hs.length*50+80):280);
   }else{
-    if(!pair)flashCombo(depth?"⚡🔗":"⚡");let a=from;pfx({ty:"glow",add:1,x:from.x,y:from.y,s0:30,s1:110,c:"#59B8FF",life:260,fade:1});
+    if(!pair)flashCombo(depth?"💳🔗":"💳");let a=from;pfx({ty:"glow",add:1,x:from.x,y:from.y,s0:30,s1:100,c:"#FF3B3B",life:260,fade:1});
     hits.forEach((h,i)=>setTimeout(()=>{if(!S||S.over)return;pwBolt(a,h);if(h.n)h.n.classList.add("zapd");sfx.zap(i+depth*2);buzz(12);a=h},i*85));
     setTimeout(()=>{pwFlash();go()},hits.length*85+140);
   }
