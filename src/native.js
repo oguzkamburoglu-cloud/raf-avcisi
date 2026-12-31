@@ -7,6 +7,10 @@
   if ((isNative && C.getPlatform() === "ios") || (!isNative && /iPhone|iPad|iPod/.test(ua))) {
     document.documentElement.classList.add("ios");
   }
+  // Android: lighter rendering (index.html "v62: Android lite rendering"), in the app and in Android browsers
+  if ((isNative && C.getPlatform() === "android") || (!isNative && /Android/.test(ua))) {
+    document.documentElement.classList.add("android");
+  }
   if (!isNative) return;
   var P = C.Plugins || {};
   var platform = C.getPlatform();

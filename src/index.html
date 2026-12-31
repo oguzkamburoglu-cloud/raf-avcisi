@@ -39,7 +39,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 .pad{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
 
 /* app bar */
-.appbar{display:flex;align-items:center;gap:12px;padding-block:10px;padding-top:max(10px, env(safe-area-inset-top,0px))}
+.appbar{display:flex;align-items:center;gap:12px;padding-block:10px;padding-top:max(10px, var(--sat))}
 .appbar .mark{width:30px;height:30px;flex:none}
 .appbar h1{margin:0;font-size:16px;font-weight:700;flex:1}
 .score{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--ink)}
@@ -96,7 +96,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 @keyframes combo{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 
 /* bottom bar, styled like the app's nav */
-.nav{background:var(--bar);display:flex;justify-content:space-around;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.nav{background:var(--bar);display:flex;justify-content:space-around;padding-top:8px;padding-bottom:calc(8px + var(--sab))}
 .navbtn{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-ui);font-size:13px;color:var(--ink);cursor:pointer;position:relative;min-width:72px}
 .navbtn .ic{font-size:20px;line-height:28px;width:60px;border-radius:16px;text-align:center}
 .navbtn:not(:disabled):active .ic{background:var(--pill)}
@@ -110,9 +110,12 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 .btns{display:flex;gap:10px}
 
 /* overlays */
+/* v62: windows keep clear of the status bar / camera cutout and the gesture bar. Capacitor on Android also
+   passes the insets as --safe-area-inset-* (SystemBars), used when env() gives 0 in an older WebView. */
+:root{--sat:max(env(safe-area-inset-top,0px), var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px), var(--safe-area-inset-bottom,0px));--ovt:max(16px, calc(var(--sat) + 8px));--ovb:max(16px, calc(var(--sab) + 8px))}
 .ov{position:fixed;inset:0;background:rgba(27,24,15,.45);display:flex;align-items:center;justify-content:center;z-index:10;
-  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:16px}
-.card{max-height:calc(100vh - 32px);overflow:auto;background:var(--cream);border-radius:24px;padding:24px 20px;width:100%;max-width:360px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-top:var(--ovt);padding-bottom:var(--ovb)}
+.card{max-height:calc(100vh - var(--ovt) - var(--ovb));overflow:auto;background:var(--cream);border-radius:24px;padding:24px 20px;width:100%;max-width:360px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .brand .gicon{width:88px;height:88px}
 .gicon{border-radius:22%;box-shadow:0 2px 8px rgba(27,24,15,.18);display:block}
@@ -157,13 +160,13 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 .x2{display:inline-block;background:var(--green);color:#fff;border-radius:8px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .promo{font-size:13px;color:var(--muted);text-align:center;margin:0}
 /* coach (tutorial) */
-.coach{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--forest);color:#fff;border-radius:16px;padding:10px 16px;font-size:14px;font-weight:500;z-index:6;max-width:min(340px,calc(100vw - 32px));text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none}
+.coach{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);background:var(--forest);color:#fff;border-radius:16px;padding:10px 16px;font-size:14px;font-weight:500;z-index:6;max-width:min(340px,calc(100vw - 32px));text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.18);pointer-events:none}
 .coach::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;background:var(--forest);transform:rotate(45deg)}
 .item.guide{animation:guide 1s ease-in-out infinite}
 @keyframes guide{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px) scale(1.08)}}
 .shelf.guide{background:var(--pill);box-shadow:0 0 0 2px var(--green) inset}
 /* map */
-.mapcard{max-height:calc(100vh - 32px);overflow:auto}
+.mapcard{max-height:calc(100vh - var(--ovt) - var(--ovb));overflow:auto}
 .maphead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .maphead h2{margin:0;font-size:18px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -204,7 +207,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f-ui);o
 .sr{display:flex;flex-direction:column;background:#fff;border-radius:12px;padding:8px 10px;font-size:12px;color:var(--muted);text-align:left}
 .sr b{font-size:17px;color:var(--ink)}
 .sr.fav{grid-column:1/-1}.sr.fav b{font-family:var(--f-ui),"Noto Color Emoji",sans-serif;font-size:15px}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-200%);visibility:hidden;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:20;transition:transform .35s ease;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translate(-50%,-200%);visibility:hidden;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:20;transition:transform .35s ease;max-width:calc(100vw - 32px)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast .bi{width:36px;height:36px;border-radius:50%;background:var(--pill);display:flex;align-items:center;justify-content:center;font-size:18px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;flex:none}
 .toast b{display:block;font-size:14px}.toast small{font-size:12px;color:var(--muted)}
@@ -421,13 +424,13 @@ body{font-weight:500}
 .intro .ilogo .gicon{width:116px;height:116px;border-radius:26px;box-shadow:0 8px 22px rgba(11,61,20,.28)}
 .intro .ilogo .sub{font-size:46px;margin:6px 0 0}
 .intro .itag{position:absolute;left:16px;right:16px;bottom:16%;text-align:center;font-family:var(--f-fun);font-weight:900;font-size:21px;color:var(--ic-deep);animation:fadeUp .6s ease-out 2.1s both}
-.intro .iskip{position:absolute;left:0;right:0;bottom:calc(6% + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;color:var(--muted);animation:fadeUp .5s ease-out 2.5s both,blink 1.4s ease-in-out 3s infinite}
+.intro .iskip{position:absolute;left:0;right:0;bottom:calc(6% + var(--sab));text-align:center;font-size:13px;color:var(--muted);animation:fadeUp .5s ease-out 2.5s both,blink 1.4s ease-in-out 3s infinite}
 @keyframes fadeUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
 @keyframes blink{50%{opacity:.35}}
 .intro .spark{position:absolute;font-size:22px;animation:twinkle 1.6s ease-in-out infinite;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 @keyframes twinkle{0%,100%{transform:scale(.4);opacity:0}50%{transform:scale(1);opacity:1}}
 /* menu */
-#ovStart{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#ovStart{padding-top:var(--sat);padding-bottom:var(--sab)}
 #ovStart .card{background:transparent;box-shadow:none;max-width:380px;position:relative;z-index:1;gap:14px}
 #ovStart .brand .gicon{width:104px;height:104px;border-radius:24px;animation:float 3.2s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px) rotate(2deg)}}
@@ -440,7 +443,7 @@ body{font-weight:500}
 .mgrid{display:grid;grid-template-columns:repeat(3,58px);justify-content:center;gap:14px 22px}
 .ib .bang{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#E5331B;color:#fff;font:900 13px/20px var(--f-ui);text-align:center;box-shadow:0 0 0 2px #fff;animation:gop 1s ease-in-out infinite}
 /* path map */
-#ovMap .mapcard{height:calc(100vh - 32px);max-height:none;display:flex;flex-direction:column;gap:10px;padding:18px 14px 12px;background:linear-gradient(180deg,#E3F5FE,#E8F7EC 40%,#FBF5EC)}
+#ovMap .mapcard{height:calc(100vh - var(--ovt) - var(--ovb));max-height:none;display:flex;flex-direction:column;gap:10px;padding:18px 14px 12px;background:linear-gradient(180deg,#E3F5FE,#E8F7EC 40%,#FBF5EC)}
 .mapscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:18px;-webkit-overflow-scrolling:touch}
 .path{position:relative;width:100%}
 .path svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -598,7 +601,7 @@ body{font-weight:500}
 .trans .tname span{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .trans .twarn{font:900 17px var(--f-fun);color:#fff;background:#E5331B;border-radius:14px;padding:8px 16px;box-shadow:0 4px 0 rgba(0,0,0,.18);animation:pop .5s cubic-bezier(.2,1.4,.4,1) 1.9s both}
 .trans.boss .twarn{background:#4B2BB8}
-.trans .tskip{position:absolute;left:0;right:0;bottom:calc(6% + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--muted);animation:fadeUp .4s ease-out 1.2s both}
+.trans .tskip{position:absolute;left:0;right:0;bottom:calc(6% + var(--sab));font-size:13px;color:var(--muted);animation:fadeUp .4s ease-out 1.2s both}
 
 /* v19: the board fills the screen, shelves look like cabinets */
 .board{grid-auto-rows:var(--rowh,auto)}
@@ -825,7 +828,7 @@ body{font-weight:500}
 @media (max-width:380px){.basket .bslot{width:40px;height:40px;font-size:24px}.basket .bcart{font-size:38px}}
 
 /* v28: top bar clears the camera / Dynamic Island */
-.appbar{padding-top:max(8px, calc(env(safe-area-inset-top,0px) + 2px))}
+.appbar{padding-top:max(8px, calc(var(--sat) + 2px))}
 /* v28: back row clearly behind */
 .shelf .back span{filter:grayscale(.55) brightness(1.12) blur(.5px);opacity:.38;transform:scale(.74)}
 .board .shelf .back{bottom:calc(14px + var(--slot,46px)*.72)}
@@ -890,7 +893,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .ckbook button.lock::after{content:"🔒";position:absolute;top:8px;right:8px;font-size:15px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
 .ckbook button.cur{box-shadow:0 0 0 3px #FF8A3D,0 3px 0 #E9A06A}
 #ckGame{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:520px;z-index:11;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;
-  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  padding:calc(8px + var(--sat)) max(12px,env(safe-area-inset-right,0px)) calc(12px + var(--sab)) max(12px,env(safe-area-inset-left,0px));
   background:linear-gradient(180deg,#FFE9D6 0%,#FFF6EC 22%,#FBF5EC 60%,#F3E7D3 100%);touch-action:none;overflow:hidden}
 .cktop{display:flex;align-items:center;gap:10px}
 .cktop .iconbtn{background:#fff;box-shadow:0 3px 0 var(--pill);border-radius:14px;width:42px;height:42px;font-size:18px;flex:none}
@@ -1010,7 +1013,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .ckstep .dots{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
 .ckstep .dots i{width:6px;height:6px;border-radius:50%;background:#E3D6C3}.ckstep .dots i.on{background:var(--green)}
 .ckpath .ar{color:#D9C6A8;font:900 13px var(--f-ui);flex:none}
-.ckcombo{position:absolute;right:16px;top:calc(130px + env(safe-area-inset-top,0px));z-index:3;background:linear-gradient(180deg,#FF9A4D,#E8641B);color:#fff;border-radius:14px;padding:4px 10px;font:900 18px var(--f-fun,var(--f-ui));box-shadow:0 3px 0 #B84A0F;font-family:var(--f-fun,var(--f-ui)),"Noto Color Emoji",sans-serif}
+.ckcombo{position:absolute;right:16px;top:calc(130px + var(--sat));z-index:3;background:linear-gradient(180deg,#FF9A4D,#E8641B);color:#fff;border-radius:14px;padding:4px 10px;font:900 18px var(--f-fun,var(--f-ui));box-shadow:0 3px 0 #B84A0F;font-family:var(--f-fun,var(--f-ui)),"Noto Color Emoji",sans-serif}
 .ckcombo.pump{animation:ckclr .35s}
 #ckGame .ckshelves{gap:6px}
 #ckGame .ckrow{height:clamp(62px,10.5vh,96px)}
@@ -1065,9 +1068,9 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .ckss .counter{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg,#C98E52,#9E6A36);border-top:14px solid #E9B77A}
 .ckss .spk{position:absolute;font-size:24px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;animation:cktw 1.4s ease-in-out infinite}
 @keyframes cktw{50%{transform:scale(1.4) rotate(20deg);opacity:.4}}
-.ckbadge{position:absolute;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border-radius:24px;padding:6px 18px 6px 8px;box-shadow:0 5px 0 #E9A06A;font:900 26px var(--f-fun,var(--f-ui));color:#C2510E;animation:ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
+.ckbadge{position:absolute;left:50%;top:calc(46px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border-radius:24px;padding:6px 18px 6px 8px;box-shadow:0 5px 0 #E9A06A;font:900 26px var(--f-fun,var(--f-ui));color:#C2510E;animation:ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
 .ckbadge span{width:40px;height:40px;border-radius:50%;background:linear-gradient(180deg,#FF9A4D,#E8641B);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
-.ckss .ckstars.sm{position:absolute;left:50%;top:calc(110px + env(safe-area-inset-top,0px));transform:translateX(-50%);margin:0}
+.ckss .ckstars.sm{position:absolute;left:50%;top:calc(110px + var(--sat));transform:translateX(-50%);margin:0}
 .ckdish{position:absolute;left:50%;top:27%;font-size:min(112px,26vw);line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;transform:translate(-50%,-50%);filter:grayscale(1) brightness(1.7);opacity:.22;animation:ckdishon .6s cubic-bezier(.2,.9,.3,1.4) both}
 @keyframes ckdishon{to{filter:drop-shadow(0 10px 8px rgba(90,40,0,.3));opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
 .ckvs{position:absolute;left:50%;top:52%;width:min(230px,58vw);aspect-ratio:1;transform:translate(-56%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 45%,#55595F 0 50%,#2E3238 51% 60%,transparent 61%)}
@@ -1078,7 +1081,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 @keyframes ckdrop{0%{transform:translate(-50%,-50%) translateY(-60vh) scale(1.3) rotate(-30deg);opacity:0}15%{opacity:1}80%{transform:translate(-50%,-50%) translateY(6px) scale(.95)}100%{transform:translate(-50%,-50%)}}
 .ckspath{position:absolute;left:10px;right:10px;top:72%;display:flex;flex-wrap:wrap;justify-content:center;gap:9px 7px}
 .ckspath .ckstep{background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(158,106,54,.6);animation:ckpopin .4s cubic-bezier(.2,.9,.3,1.4) both}
-.ckss .ckplay{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));margin:0 0 0 -46px;width:92px;height:92px;animation:ckpulse 1.2s ease-in-out infinite,ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
+.ckss .ckplay{position:absolute;left:50%;bottom:calc(26px + var(--sab));margin:0 0 0 -46px;width:92px;height:92px;animation:ckpulse 1.2s ease-in-out infinite,ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both}
 
 /* v36: colourful kitchen, stove, oven, knife */
 #ckGame{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%),repeating-conic-gradient(#FFD9E6 0 25%,#FFF5F9 0 50%) 0 0/38px 38px}
@@ -1094,7 +1097,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .ckstep.done{background:#B3F1BE}
 .ckstep svg.ckovi{width:1.05em;height:1.05em;display:block}
 .ckkit{position:relative}
-.ckkit::before{content:"";position:absolute;left:-14px;right:-14px;top:42%;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#FF9F45 0 9px,#E8792A 9px 13px,#D9A066 13px,#B57A43);box-shadow:0 -3px 8px rgba(120,60,20,.15);z-index:0}
+.ckkit::before{content:"";position:absolute;left:-14px;right:-14px;top:42%;bottom:calc(-14px - var(--sab));background:linear-gradient(180deg,#FF9F45 0 9px,#E8792A 9px 13px,#D9A066 13px,#B57A43);box-shadow:0 -3px 8px rgba(120,60,20,.15);z-index:0}
 .ckkit>*{z-index:1}
 .ckkit>.ckst.main{z-index:2}
 .ckst.main.pan{background:radial-gradient(circle at 50% 45%,#5B6068 0 52%,#E8463A 53% 63%,transparent 64%)}
@@ -1349,7 +1352,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 /* v42: Mutfağı yerleştir (kitchen unpacking) */
 .hmbtn{background:linear-gradient(180deg,#E3F8E8,#B3F1BE);color:#0A4521;box-shadow:0 3px 0 #7FCB91}
 #hmGame{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:520px;z-index:11;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;
-  padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  padding:calc(8px + var(--sat)) max(10px,env(safe-area-inset-right,0px)) calc(10px + var(--sab)) max(10px,env(safe-area-inset-left,0px));
   background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 40%),repeating-linear-gradient(90deg,rgba(255,255,255,.9) 0 2px,transparent 2px 40px),repeating-linear-gradient(0deg,rgba(255,255,255,.9) 0 2px,transparent 2px 40px),#D9F2DF;
   touch-action:none;overflow:hidden;transition:filter .8s}
 #hmGame .em,#hmGame .hmit,#hmGame .hmsl,#hmGame .hmts,#hmGame .hmcat,.hmba{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
@@ -1419,7 +1422,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 @keyframes hmbag{from{transform:translateY(-110vh) rotate(-30deg)}}
 .hmss .hmdrop{position:absolute;bottom:28%;font-size:40px;animation:hmdrop .7s cubic-bezier(.2,.8,.3,1.2) both;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
 @keyframes hmdrop{from{transform:translate(var(--dx),60px) scale(.2);opacity:0}}
-.hmss .hmcats{position:absolute;left:0;right:0;top:calc(150px + env(safe-area-inset-top,0px));display:flex;justify-content:center;gap:14px}
+.hmss .hmcats{position:absolute;left:0;right:0;top:calc(150px + var(--sat));display:flex;justify-content:center;gap:14px}
 .hmss .hmcats span{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 4px 0 rgba(0,0,0,.14);animation:ckpopin .5s cubic-bezier(.2,.9,.3,1.4) both,ckpulse 1.4s ease-in-out infinite;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
 .hmss .ckbadge{background:#1F9D55}
 .hmba{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
@@ -1476,8 +1479,8 @@ body:has(.finv.on) #tag{animation:finTag .5s ease-in-out infinite alternate}
 .lkc .lkd span.off{background:rgba(255,255,255,.25)}
 .lkc .lkh{position:relative;font-size:40px;animation:lkHand 1s ease-in-out infinite;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
 @keyframes lkHand{50%{transform:translateY(-10px)}}
-.lkc .lki{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:max(16px,env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;font:800 20px/1 var(--f-ui);cursor:pointer}
-.lkc .lko{position:absolute;right:16px;top:calc(max(16px,env(safe-area-inset-top,0px)) + 54px);background:#fff;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;font:800 15px/1 var(--f-ui);color:#2A1A08;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.lkc .lki{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:max(16px,var(--sat));width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;font:800 20px/1 var(--f-ui);cursor:pointer}
+.lkc .lko{position:absolute;right:16px;top:calc(max(16px,var(--sat)) + 54px);background:#fff;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;font:800 15px/1 var(--f-ui);color:#2A1A08;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .lkc .lko i{display:block;width:30px;height:30px;font-style:normal}
 .lkc .lko i>svg{width:100%;height:100%;display:block;overflow:visible}
 .lkc .lkr{position:relative;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:340px}
@@ -1542,7 +1545,7 @@ body:has(.lkc) .fx{z-index:350}
 
 /* ---------- v48 S5: falling-products break ---------- */
 #drGame{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:520px;z-index:11;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;
-  padding:max(10px,calc(env(safe-area-inset-top,0px) + 4px)) 12px max(12px,env(safe-area-inset-bottom,0px));
+  padding:max(10px,calc(var(--sat) + 4px)) 12px max(12px,var(--sab));
   background:radial-gradient(120% 60% at 50% 0%,#B9E8FF 0%,#7FC8F5 45%,#5A9EEA 100%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #drGame .drt,#drGame .drcell,#drGame .drcur,#drGame .drnx,.drss span{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .drtop{display:flex;align-items:center;gap:8px}
@@ -1775,6 +1778,17 @@ html body .nav .navbtn.navbtn .n.plus{background:linear-gradient(#5BD46E,#1E9E3E
 html body .nav .navbtn.navbtn .ic.jki,html body .nav .navbtn.navbtn .ic.jki .jks{overflow:visible!important;line-height:0!important}
 
 /* /joker2 */
+/* v62: Android lite rendering. Every product on the board carried two or three chained CSS filters (shadow,
+   glow), and the board is rebuilt on each move, so a slower Android GPU re-rendered dozens of filter passes
+   per tap and stuttered. On Android (html.android, set by native.js) only the products that need a glow keep
+   one single glow, the plain shadow goes, and the back row gets one filter per shelf, not per product. */
+html.android #board .item,html.android .board .item{filter:none}
+html.android #board .item.onl,html.android .board .item.onl{filter:drop-shadow(0 0 5px #50F08C)}
+html.android #board .item.gold{filter:drop-shadow(0 0 5px #FFC400)}
+html.android #board .item.sel{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 8px 5px rgba(0,0,0,.45))}
+html.android .rushing .item:not(.pop){filter:drop-shadow(0 0 6px #FFC400)}
+html.android #board .shelf .back span{filter:none}
+html.android #board .shelf .back{filter:grayscale(.3) brightness(.8)}
 </style>
 </head>
 <body>
@@ -3273,7 +3287,7 @@ function pwMost(not){ // the product with the most hidden copies (back rows, box
 function pwSvg(){let v=document.getElementById("pwSvg");if(!v){v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.id="pwSvg";v.setAttribute("class","pwsvg");$("fx").appendChild(v)}v.setAttribute("viewBox",`0 0 ${innerWidth} ${innerHeight}`);return v}
 /* ---------- v60: canvas VFX for power blasts (additive glow, sparks, smoke, shockwaves, real lightning) ---------- */
 const PFX={c:null,g:null,ps:[],raf:0,dpr:1,spr:{},t:0};
-function pfxSize(){const c=PFX.c;if(!c)return;PFX.dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(innerWidth*PFX.dpr);c.height=Math.round(innerHeight*PFX.dpr)}
+function pfxSize(){const c=PFX.c;if(!c)return;PFX.dpr=Math.min(document.documentElement.classList.contains("android")?1.5:2,devicePixelRatio||1);c.width=Math.round(innerWidth*PFX.dpr);c.height=Math.round(innerHeight*PFX.dpr)}
 function pfxInit(){if(PFX.c&&PFX.c.isConnected)return PFX.g;const c=document.createElement("canvas");c.id="pfx";c.setAttribute("aria-hidden","true");document.body.appendChild(c);PFX.c=c;PFX.g=c.getContext("2d");pfxSize();addEventListener("resize",pfxSize);return PFX.g}
 function pfxA(h,a){h=h.replace("#","");if(h.length===3)h=[...h].map(x=>x+x).join("");const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function pfxSpr(col){if(PFX.spr[col])return PFX.spr[col];const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);
@@ -3386,7 +3400,7 @@ function pfxPop(q,t,em,i,noGhost){if(noGhost)em=null;const c=pfxCol(t),dl=(i||0)
   pfxStar(q.x,q.y,"#ffffff",18,dl+40);
   pfxSparks(q.x,q.y,7,[c,"#fff"],{v0:140,v1:380,gr:500,l0:280,l1:520,delay:dl});
   pfxShards(q.x,q.y,6,[c,FAM[famOf(t)]?FAM[famOf(t)][2]:"#FFC400","#fff"],{v0:90,v1:300,s:6,delay:dl});
-  if(em&&fxOn()){const d=fxEl("fly",q.x,q.y,em);d.animate([{transform:"scale(1)",opacity:1,filter:"brightness(1.8)"},{transform:"scale(1.7)",opacity:0,filter:"brightness(3) blur(3px)"}],{duration:340,delay:dl,easing:"cubic-bezier(.2,.8,.3,1)",fill:"both"}).onfinish=()=>d.remove()}
+  if(em&&fxOn()){const d=fxEl("fly",q.x,q.y,em);d.animate([document.documentElement.classList.contains("android")?{transform:"scale(1)",opacity:1}:{transform:"scale(1)",opacity:1,filter:"brightness(1.8)"},document.documentElement.classList.contains("android")?{transform:"scale(1.7)",opacity:0}:{transform:"scale(1.7)",opacity:0,filter:"brightness(3) blur(3px)"}],{duration:340,delay:dl,easing:"cubic-bezier(.2,.8,.3,1)",fill:"both"}).onfinish=()=>d.remove()}
 }
 // 🌈 the scene dims, a mirror ball drops in and spins, light cones sweep the room, lasers reach every target at once
 function pfxDisco(bx,by,hits,H){
