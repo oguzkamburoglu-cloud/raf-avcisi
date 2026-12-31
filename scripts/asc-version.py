@@ -20,18 +20,18 @@ def api(method, path, body=None, soft=False):
         raise SystemExit(f"::error::{method} {path} → {e.code}\n{msg[:3000]}")
 
 NEW = {
- "tr": "• Reyon 31'den sonra yeni dünyalar, daha kısa ve temposu değişen reyonlar\n• Oyun artık 21 dilde\n• Yeni joker ikonları ve yazısız, ikonlu bölüm kartları\n• Hata düzeltmeleri ve iyileştirmeler",
- "en": "• New worlds after Aisle 31, with shorter aisles and changing pace\n• The game now speaks 21 languages\n• New booster icons and icon-only level cards\n• Bug fixes and improvements",
- "de": "• Neue Welten ab Gang 31, mit kürzeren Gängen und wechselndem Tempo\n• Das Spiel gibt es jetzt in 21 Sprachen\n• Neue Booster-Symbole und Levelkarten nur mit Symbolen\n• Fehlerbehebungen und Verbesserungen",
- "es": "• Nuevos mundos a partir del pasillo 31, con pasillos más cortos y ritmo cambiante\n• El juego ya está en 21 idiomas\n• Nuevos iconos de potenciadores y tarjetas de nivel solo con iconos\n• Correcciones y mejoras",
- "fr": "• De nouveaux mondes après le rayon 31, avec des rayons plus courts et un rythme variable\n• Le jeu est maintenant disponible en 21 langues\n• Nouvelles icônes de bonus et cartes de niveau en icônes\n• Corrections et améliorations",
- "pt": "• Novos mundos depois do corredor 31, com corredores mais curtos e ritmo variado\n• O jogo agora tem 21 idiomas\n• Novos ícones de reforços e cartões de fase só com ícones\n• Correções e melhorias",
- "ru": "• Новые миры после 31-го ряда: ряды короче, темп меняется\n• Игра теперь на 21 языке\n• Новые значки бустеров и карточки уровней из одних значков\n• Исправления и улучшения",
- "it": "• Nuovi mondi dopo la corsia 31, con corsie più brevi e ritmo variabile\n• Il gioco ora parla 21 lingue\n• Nuove icone dei potenziamenti e schede livello solo con icone\n• Correzioni e miglioramenti",
- "ja": "• 31番通路以降に新しいワールド。通路は短く、テンポに変化\n• ゲームが21言語に対応\n• 新しいブースターアイコンと、アイコンだけのステージカード\n• 不具合の修正と改善",
- "ko": "• 31번 통로 이후 새로운 월드, 더 짧은 통로와 변화하는 템포\n• 이제 21개 언어 지원\n• 새 부스터 아이콘과 아이콘만 있는 레벨 카드\n• 버그 수정 및 개선",
- "zh-Hans": "• 第 31 条货道之后开启新世界，货道更短、节奏多变\n• 游戏现已支持 21 种语言\n• 全新道具图标，关卡卡片只用图标\n• 问题修复和改进",
- "zh-Hant": "• 第 31 條貨道之後開啟新世界，貨道更短、節奏多變\n• 遊戲現已支援 21 種語言\n• 全新道具圖示，關卡卡片只用圖示\n• 問題修復和改進"
+ "tr": "• Yeni market güçleri: 💳 Kart ürünü tarar, 🏷️ İndirim etiketi çevresini temizler, 🛍️ Alışveriş poşeti bir renk ailesini toplar\n• Güçleri birleştir, zincirleme patlamalar yap\n• Yeni engel: 🫧 Streç film ve Kampanya festivali dünyası\n• Yeni rozetler ve yenilenen joker ikonları\n• Hata düzeltmeleri ve iyileştirmeler",
+ "en": "• New market powers: 💳 Card scans an item, 🏷️ Sale tag clears around it, 🛍️ Shopping bag grabs a whole color family\n• Combine powers for chain reactions\n• New obstacle: 🫧 Stretch wrap, plus the Campaign Festival world\n• New badges and refreshed booster icons\n• Bug fixes and improvements",
+ "de": "• Neue Markt-Kräfte: 💳 Karte scannt einen Artikel, 🏷️ Rabattetikett räumt die Umgebung, 🛍️ Einkaufstüte holt eine ganze Farbfamilie\n• Kräfte kombinieren für Kettenreaktionen\n• Neues Hindernis: 🫧 Stretchfolie und die Welt „Aktionsfestival“\n• Neue Abzeichen und neue Booster-Symbole\n• Fehlerbehebungen und Verbesserungen",
+ "es": "• Nuevos poderes del súper: 💳 la Tarjeta escanea un producto, 🏷️ la Etiqueta de oferta limpia alrededor, 🛍️ la Bolsa se lleva toda una familia de color\n• Combina poderes para reacciones en cadena\n• Nuevo obstáculo: 🫧 film estirable y el mundo Festival de ofertas\n• Nuevas insignias e iconos de potenciadores renovados\n• Correcciones y mejoras",
+ "fr": "• Nouveaux pouvoirs du magasin : 💳 la Carte scanne un article, 🏷️ l'Étiquette promo dégage les alentours, 🛍️ le Sac prend toute une famille de couleur\n• Combinez les pouvoirs pour des réactions en chaîne\n• Nouvel obstacle : 🫧 film étirable, et le monde Festival des promos\n• Nouveaux badges et icônes de bonus revues\n• Corrections et améliorations",
+ "pt": "• Novos poderes do mercado: 💳 o Cartão escaneia um item, 🏷️ a Etiqueta de desconto limpa ao redor, 🛍️ a Sacola leva uma família de cor inteira\n• Combine poderes para reações em cadeia\n• Novo obstáculo: 🫧 filme plástico e o mundo Festival de ofertas\n• Novas insígnias e ícones de reforços renovados\n• Correções e melhorias",
+ "ru": "• Новые силы магазина: 💳 Карта сканирует товар, 🏷️ Ценник со скидкой расчищает всё вокруг, 🛍️ Пакет забирает целое семейство цвета\n• Объединяйте силы для цепных реакций\n• Новое препятствие: 🫧 стрейч-плёнка и мир «Фестиваль скидок»\n• Новые значки и обновлённые иконки бустеров\n• Исправления и улучшения",
+ "it": "• Nuovi poteri del market: 💳 la Carta scansiona un prodotto, 🏷️ l'Etichetta sconto libera i dintorni, 🛍️ la Borsa prende un'intera famiglia di colore\n• Combina i poteri per reazioni a catena\n• Nuovo ostacolo: 🫧 pellicola estensibile e il mondo Festival degli sconti\n• Nuovi badge e icone dei potenziamenti rinnovate\n• Correzioni e miglioramenti",
+ "ja": "• 新しいお店パワー：💳 カードで商品をスキャン、🏷️ 値引きシールで周りを一掃、🛍️ 買い物袋で同じ色の仲間をまとめてゲット\n• パワーを組み合わせて連鎖\n• 新しいおじゃま：🫧 ストレッチフィルムと「キャンペーン祭り」ワールド\n• 新しいバッジとブースターアイコン\n• 不具合の修正と改善",
+ "ko": "• 새로운 마트 파워: 💳 카드가 상품을 스캔, 🏷️ 할인 스티커가 주변을 정리, 🛍️ 쇼핑백이 같은 색 계열을 한꺼번에\n• 파워를 합쳐 연쇄 반응\n• 새 장애물: 🫧 랩 포장과 ‘캠페인 축제’ 월드\n• 새 배지와 새로워진 부스터 아이콘\n• 버그 수정 및 개선",
+ "zh-Hans": "• 全新超市能力：💳 银行卡扫描商品，🏷️ 折扣贴清理周围，🛍️ 购物袋收走整个颜色家族\n• 组合能力，引发连锁反应\n• 新障碍：🫧 保鲜膜，以及“促销节”世界\n• 新徽章和焕新的道具图标\n• 问题修复和改进",
+ "zh-Hant": "• 全新超市能力：💳 信用卡掃描商品，🏷️ 折扣貼清理周圍，🛍️ 購物袋收走整個顏色家族\n• 組合能力，引發連鎖反應\n• 新障礙：🫧 保鮮膜，以及「促銷節」世界\n• 新徽章和煥新的道具圖示\n• 問題修復和改進"
 }
 def pick(loc):
     if loc in NEW: return NEW[loc]
