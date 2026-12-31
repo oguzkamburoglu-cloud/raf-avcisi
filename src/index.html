@@ -870,6 +870,7 @@ body.gpause .floorit,body.gover .floorit{visibility:hidden}
 .nearrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px}
 .nearrow span{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#DFF5E6;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 .nearrow span.no{background:#EEE;filter:grayscale(1);opacity:.5}
+.nearrow span.miss{background:#FFE9A8;box-shadow:0 0 0 3px #FFC400;animation:pwr 1s ease-in-out infinite}
 #retry.big{font-size:20px;padding-block:14px}
 /* v31: boss chest */
 .bchest{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
@@ -2550,7 +2551,7 @@ function afterClear(si,t){
   {const pq=pwOf(t);if(pq){S.pw=S.pw.filter(z=>z!==pq);S.pwBusy=(S.pwBusy||0)+1;S.pwT=Date.now();const r=el.getBoundingClientRect(),o={x:r.left+r.width/2,y:r.top+r.height/2,si},so=S.shelves[si];
     setTimeout(()=>{const ci=S.shelves.indexOf(so);pwFire(pq,ci<0?si:ci,o,0)},380)}}
   S.combo++;
-  if(!S.tut){let pk=S.combo===5?"d":S.combo===3?"b":(S.combo===2||(S.combo>=4&&S.combo%2===0))?"z":null;if(pwRich()&&S.combo>=4)pk=S.combo%2?"b":"d";if(pk==="d"&&!pwOn("d"))pk="z";if(pk==="b"&&!pwOn("b"))pk="z";if(pk&&pwOn(pk))setTimeout(()=>pwSpawn(pk,t),430)}S.mxc=Math.max(S.mxc||0,S.combo);clearTimeout(comboTimer);comboTimer=setTimeout(()=>{S.combo=0;comboHide()},4000);
+  if(!S.tut){let pk=S.combo===5?"d":S.combo===4?"b":(S.combo===2||(S.combo>=6&&S.combo%2===0))?"z":null;if(pwRich()&&S.combo>=6)pk=S.combo%2?"b":"d";if(pk==="d"&&!pwOn("d"))pk="z";if(pk==="b"&&!pwOn("b"))pk="z";if(pk&&pwOn(pk))setTimeout(()=>pwSpawn(pk,t),430)}S.mxc=Math.max(S.mxc||0,S.combo);clearTimeout(comboTimer);comboTimer=setTimeout(()=>{S.combo=0;comboHide()},4000);
   if(S.combo>=3)award("combo3");
   if(S.combo===3)track("combo");
   track("clears");stat("clears");statMax("maxCombo",S.combo);{const pc=store.get("prodCount",{});if(!pc[t]&&!S.tut)setTimeout(()=>showToast(PRODUCTS[t][0],T("Albüme eklendi"),PRODUCTS[t][3]),400);pc[t]=(pc[t]||0)+1;store.set("prodCount",pc)}
@@ -2755,7 +2756,10 @@ function winNow(){
   if(S.mode==="daily"){const k=dayKey(),prev=store.get("daily",{});if(!prev[k]||prev[k].score<S.score){prev[k]={score:S.score,stars};store.set("daily",prev)}
     const st=store.get("streak",{n:0,last:""});
     if(st.last!==k){const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
-      st.n=st.last===yk?st.n+1:1;st.last=k;store.set("streak",st);}
+      const y2=new Date();y2.setDate(y2.getDate()-2);const y2k=y2.getFullYear()+"-"+String(y2.getMonth()+1).padStart(2,"0")+"-"+String(y2.getDate()).padStart(2,"0");
+      const lastSave=store.get("dsSaveAt",0),grace=st.last===y2k&&st.n>=2&&Date.now()-lastSave>7*864e5; // v62: one missed day a week is forgiven
+      if(grace){store.set("dsSaveAt",Date.now());ev("daily_streak_saved",{n:st.n});setTimeout(()=>{try{flashCombo("🛡️ 🔥"+(st.n))}catch(e){}},1600)}
+      st.n=st.last===yk||grace?st.n+1:1;st.last=k;store.set("streak",st);}
     S.streak=st.n;}
   else{store.set("score",S.score);store.set("level",Math.max(store.get("level",1),S.level+1));
     const st=store.get("stars",{});st[S.level]=Math.max(st[S.level]||0,stars);store.set("stars",st);
@@ -2842,10 +2846,18 @@ function lose(key){
   const lifeHtml=lifeLose()+vrLose();
   $("endCard").innerHTML=`${wl>=2?`<div class="wslost"><span>🔥${wl}</span><b>💔</b></div>`:""}${endIcon(key)}${nearHtml(dn,S.list.length)}
     ${S.list.length<=10?`<div class="nearrow">${S.list.map(x=>`<span class="${x.done?"ok":"no"}">${PRODUCTS[x.t][0]}</span>`).join("")}</div>`:miss?`<p class="missrow" aria-label="${T("Eksik kalanlar:")}">${miss}</p>`:""}
-    ${lifeHtml}<button class="btn big" id="retry" aria-label="${T("Tekrar dene")}">${lifeNeed()?"❤️ "+lifeClock():"🔄"}</button>`;
+    ${lifeHtml}${wsSaveOk(wl)?`<button class="btn" id="wsSave" aria-label="${T("Seriyi kurtar")}">🛡️ 🔥${wl} ${SHOP.premium()?"⭐":"🎬"}</button>`:""}<button class="btn big" id="retry" aria-label="${T("Tekrar dene")}">${lifeNeed()?"❤️ "+lifeClock():"🔄"}</button>`;
   $("ovEnd").hidden=false;
   $("retry").onclick=()=>{$("ovEnd").hidden=true;if(S.mode!=="daily")store.set("score",S.startScore);newGame(S.level,S.mode)};
+  if($("wsSave")){ev("streak_save_offer",{n:wl,level:S.level});let busy=false;$("wsSave").onclick=async()=>{if(busy)return;busy=true;
+    const ok=SHOP.premium()?true:await SHOP.rewarded();busy=false;
+    if(!ok){flashCombo(T("Reklam şu an hazır değil, biraz sonra tekrar dene."));return}
+    store.set("wst",wl);store.set("wsSaveDay",dayKey());ev("streak_saved",{n:wl,level:S.level});
+    $("wsSave").remove();const x=document.querySelector("#endCard .wslost");if(x)x.innerHTML=`<span style="opacity:1;text-decoration:none">🔥${wl}</span><b>🛡️</b>`;
+    flashCombo("🛡️ 🔥"+wl);try{sfx.win();buzz(30)}catch(e){}if(typeof wstBadge==="function")wstBadge()}}
 }
+// v62 streak shield: a lost win streak of 3+ can be saved once a day (rewarded ad, free with premium)
+function wsSaveOk(wl){return wl>=3&&!!SHOP&&S&&S.mode==="level"&&store.get("wsSaveDay","")!==dayKey()}
 
 function fallbackCopy(t,done){
   const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
@@ -2855,6 +2867,8 @@ function fallbackCopy(t,done){
 
 // App Store offer code button (kept out of the long I18N line so other changes merge cleanly)
 Object.entries({"en": "Redeem code", "de": "Code einlösen", "es": "Canjear código", "fr": "Utiliser un code", "pt": "Resgatar código", "ru": "Активировать код", "ja": "コードを使う", "ko": "코드 사용", "it": "Riscatta codice", "zh-Hans": "兑换代码", "zh-Hant": "兌換代碼", "nl": "Code inwisselen", "pl": "Zrealizuj kod", "uk": "Активувати код", "ar": "استبدال رمز", "el": "Εξαργύρωση κωδικού", "az": "Kodu aktivləşdir", "id": "Tukar kode", "vi": "Đổi mã", "th": "แลกโค้ด"}).forEach(([l,v])=>{if(I18N[l])I18N[l]["Kod kullan"]=v});
+// v62: streak shield label
+Object.entries({"en":"Save the streak","de":"Serie retten","es":"Salvar la racha","fr":"Sauver la série","pt":"Salvar a sequência","ru":"Спасти серию","ja":"連勝を守る","ko":"연승 지키기","it":"Salva la serie","zh-Hans":"保住连胜","zh-Hant":"保住連勝","nl":"Reeks redden","pl":"Uratuj serię","uk":"Врятувати серію","ar":"أنقذ السلسلة","el":"Σώσε το σερί","az":"Seriyanı xilas et","id":"Selamatkan beruntun","vi":"Giữ chuỗi thắng","th":"รักษาสถิติ"}).forEach(([l,v])=>{if(I18N[l])I18N[l]["Seriyi kurtar"]=v});
 /* ---------- shop (store apps only: window.RAF_SHOP comes from native.js) ---------- */
 const SHOP=window.RAF_SHOP||null;
 const BOOST={undo:["↩️","Geri al"],hint:["🧲","Mıknatıs"],shuf:["🪄","Sihirli değnek"],frz:["❄️","Buz"],shelf:["🗄️","Ek raf"],look:["🔍","Büyüteç"],cut:["✂️","Maket bıçağı"]};
@@ -2971,6 +2985,7 @@ function timeUp(){
   const wr=S.mode==="level"?wst():0;
   $("endCard").innerHTML=`${wr>=2?`<div class="wsrisk" aria-label="${T("Sepet serisi")}"><span>🔥${wr}</span><b>⚠️</b></div>`:""}${lifeRisk()}${endIcon(S.bp?"Sepet doldu":mvk?"Hamle bitti":"Süre doldu")}
     ${nearHtml(dn,S.list.length)}
+    ${S.list.length<=10&&S.list.length-dn<=3?`<div class="nearrow">${S.list.filter(x=>!x.done).map(x=>`<span class="miss">${PRODUCTS[x.t][0]}</span>`).join("")}</div>`:""}
     ${(()=>{const gain=S.bp?"+6 🧺":mvk?"+8 👣":"+30 ⏱";return `${canAd?`<button class="btn big" id="contAd" aria-label="${mvk?T("Reklam izle: +8 hamle"):T("Reklam izle: +30 saniye")}">${prem?"⭐":"🎬"} ${gain}</button>`:""}
     ${canJk?`<button class="btn${canAd?" out":""}" id="contJk" aria-label="${mvk?T("1 Buz kullan: +8 hamle"):T("1 Buz kullan: +30 saniye")}">❄️ ${gain}<small>❄️ ${frzHave}</small></button>`:""}
     ${canCoin?`<button class="btn out" id="contCoin">🪙 ${cc} · ${gain}<small>🪙 ${coins()}</small></button>`:""}
@@ -3251,16 +3266,17 @@ function render(){
 /* ---------- v58: power products (⚡ lightning, 💣 bomb), chains and the checkout party ---------- */
 // A fast streak puts a power on a product on the shelves: 2 clears inside the combo window give ⚡, 3 give 💣 (from Reyon 7).
 // Clearing that product's trio fires it. Every blast takes whole sets (every copy of a product), so no aisle can lock up.
-const PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🛍️"},PW_COST={z:80,b:120};
+const PW_NB_MAX=2,PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🛍️"},PW_COST={z:80,b:120};
 function pwOn(k){if(!S||S.tut||S.fest||S.over)return false;const l=S.mode==="daily"?store.get("level",1):S.mode==="level"?S.level:0;return l>=(PW_LV[k]||999)}
 function pwOf(t){return (S&&S.pw||[]).find(p=>p.t===t)}
 function pwCount(){const c={};S.shelves.forEach(sh=>sh.layers.forEach(L=>L.forEach(x=>{if(x==null)return;const t=x<0?-x-1:x;c[t]=(c[t]||0)+1})));(S.basket||[]).forEach(t=>{c[t]=(c[t]||0)+1});if(S.floor)c[S.floor.t]=(c[S.floor.t]||0)+1;return c}
 function pwSpawn(k,not){
   if(!S||S.over||!pwOn(k))return;const cnt=pwCount();S.pw=(S.pw||[]).filter(q=>cnt[q.t]);if(S.pw.length>=2)return false;
+  if(k==="b"&&not!==-1&&((S.pwNb||0)>=PW_NB_MAX||S.pw.some(q=>q.k.includes("b"))))k="z"; // v62: fewer bombs
   const fr={};S.shelves.forEach(sh=>{if(sh.lock>0)return;sh.layers[0].forEach(x=>{if(x!=null&&x>=0)fr[x]=(fr[x]||0)+1})});
   const c=Object.keys(fr).map(Number).filter(t=>t!==not&&!pwOf(t));if(!c.length)return false;
   const best=Math.max(...c.map(t=>Math.min(fr[t],2))),pool=c.filter(t=>Math.min(fr[t],2)===best),t=pool[Math.floor(Math.random()*pool.length)];
-  S.pw.push({t,k});const first=!store.get("seen_pw_"+k,false);if(first)store.set("seen_pw_"+k,true);
+  S.pw.push({t,k});if(k==="b"&&not!==-1)S.pwNb=(S.pwNb||0)+1;const first=!store.get("seen_pw_"+k,false);if(first)store.set("seen_pw_"+k,true);
   ev("power_made",{k,level:S.level||0,mode:S.mode});
   render();
   const it=document.querySelector(`#board .item[data-t="${t}"]`);
@@ -3468,7 +3484,7 @@ function pwFire(p,si,from,depth){
     for(let i=si-rad;i<=si+rad;i++)if(i!==si&&S.shelves[i])nbs.push(i);
     nbs.forEach(i=>{const sh=S.shelves[i];if(sh.lock>0&&!sh.wrap){delete sh.lock;delete sh.ice;const el=$("board").children[i];if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"🔓",8)}}
       sh.layers[0].forEach((x,j)=>{if(x!=null&&x<0)sh.layers[0][j]=-x-1})});
-    let n=0;const cap=nb===2?5:nz?4:3;nbs.forEach(i=>S.shelves[i].layers[0].forEach(x=>{if(x!=null&&x>=0&&!types.includes(x)&&n<cap){add(x);n++}}));
+    let n=0;const cap=nb===2?3:2; // v62: softer bombs (was 5/4/3)nbs.forEach(i=>S.shelves[i].layers[0].forEach(x=>{if(x!=null&&x>=0&&!types.includes(x)&&n<cap){add(x);n++}}));
   }
   for(let j=0;j<nz;j++)add(pwMost(types));
   if(!types.length)add(pwMost(types));
