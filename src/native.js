@@ -301,8 +301,8 @@
   function loadAd() {
     if (!AdMob || !canAds || adReady || adLoading) return;
     adLoading = true;
-    AdMob.prepareRewardVideoAd({ adId: AD_UNITS[platform], isTesting: ADS_TEST })
-      .then(function () { adReady = true; lsSet("raf_ad_err", ""); })
+    AdMob.prepareRewardVideoAd({ adId: AD_UNITS[platform], isTesting: ADS_TEST, immersiveMode: platform === "android" })
+      .then(function () { adReady = true; adLoadedAt = Date.now(); lsSet("raf_ad_err", ""); })
       .catch(function (e) {
         adReady = false;
         // keep the reason (e.g. code 1 = no ad to show) so it can be read from the settings screen
@@ -351,25 +351,49 @@
       loadAd();
     });
   }
+  // v63: the reward can reach the page after "dismissed" (iOS delivers it when the ad closes, some
+  // Android networks a moment later), so a closed ad waits briefly for it and the resolved show() call
+  // counts as the reward too. An ad that cannot be shown (expired, lost) is loaded again and shown
+  // once more instead of telling the player that no ad is ready.
+  // A player who sat through the ad (25 s or more) gets the reward even when the close button did not
+  // report it (back gesture on some Android phones closes the ad without a reward event).
+  var REWARD_GRACE = 1500, AD_MAX_AGE = 50 * 60 * 1000, AD_WATCHED = 25000, adLoadedAt = 0;
   function showRewarded() {
     return new Promise(function (resolve) {
       if (premium) { resolve(true); return; }
       if (!AdMob) { resolve(false); return; }
-      waitForAd().then(function (ready) {
-        if (!ready) { resolve(false); return; }
-        var got = false, done = false, hs = [];
-        function finish(ok) {
-          if (done) return; done = true;
-          hs.forEach(function (h) { Promise.resolve(h).then(function (x) { x && x.remove(); }); });
-          adReady = false; loadAd(); lastFullAd = Date.now();
-          if (window.RAF_ONRESUME) window.RAF_ONRESUME();
-          resolve(ok);
-        }
-        hs.push(AdMob.addListener("onRewardedVideoAdReward", function () { got = true; }));
-        hs.push(AdMob.addListener("onRewardedVideoAdDismissed", function () { finish(got); }));
-        hs.push(AdMob.addListener("onRewardedVideoAdFailedToShow", function () { finish(false); }));
-        AdMob.showRewardVideoAd().catch(function () { adReady = false; finish(got); });
-      });
+      if (adReady && adLoadedAt && Date.now() - adLoadedAt > AD_MAX_AGE) adReady = false;
+      var tries = 0;
+      function attempt() {
+        waitForAd().then(function (ready) {
+          if (!ready) { faLog("ad_fail", { why: "not_ready", err: lsGet("raf_ad_err") || "" }); resolve(false); return; }
+          var got = false, done = false, shown = false, shownAt = 0, hs = [];
+          function finish(ok, retry) {
+            if (done) return; done = true;
+            hs.forEach(function (h) { Promise.resolve(h).then(function (x) { x && x.remove(); }); });
+            adReady = false; lastFullAd = Date.now();
+            if (retry && !shown && tries < 1) { tries++; loadAd(); attempt(); return; }
+            loadAd();
+            if (window.RAF_ONRESUME) window.RAF_ONRESUME();
+            faLog(ok ? "ad_reward_ok" : "ad_fail", { why: ok ? "" : shown ? "no_reward" : "show" });
+            resolve(ok);
+          }
+          function rewarded() { got = true; if (closed) finish(true); }
+          var closed = false;
+          hs.push(AdMob.addListener("onRewardedVideoAdShowed", function () { shown = true; shownAt = Date.now(); }));
+          hs.push(AdMob.addListener("onRewardedVideoAdReward", rewarded));
+          hs.push(AdMob.addListener("onRewardedVideoAdDismissed", function () {
+            shown = true; closed = true;
+            if (got) finish(true);
+            else setTimeout(function () { finish(got || (shownAt > 0 && Date.now() - shownAt - REWARD_GRACE >= AD_WATCHED)); }, REWARD_GRACE);
+          }));
+          hs.push(AdMob.addListener("onRewardedVideoAdFailedToShow", function () { finish(false, true); }));
+          AdMob.showRewardVideoAd()
+            .then(function (r) { if (r) rewarded(); })
+            .catch(function () { finish(got, true); });
+        });
+      }
+      attempt();
     });
   }
 
