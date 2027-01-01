@@ -1582,6 +1582,7 @@ body:has(.lkc) .fx{z-index:350}
 .pk svg{width:100%;height:100%;overflow:visible;display:block}
 .pk .e,.pk .m,.pk .sw{display:none}
 .pk .pkbody{transform-origin:30px 60px;transform-box:view-box}
+#pk{display:none!important} /* v63: Oguz asked to remove the small in-game Picky next to the basket; the element stays as the SVG source for home/market Picky */
 .pk .hands circle{transition:transform .25s ease-out}
 .pk[data-m="idle"] .eo,.pk[data-m="idle"] .ms{display:inline}
 .pk[data-m="idle"].blink .eo{display:none}.pk[data-m="idle"].blink .ec{display:inline}
@@ -5769,7 +5770,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   var PK_EM=["👍","😍","😂","😮","🔥","👏"],PK_I=0,PK_TM=0;
   function pkBase(){return S&&S.mode&&!S.over&&!S.relax&&S.kind!=="moves"&&S.time>0&&S.time<=10?"worry":"idle"}
   function pkBubble(em){
-    const p=document.getElementById("pk");if(!p)return;const r=p.getBoundingClientRect(),b=document.createElement("span");b.className="pkb";b.textContent=em;
+    const p=document.getElementById("pk");if(!p)return;const r=p.getBoundingClientRect();if(!r.width)return;const b=document.createElement("span");b.className="pkb";b.textContent=em;
     b.style.left=(r.left+r.width*.35)+"px";b.style.top=(r.top-34)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),1350);
   }
   function pkSay(m,ms){
