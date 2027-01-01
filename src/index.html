@@ -2603,10 +2603,11 @@ function tapBasket(e){
   }
   if(S.basket.length){S.sel=["b",bi>=0&&bi<S.basket.length?bi:S.basket.length-1];sfx.pick();render();}
 }
-// the basket grows to 3 slots for the current aisle: an ad on the phone, free with Premium and on the web
+// the basket grows by one slot (up to 6) for the current aisle: an ad on the phone, free with Premium and on the web
+// v63: the limit was still 3 from the 2-slot basket, so since the basket starts at 3 the 🎬 + button did nothing
 let growBusy=false;
 async function growBasket(){
-  if(S.over||!S.mode||S.bcap>=3||growBusy)return;
+  if(S.over||!S.mode||S.bcap>=6||growBusy)return;
   if(SHOP&&!SHOP.premium()){growBusy=true;const was=S.paused;S.paused=true;let ok=false;try{ok=await SHOP.rewarded()}finally{growBusy=false;if(!S.over&&$("ovPause").hidden&&$("ovShop").hidden)S.paused=was}
     if(!ok){coach(T("Reklam şu an hazır değil, biraz sonra tekrar dene."),2600);return}}
   S.bcap++;sfx.bag();flashCombo("🛒 ➕");render();
