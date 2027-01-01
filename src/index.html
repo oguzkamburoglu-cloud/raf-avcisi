@@ -3009,6 +3009,10 @@ const COIN_JK=60,COIN_SET=350,COIN_CONT=[90,150];
 function coins(){return store.get("coins",0)}
 function addCoins(n){store.set("coins",Math.max(0,coins()+n));document.querySelectorAll(".walletC").forEach(e=>e.textContent=coins())}
 function bank(){return store.get("bank",{undo:0,hint:0,shuf:0,frz:0,shelf:0,look:0,cut:0})}
+// v69b: saved Geri al / Büyüteç / Maket bıçağı turn into the remaining jokers, 3 old = 1 new (once; Oguz 1 Oca 2027)
+if(!store.get("jkConv69",false)){try{const b=bank(),old=JK_OFF.reduce((n,k)=>n+(b[k]||0),0),n=Math.floor(old/3),got={};
+  for(let i=0;i<n;i++){const k=pickJk()||"hint";b[k]=(b[k]||0)+1;got[k]=(got[k]||0)+1}JK_OFF.forEach(k=>b[k]=0);store.set("bank",b);store.set("jkConv69",true);
+  if(old)ev("joker_convert",{old,n});if(n)setTimeout(()=>showToast("🎁","↩️🔍✂️ → "+n,Object.keys(got).map(k=>"+"+got[k]+" "+BOOST[k][0]).join(" ")),4500)}catch(e){}}
 function addBank(n){const b=bank();JK.forEach(k=>b[k]=(b[k]||0)+n);store.set("bank",b)}
 // v68: each joker can be used only a few times in one aisle (Reyon 6+ and the daily list)
 const JK_CAP={undo:3,hint:1,shuf:1,look:2,frz:1,shelf:2,cut:2},JK_CAP_LV=6;
