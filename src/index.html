@@ -1724,6 +1724,94 @@ body:has(.lkc) .fx{z-index:350}
 .mk2o{font-size:0}
 .mk2o .bub{font-size:12px}
 .mk2door{height:78px}
+
+/* v64: market scene visuals */
+.mk2pts{background:#fff;border-radius:999px;padding:5px 12px 5px 5px;margin:2px 0 8px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.mk2pts .lvl{display:flex;align-items:center;gap:2px;background:linear-gradient(#FFE47A,#FFC928);border-radius:999px;padding:2px 9px 2px 5px;font-size:16px;box-shadow:0 2px 0 #C98A00,inset 0 0 0 2px #fff}
+.mk2pts .lvl b{font:900 14px var(--f-ui);color:#7A4B00}
+.mk2pts .gbar{height:14px;border-radius:8px;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+.mk2pts .gbar i{position:relative;border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.mk2pts .gbar i::after{content:"";position:absolute;left:6px;right:6px;top:2px;height:3px;border-radius:2px;background:rgba(255,255,255,.6)}
+.mk2{border-radius:22px;box-shadow:0 4px 0 #D9B77E,0 0 0 3px #fff,0 8px 18px rgba(80,50,10,.18);
+  background:radial-gradient(ellipse 70% 40% at 50% 100%,rgba(255,255,255,.7),transparent 70%),radial-gradient(ellipse 90% 60% at 50% 30%,rgba(255,255,255,.35),transparent 70%),
+  linear-gradient(90deg,rgba(150,105,50,.16) 1px,transparent 1px) 0 0/36px 36px,linear-gradient(rgba(150,105,50,.16) 1px,transparent 1px) 0 0/36px 36px,
+  repeating-conic-gradient(#FFF4DE 0 25%,#F5E2BD 0 50%) 0 0/72px 72px}
+.mk2wall{height:auto;background:none;border:0;border-bottom:5px solid #D9B77E;line-height:0}
+.mk2wall .mk2fr{display:block;width:100%;height:auto;aspect-ratio:360/112}
+.mk2wall .mk2glow{animation:mkglow 2.4s ease-in-out infinite}
+@keyframes mkglow{50%{opacity:.12}}
+.mk2b.sel{background:radial-gradient(ellipse 60% 22% at 50% 88%,rgba(255,201,40,.55),transparent 70%);box-shadow:none}
+.mk2b.sel::after{content:"";position:absolute;left:50%;top:-4px;margin-left:-9px;border:9px solid transparent;border-top:12px solid #FFC928;filter:drop-shadow(0 2px 0 #C98A00);animation:mkbob 1s ease-in-out infinite;pointer-events:none}
+.mk2b.lock svg{filter:none;opacity:1}
+.mk2b.lock.sel{background:radial-gradient(ellipse 60% 22% at 50% 88%,rgba(255,255,255,.7),transparent 70%)}
+.mk2door{height:88px;padding:0 30px 6px;align-items:flex-end;justify-content:space-between}
+.mk2door::before{content:"";position:absolute;left:50%;bottom:0;width:110px;height:10px;margin-left:-55px;background:rgba(0,0,0,.08);border-radius:50%}
+.mk2door .mat{width:96px;height:auto;background:none;box-shadow:none;line-height:0;align-self:flex-end}
+.mk2door .mat svg{display:block;width:100%;height:auto}
+.mk2dr .dl,.mk2dr .dr{animation:mkdoorL 6s ease-in-out infinite}
+.mk2dr .dr{animation-name:mkdoorR}
+@keyframes mkdoorL{0%,60%,100%{transform:none}70%,90%{transform:translateX(-26px)}}
+@keyframes mkdoorR{0%,60%,100%{transform:none}70%,90%{transform:translateX(26px)}}
+.mk2dr{overflow:hidden}
+.mk2pl{position:absolute;bottom:4px;width:30px;line-height:0;z-index:0}.mk2pl.l{left:2px}.mk2pl.r{right:2px}.mk2pl svg{width:30px;height:auto}
+.mk2o .bub{border-radius:14px;padding:2px 6px;font-size:11px!important;border:2px solid #3A220E;box-shadow:0 3px 0 rgba(0,0,0,.15);margin-bottom:8px}
+.mk2o .bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top:7px solid #3A220E}
+.mk2o .bub::before{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;margin-top:-1px;border:4px solid transparent;border-top:5px solid #fff;z-index:1}
+.mk2o.ready .bub::before{border-top-color:#1F9D55}
+.mk2o.sel .bub{box-shadow:0 0 0 3px #FFC928,0 3px 0 rgba(0,0,0,.15)}
+.mk2o[data-o="1"] .bub{margin-bottom:24px}
+.mk2o[data-o="1"] .bub::after,.mk2o[data-o="1"] .bub::before{display:none}
+.mk2o .bub b{font-size:13px}
+.mk2cash{border:2px solid #3A220E;box-shadow:0 3px 0 #C98A00}
+.mk2b .lvb{border:2px solid #3A220E;box-shadow:0 2px 0 #C98A00}
+.mk2p{border-radius:18px;padding:12px 12px 12px;box-shadow:0 3px 0 rgba(0,0,0,.07),0 1px 3px rgba(27,24,15,.08);position:relative;overflow:hidden}
+.mk2p h3{font-size:16px}
+#mk2cashP{background:linear-gradient(160deg,#FFF6D6,#fff 60%)}
+#mk2ordP{background:linear-gradient(160deg,#E6F7EC,#fff 60%)}
+.mk2pile{width:58px;flex:none;line-height:0;align-self:center}.mk2pile svg{width:58px;height:auto}
+.mk2p .big{font-size:26px;line-height:1.1}
+.mk2cap{display:block;height:8px;border-radius:5px;background:#F1E3BC;margin:4px 0 3px;overflow:hidden;max-width:150px}
+.mk2cap i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#FFD54A,#F5A623)}
+.mk2p .row .btn{border-radius:14px;box-shadow:0 4px 0 #157A40;padding:11px 14px;font-size:15px}
+.mk2p .btn.ad{box-shadow:0 4px 0 #C46F00}
+.mk2oc{background:#fff;border:2px solid #E2EBDD;border-radius:14px;padding:6px 4px 6px;box-shadow:0 3px 0 #E2EBDD;position:relative}
+.mk2oc .e{display:flex;align-items:flex-end;justify-content:center;gap:0;font-size:22px;height:56px}
+.mk2oc .e .pf{width:26px;height:50px}
+.mk2oc .e .pf .psn{width:26px;height:50px}
+.mk2oc .gbar{height:9px;border-radius:5px}
+.mk2oc .gbar i{background:linear-gradient(90deg,#3DC97A,#1F9D55);border-radius:5px}
+.mk2oc.ready{background:#E3F8EA;border-color:#1F9D55;box-shadow:0 3px 0 #1F9D55;animation:gpulse 1.2s ease-in-out infinite}
+.mk2oc.ready::after{content:"✅";position:absolute;right:4px;top:4px;font-size:15px}
+.mk2oc.sel{box-shadow:0 0 0 3px #FFC928,0 3px 0 #E2EBDD}
+.mk2st{padding-top:18px}
+.mk2st::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg,var(--a1) 0 18px,var(--a2) 18px 36px);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.mk2st .mitems{gap:5px}
+.mk2st .mitems em{font-size:9.5px}
+.mk2st .mitems span{background:#fff;border:2px solid var(--a1);border-radius:12px;padding:5px 2px 4px;box-shadow:0 3px 0 var(--a1);font-size:24px}
+.mk2st .mitems span.off{filter:none;opacity:1;border:2px dashed #D8D2C4;box-shadow:none;background:#FAF7F0}
+.mk2st .mitems span.off{color:transparent;text-shadow:0 0 0 rgba(120,110,90,.28)}
+.mk2st .mitems span.off em{color:var(--muted);opacity:.7}
+/* v65: real 3D renders */
+.mk3{background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,0) 30%),linear-gradient(90deg,rgba(120,100,70,.18) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(rgba(120,100,70,.18) 1px,transparent 1px) 0 0/44px 44px,
+  repeating-conic-gradient(#F3ECDF 0 25%,#E9DFCD 0 50%) 0 0/88px 88px}
+.mk3 .mk2wall{border-bottom:0;box-shadow:0 6px 10px -4px rgba(60,40,10,.35)}
+.mk3 .mk2wall .mk3fr{display:block;width:100%;height:auto;aspect-ratio:1440/480}
+.mk3 .mk2grid{gap:0 2px;padding:2px 2px 0}
+.mk3i{display:block;width:100%;height:auto;aspect-ratio:440/403;-webkit-user-drag:none;user-select:none}
+.mk3i.pop{animation:mk3pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mk3pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:none}}
+.mk2b.lock .mk3i{opacity:1;filter:none}
+.mk3sg{position:absolute;left:50%;top:22%;transform:translateX(-50%) rotate(-3deg);display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:8px;
+  background:linear-gradient(#D9A066,#B97A3E);border:2px solid #6B3E18;box-shadow:0 3px 0 #6B3E18,0 6px 10px rgba(0,0,0,.25);color:#fff;font:900 13px var(--f-ui);white-space:nowrap}
+.mk3sg::after{content:"";position:absolute;left:50%;top:100%;width:5px;height:26px;margin-left:-2.5px;background:#8A5427;border:1px solid #6B3E18;z-index:-1}
+.mk3sg b,.mk3sg i{font-style:normal;font-size:15px;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif}
+.mk3sg em{font-style:normal;text-shadow:0 1px 0 #6B3E18}
+.mk3nx{position:absolute;left:50%;top:46%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#1F9D55;color:#fff;font:900 24px/32px var(--f-ui);text-align:center;border:2px solid #fff;box-shadow:0 3px 0 #157A40,0 0 0 4px rgba(31,157,85,.25);animation:gpulse 1.2s ease-in-out infinite;pointer-events:none}
+.mk3ok{position:absolute;right:10px;top:10px;font-size:16px;animation:mkbob 1.6s ease-in-out infinite;pointer-events:none}
+.mk3 .mk2b.sel{background:radial-gradient(ellipse 58% 18% at 50% 90%,rgba(255,201,40,.6),transparent 70%)}
+.mk3 .mk2door .mat{width:104px}
+.mk3 .mk2door .mat img{display:block;width:100%;height:auto;aspect-ratio:440/380;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.mk3 .mk2b .lvb{top:8px;left:10px}
 .mk2oc .e{display:flex;align-items:flex-end;justify-content:center;gap:2px;font-size:22px;height:40px}
 .mk2oc .pf .psn{display:block;width:20px;height:38px}
 .mk2oc .pf{font-style:normal}
@@ -4154,6 +4242,91 @@ function mk2Person(n,sp){
 function mk2Look(u){if(typeof u==="number")return u;let h=7;String(u).split("").forEach(c=>h=(h*31+c.charCodeAt(0))&0x7fffff);return h}
 function mk2Sp(u){const t=Math.min(4,mk2Tier());if(!t)return 0;const x=mk2Look(u)%9;return x<t?x+1:0}
 
+// v64: market scene drawings (facade, locked plot, door, plant pot, coin pile). Same ink outline as the stalls.
+function mk2Front(tier){
+  const O="#3A220E",W=`stroke="${O}" stroke-width="2.4" stroke-linejoin="round"`,W2=`stroke="${O}" stroke-width="1.8" stroke-linejoin="round"`;
+  let s=`<svg class="mk2fr" viewBox="0 0 360 112" aria-hidden="true">`;
+  s+=`<rect x="0" y="0" width="360" height="112" fill="#FFEBC7"/>`;
+  for(let r=0;r<7;r++)for(let x=(r%2)*14-14;x<360;x+=28)s+=`<rect x="${x+2}" y="${14+r*11}" width="24" height="8" rx="2" fill="#F3D3A0" opacity=".55"/>`;
+  s+=`<rect x="0" y="0" width="360" height="9" fill="#1F9D55"/><rect x="0" y="9" width="360" height="3" fill="#000" opacity=".15"/>`;
+  // windows with flower boxes
+  const win=x=>{let w=`<rect x="${x}" y="30" width="64" height="40" rx="5" fill="#BFE9FB" ${W}/><path d="M${x+32} 30v40M${x} 50h64" stroke="${O}" stroke-width="2"/><path d="M${x+6} 34h14l-14 22z" fill="#fff" opacity=".75"/><path d="M${x+38} 34h6l-6 11z" fill="#fff" opacity=".6"/>`;
+    w+=`<rect x="${x-4}" y="68" width="72" height="9" rx="3" fill="#C9773A" ${W2}/>`;
+    const fl=["#FF5C7A","#FFC928","#FF8FB1","#A271E0","#FF5C7A"];for(let k=0;k<5;k++)w+=`<circle cx="${x+4+k*14}" cy="66" r="5.5" fill="#5DB82F" ${W2}/><circle cx="${x+4+k*14}" cy="63" r="3.6" fill="${fl[k]}" ${W2}/>`;return w};
+  s+=win(18)+win(278);
+  // wall lamps
+  [[100,1],[260,-1]].forEach(([x,d])=>{s+=`<path d="M${x} 38h${8*d}v6" fill="none" stroke="${O}" stroke-width="2.2"/><circle cx="${x+8*d}" cy="48" r="9" fill="#FFE45C" opacity=".35" class="mk2glow"/><path d="M${x+8*d-5} 44h10l-2 7h-6z" fill="#FFE45C" ${W2}/>`});
+  // sign board (3D box) with cart + stars
+  s+=`<path d="M118 32l8-6h124l-8 6z" fill="#FFE47A" ${W}/><path d="M242 32l8-6v34l-8 6z" fill="#C98A00" ${W}/><rect x="118" y="32" width="124" height="34" rx="3" fill="#FFC928" ${W}/><path d="M124 36h112" stroke="#fff" stroke-width="2.2" opacity=".7" stroke-linecap="round"/>`;
+  s+=`<text x="180" y="57" font-size="22" text-anchor="middle" class="be">🛒</text>`;
+  const n=Math.min(4,tier+1);
+  [[136,44],[150,56],[210,56],[224,44]].forEach(([x,y],k)=>{s+=`<path d="M${x} ${y-6}l1.9 4 4.3.5-3.2 3 .9 4.3-3.9-2.2-3.9 2.2.9-4.3-3.2-3 4.3-.5z" fill="${k<n?"#fff":"#E0A400"}" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`});
+  s+=`<text class="bsp" x="108" y="34" font-size="11" fill="#FFC928" stroke="${O}" stroke-width=".8">✦</text><text class="bsp" style="animation-delay:.7s" x="246" y="72" font-size="10" fill="#FFC928" stroke="${O}" stroke-width=".8">✦</text>`;
+  // bunting
+  s+=`<path d="M0 12Q90 26 180 12Q270 26 360 12" fill="none" stroke="${O}" stroke-width="1.4"/>`;
+  const fc=["#E53935","#FFC928","#1F9D55","#2F8FD8"];
+  for(let k=0;k<14;k++){const x=13+k*25.7,u=(x%180)/180,y=12+28*u*(1-u);s+=`<path d="M${x-7} ${y}L${x+7} ${y}L${x} ${y+11}z" fill="${fc[k%4]}" ${W2}/>`}
+  // scalloped awning
+  const N=12,w=360/N;
+  s+=`<rect x="0" y="82" width="360" height="12" fill="#1F9D55"/>`;
+  for(let k=0;k<N;k++){const c=k%2?"#FFFFFF":"#1F9D55";s+=`<rect x="${k*w}" y="82" width="${w}" height="12" fill="${c}"/><path d="M${k*w} 94a${w/2} ${w/2*.55} 0 0 0 ${w} 0z" fill="${c}" ${W2}/>`}
+  s+=`<path d="M0 82h360" ${W}/><rect x="0" y="82" width="360" height="4" fill="#fff" opacity=".35"/><rect x="0" y="90" width="360" height="4" fill="#000" opacity=".1"/>`;
+  return s+`</svg>`;
+}
+// a locked corner: fenced building plot with a sign showing the lock and the star price of its first piece
+function mk2Plot(si){
+  const O="#3A220E",W=`stroke="${O}" stroke-width="3" stroke-linejoin="round"`,W2=`stroke="${O}" stroke-width="2" stroke-linejoin="round"`;
+  const P=(pts,f,x="")=>`<path d="M${pts.map(p=>p.join(" ")).join("L")}z" fill="${f}" ${x}/>`;
+  let s=`<svg class="booth3d mk2plot" viewBox="0 0 220 190" aria-hidden="true">`;
+  s+=P([[184,158],[216,134],[216,148],[184,172]],"#8A5427",W)+P([[2,158],[34,134],[216,134],[184,158]],"#8FD957",W)+P([[2,158],[184,158],[184,172],[2,172]],"#B97B3E",W);
+  s+=`<path d="M2 158h182l32-24" fill="none" stroke="#5DB82F" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+  // dug soil patch
+  s+=`<ellipse cx="110" cy="146" rx="72" ry="10" fill="#C48A52" ${W2}/><path d="M60 146q8-4 16 0M120 149q8-4 16 0M150 143q6-3 12 0" fill="none" stroke="${O}" stroke-width="1.6" opacity=".45"/>`;
+  // back fence in perspective
+  for(let k=0;k<8;k++){const x=40+k*22;s+=`<path d="M${x} 136v-34l6-6 6 6v34z" fill="${k%2?"#F6D39A":"#EBC07F"}" ${W2}/>`}
+  s+=`<path d="M38 112h178M38 126h178" stroke="${O}" stroke-width="2.4"/>`;
+  // crates + bricks
+  s+=`<rect x="22" y="128" width="30" height="24" fill="#E3A35A" ${W2}/><path d="M22 140h30M37 128v24" stroke="${O}" stroke-width="1.6" opacity=".5"/>`;
+  s+=`<rect x="160" y="136" width="20" height="9" rx="1" fill="#D3603B" ${W2}/><rect x="170" y="127" width="20" height="9" rx="1" fill="#D3603B" ${W2}/><rect x="180" y="136" width="20" height="9" rx="1" fill="#D3603B" ${W2}/>`;
+  // traffic cone
+  s+=`<path d="M146 160l8-30h6l8 30z" fill="#FF7A1A" ${W2}/><path d="M150 146h14M148 153h18" stroke="#fff" stroke-width="3.2"/><rect x="140" y="158" width="34" height="6" rx="2" fill="#FF7A1A" ${W2}/>`;
+  // striped barrier
+  s+=`<path d="M60 138v22M100 138v22" stroke="${O}" stroke-width="3"/><rect x="50" y="122" width="62" height="16" rx="3" fill="#fff" ${W2}/>`;
+  for(let x=54;x<108;x+=14)s+=`<path d="M${x} 136l8-12h6l-8 12z" fill="#FF7A1A"/>`;
+  s+=`<rect x="50" y="122" width="62" height="16" rx="3" fill="none" ${W2}/>`;
+  // signpost with lock + price
+  s+=`<path d="M128 150v-64" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M128 150v-64" stroke="#A66A2E" stroke-width="2.4" stroke-linecap="round"/>`;
+  s+=`<rect x="84" y="48" width="88" height="44" rx="8" fill="#FFF4C7" ${W}/><rect x="84" y="48" width="88" height="10" rx="4" fill="${MKT_B[MKT[si].id][1][0]}" ${W2}/>`;
+  s+=`<text x="106" y="85" font-size="20" text-anchor="middle" class="be">🔒</text><text x="128" y="46" font-size="16" text-anchor="middle" class="be">${MKT[si].e}</text>`;
+  s+=`<text x="146" y="84" font-size="16" font-weight="900" text-anchor="middle" fill="#7A4B00" font-family="sans-serif">⭐${mktCost(si,0)}</text>`;
+  return s+`</svg>`;
+}
+function mk3Stall(si,k,lock,pop,nxt){
+  const id=MKT[si].id;
+  if(lock)return `<img class="mk3i" src="mk-plot.webp" alt="" draggable="false"><span class="mk3sg"><b>🔒</b><i>${MKT[si].e}</i><em>⭐${mktCost(si,0)}</em></span>`;
+  return `<img class="mk3i${pop?" pop":""}" src="mk-${id}-${Math.max(0,Math.min(5,k))}.webp" alt="" draggable="false">${nxt&&k<5?`<span class="mk3nx">+</span>`:""}${k>=5?'<span class="mk3ok">✨</span>':""}`;
+}
+(function(){try{const L=[];["bake","cold","prod","show","door","till"].forEach(id=>{for(let k=0;k<6;k++)L.push("mk-"+id+"-"+k+".webp")});L.push("mk-plot.webp","mk-front.webp","mk-door.webp");
+  let i=0;const next=()=>{if(i>=L.length)return;const im=new Image();im.onload=im.onerror=next;im.src=L[i++]};setTimeout(next,4000)}catch(e){}})();
+function mk2Door(){
+  const O="#3A220E",W2=`stroke="${O}" stroke-width="2" stroke-linejoin="round"`;
+  return `<svg class="mk2dr" viewBox="0 0 110 74" aria-hidden="true"><path d="M2 74l12-16h82l12 16z" fill="#E53935" ${W2}/><path d="M20 68h70M14 74l8-10M96 74l-8-10" stroke="#fff" stroke-width="2.4" opacity=".55"/>`+
+    `<rect x="14" y="2" width="82" height="58" rx="5" fill="#9AA7AE" ${W2}/><rect x="14" y="2" width="82" height="12" rx="4" fill="#1F9D55" ${W2}/><text x="55" y="12.5" font-size="9" text-anchor="middle" class="be">🛒</text>`+
+    `<rect x="20" y="16" width="70" height="44" fill="#2B4A5A" ${W2}/><g class="dl"><rect x="20" y="16" width="35" height="44" fill="#BFE9FB" ${W2}/><path d="M24 20h8l-8 16z" fill="#fff" opacity=".8"/><rect x="48" y="34" width="3" height="10" rx="1.5" fill="${O}"/></g>`+
+    `<g class="dr"><rect x="55" y="16" width="35" height="44" fill="#BFE9FB" ${W2}/><path d="M59 20h8l-8 16z" fill="#fff" opacity=".8"/><rect x="59" y="34" width="3" height="10" rx="1.5" fill="${O}"/></g></svg>`;
+}
+function mk2Pot(k){
+  const O="#3A220E",W2=`stroke="${O}" stroke-width="2" stroke-linejoin="round"`,c=k?"#2F8FD8":"#F08A3C";
+  return `<svg viewBox="0 0 36 56" aria-hidden="true"><path d="M18 34q-14-6-12-22 10 4 12 18 2-20 12-26 4 18-10 30z" fill="#5DB82F" ${W2}/><path d="M18 34q-2-10 6-20" fill="none" stroke="${O}" stroke-width="1.6"/><path d="M6 34h24l-3 20H9z" fill="${c}" ${W2}/><rect x="4" y="31" width="28" height="7" rx="2" fill="${c}" ${W2}/><path d="M9 34h8" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/></svg>`;
+}
+// coin pile that grows with the cash waiting to be collected (f = 0..1 of the 8 h cap)
+function mk2Pile(f){
+  const O="#3A220E",n=2+Math.round(Math.max(0,Math.min(1,f))*5);let s=`<svg viewBox="0 0 64 56" aria-hidden="true"><ellipse cx="32" cy="52" rx="26" ry="4" fill="#000" opacity=".15"/>`;
+  const pos=[[24,46],[40,47],[32,40],[24,34],[40,35],[32,28],[32,22]];
+  for(let i=0;i<n;i++){const [x,y]=pos[i];s+=`<ellipse cx="${x}" cy="${y+3}" rx="12" ry="5" fill="#C98A00" stroke="${O}" stroke-width="1.8"/><ellipse cx="${x}" cy="${y}" rx="12" ry="5" fill="#FFC928" stroke="${O}" stroke-width="1.8"/><ellipse cx="${x}" cy="${y}" rx="6" ry="2.4" fill="none" stroke="#C98A00" stroke-width="1.4"/>`}
+  return s+`<text class="bsp" x="52" y="16" font-size="10" fill="#FFC928" stroke="${O}" stroke-width=".8">✦</text></svg>`;
+}
+
 function mk2AddPts(n){
   const t0=mk2Tier();store.set("mkPts",mk2Pts()+n);const t1=mk2Tier();
   if(t1>t0){const got=store.get("mkTier",0);if(t1>got){store.set("mkTier",t1);const tc=gC(150),tl=gBank(1);addCoins(tc);
@@ -4169,17 +4342,17 @@ function mk2Open(popAt){
   let h=`<div class="maphead"><h2>${T("Marketim")}</h2><button class="iconbtn" id="mktClose" aria-label="${T("Kapat")}">✕</button></div>
     <p class="wallet"><span>⭐ <b>${free}</b></span><span>🪙 <b class="walletC">${coins()}</b></span></p>
     <div class="mtabs"><button data-t="mkt" class="on">🏪 ${T("Market")}</button><button data-t="alb">📒 ${T("Ürün albümü")}${albumReady()?" ❗":""}</button></div><div class="mapscroll">`;
-  h+=`<div class="mk2pts"><span>😊 ${tier+1}</span><span class="gbar"><i style="width:${pts%100}%"></i></span><span>${pts%100}/100</span></div>`;
-  h+=`<div class="mk2" id="mk2"><div class="mk2wall"><span class="win" style="left:14%"></span><span class="win" style="right:14%"></span><div class="awning"></div></div><div class="mk2grid">`;
+  h+=`<div class="mk2pts"><span class="lvl">😊<b>${tier+1}</b></span><span class="gbar"><i style="width:${pts%100}%"></i></span><span>${pts%100}/100</span></div>`;
+  h+=`<div class="mk2 mk3" id="mk2"><div class="mk2wall"><img class="mk3fr" src="mk-front.webp" alt="" draggable="false"></div><div class="mk2grid">`;
   MK2_POS.forEach(id=>{const si=mk2Si(id),k=m[id]||0,lock=!(!nx||si<=nx[0]),lv=mk2Lv(si);
-    h+=`<button class="mk2b${lock?" lock":""}${MK2SEL===si?" sel":""}${lv>1?" lv"+lv:""}" data-si="${si}" aria-label="${MKT[si].n}">${mktBooth(si,k,popAt&&popAt[0]===si?popAt[1]:-1,nx&&si===nx[0]?k:-1)}${lock?'<span class="lk">🔒</span>':""}${lv>1?`<span class="lvb">${"★".repeat(lv)}</span>`:""}${id==="till"&&cash>=1?`<span class="mk2cash" id="mk2cashB">🪙 <b>${cash}</b></span>`:""}</button>`});
+    h+=`<button class="mk2b${lock?" lock":""}${MK2SEL===si?" sel":""}${lv>1?" lv"+lv:""}" data-si="${si}" aria-label="${MKT[si].n}">${mk3Stall(si,k,lock,popAt&&popAt[0]===si,nx&&si===nx[0])}${lv>1?`<span class="lvb">${"★".repeat(lv)}</span>`:""}${id==="till"&&cash>=1?`<span class="mk2cash" id="mk2cashB">🪙 <b>${cash}</b></span>`:""}</button>`});
   h+=`</div><div class="mk2door">`;
   const oh=i=>{const o=ords[i];if(!o)return `<span style="width:34px"></span>`;const p=mk2Prog(o),r=p>=o.n;
     return `<button class="mk2o${r?" ready":""}${MK2OSEL===i?" sel":""}" data-o="${i}"><span class="bub">${r?"✅":`<b>${CATS[o.c][1]}</b> ${p}/${o.n}`}</span>${mk2Person(mk2Look(o.u),mk2Sp(o.u))}</button>`};
-  h+=oh(0)+oh(1)+`<span class="mat"></span>`+oh(2)+`</div></div>`;
+  h+=`<span class="mk2pl l">${mk2Pot(0)}</span>`+oh(0)+oh(1)+`<span class="mat"><img src="mk-door.webp" alt="" draggable="false"></span>`+oh(2)+`<span class="mk2pl r">${mk2Pot(1)}</span></div></div>`;
   // cash panel
   if(rate>0){const prem=SHOP&&SHOP.premium&&SHOP.premium();
-    h+=`<div class="mk2p" id="mk2cashP"><h3>💰 ${T("Hasılat")}<small>+${Math.round(rate)} 🪙 / 1h · ${MK2_CAPH}h</small></h3><div class="row"><span class="big">🪙 <span id="mk2cashN">${cash}</span><small>${T("Sen yokken de kazanır.")}</small></span>
+    h+=`<div class="mk2p" id="mk2cashP"><h3>💰 ${T("Hasılat")}<small>+${Math.round(rate)} 🪙 / 1h · ${MK2_CAPH}h</small></h3><div class="row"><span class="mk2pile">${mk2Pile(rate>0?cash/(rate*MK2_CAPH):0)}</span><span class="big"><span id="mk2cashN">${cash}</span> 🪙<span class="mk2cap"><i style="width:${Math.min(100,rate>0?cash/(rate*MK2_CAPH)*100:0)}%"></i></span><small>${T("Sen yokken de kazanır.")}</small></span>
       <button class="btn" id="mk2col" style="width:auto" ${cash<1?"disabled":""}>${T("Topla")}</button>${SHOP?`<button class="btn ad" id="mk2col2" style="width:auto" ${cash<1?"disabled":""}>${prem?"":"🎬 "}×2</button>`:""}</div></div>`}
   // orders panel
   if(ords.length){h+=`<div class="mk2p" id="mk2ordP"><h3>📋 ${T("Siparişler")}</h3><div class="mk2ol">`;
@@ -4191,7 +4364,7 @@ function mk2Open(popAt){
     h+=`</div>`}
   // selected stall
   {const si=MK2SEL,sec=MKT[si],k=m[sec.id]||0,lock=!(!nx||si<=nx[0]),lv=mk2Lv(si);
-    h+=`<div class="mk2p"><h3>${sec.e} ${sec.n}<small>${k}/5${lv>1?" · "+"★".repeat(lv):""}</small></h3><div class="mitems">${sec.it.map((x,j)=>`<span class="${j<k?"":"off"}${popAt&&popAt[0]===si&&popAt[1]===j?" pop":""}">${x[0]}<em>${x[1]}</em></span>`).join("")}</div>`;
+    const aw=MKT_B[sec.id][1];h+=`<div class="mk2p mk2st" style="--a1:${aw[0]};--a2:${aw[1]}"><h3>${sec.e} ${sec.n}<small>${k}/5${lv>1?" · "+"★".repeat(lv):""}</small></h3><div class="mitems">${sec.it.map((x,j)=>`<span class="${j<k?"":"off"}${popAt&&popAt[0]===si&&popAt[1]===j?" pop":""}">${x[0]}<em>${x[1]}</em></span>`).join("")}</div>`;
     if(nx&&si===nx[0]){const cost=mktCost(si,k);h+=`<button class="btn" id="mktBuild" ${free<cost?"disabled":""}>⭐ ${cost} · ${T("Kur: {x}",{x:sec.it[k][1]})}${free<cost?`<small>${T("Yıldız topla: reyonları 3 yıldızla bitir.")}</small>`:""}</button>`}
     else if(lock)h+=`<p class="bank">🔒 ${T("Önceki köşe bitince açılır")}</p>`;
     else if(k>=5&&lv<3){const uc=mk2UpCost(si,lv);h+=`<button class="btn" id="mk2up" ${coins()<uc?"disabled":""}>${T("Yükselt")} ${"★".repeat(lv+1)} · 🪙 ${uc}</button>`}
