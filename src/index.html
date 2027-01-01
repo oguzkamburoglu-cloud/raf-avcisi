@@ -1816,7 +1816,7 @@ html.android #board .shelf .back{filter:grayscale(.3) brightness(.8)}
     <span class="fill" id="rushFill"></span>
     <span class="bemo" id="bemo" aria-hidden="true">🛒</span><i class="wsb" id="wsb" hidden></i>
     <div class="t"><b><span id="lvlPre">Reyon </span><span id="lvl">1</span><span id="lvlName"></span></b><small id="lvlSub">Listeyi tamamla</small></div>
-    <button class="rushm" id="rushM" aria-label="Kapış Kapış çantası"><span>🛍️</span></button>
+    <button class="rushm" id="rushM" aria-label="Kapış Kapış çantası"><span>🧺</span></button>
     <div class="timer" id="tag"><span class="tstars" id="tstars"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2h6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span id="time">0:00</span></div>
   </div>
   <div class="list pad" id="listItems" aria-label="Alışveriş listesi"></div>
@@ -1883,7 +1883,7 @@ html.android #board .shelf .back{filter:grayscale(.3) brightness(.8)}
   <div class="howstep"><span class="he">👆🍅</span><span>Bir ürüne dokun, sonra boş yeri olan rafa dokun.</span></div>
   <div class="howstep"><span class="he">🍅🍅🍅</span><span>Aynı 3 ürün yan yana gelince raf temizlenir.</span></div>
   <div class="howstep"><span class="he">✅⏱️</span><span>Listedeki tüm ürünleri süre bitmeden topla.</span></div>
-  <div class="howstep"><span class="he">🛒🏷️📦🛍️</span><span>Sepet, indirim, koli ve Kapış Kapış seni bekliyor!</span></div>
+  <div class="howstep"><span class="he">🛒🏷️📦🧺</span><span>Sepet, indirim, koli ve Kapış Kapış seni bekliyor!</span></div>
   <button class="btn" id="howOk">Anladım</button></div></div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
 <div class="ov sky" id="ovMap" hidden><div class="card mapcard"><div class="maphead"><h2>Reyon haritası</h2><button class="iconbtn" id="mapClose" aria-label="Kapat">✕</button></div><div class="mapscroll" id="mapScroll"><div class="path" id="path"></div></div></div></div>
@@ -2129,7 +2129,7 @@ const MISSIONS=[
   {id:"daily",n:1,e:"📅",d:()=>T("Günün listesini bitir")},
   {id:"nohelp",n:1,e:"💪",d:()=>T("Yardım kullanmadan bir reyon bitir")},
   {id:"boxes",n:3,e:"📦",d:n=>T("{n} koli aç",{n})},
-  {id:"rush",n:2,e:"🛍️",d:n=>T("Kapış Kapış'ı {n} kez başlat",{n})}
+  {id:"rush",n:2,e:"🧺",d:n=>T("Kapış Kapış'ı {n} kez başlat",{n})}
 ];
 const REWARDS=[["undo","↩️",T("Geri al")],["hint","🧲",T("Mıknatıs")],["shuf","🪄",T("Sihirli değnek")]];
 function missionsToday(){
@@ -2559,7 +2559,7 @@ function afterClear(si,t){
   const pts=(onList?150:100)*S.combo*(S.mult||1)*(S.rushT>0?2:1)*(finOn()?2:1)*(S.kind==="bonus"?3:1);S.score+=pts;S.clears++;stat("points",pts);
   if(onList){onList.done=true;S.justDone=t;const be=$("bemo");if(be&&be.animate)be.animate([{transform:"none"},{transform:"translateY(-10px) rotate(-12deg) scale(1.2)"},{transform:"translateY(0) rotate(8deg)"},{transform:"none"}],{duration:600,easing:"ease-out"})}
   clearFx(si,t,pts,onList);
-  if(!S.tut&&!(S.rushT>0)){S.rush=Math.min(100,(S.rush||0)+(onList?34:25)+(S.combo-1)*10);if(S.rush>=100)setTimeout(startRush,500);else if(!store.get("tip_rush3",false)){store.set("tip_rush3",true);setTimeout(()=>{if(!S.over&&!S.paused)coach(T("🛍️ Raf temizledikçe yukarıdaki çanta dolar. Dolunca Kapış Kapış başlar: 8 saniye saat durur, puanlar 2x!"),5200)},700)}}
+  if(!S.tut&&!(S.rushT>0)){S.rush=Math.min(100,(S.rush||0)+(onList?34:25)+(S.combo-1)*10);if(S.rush>=100)setTimeout(startRush,500);else if(!store.get("tip_rush3",false)){store.set("tip_rush3",true);setTimeout(()=>{if(!S.over&&!S.paused)coach(T("🛍️ Raf temizledikçe yukarıdaki çanta dolar. Dolunca Kapış Kapış başlar: 8 saniye saat durur, puanlar 2x!").replace("🛍️","🧺"),5200)},700)}}
   if(t===S.sale){track("sale");stat("sales");{const mvk=mvl(),tb=mvk?3:10;S.time+=tb;S.total+=tb;S.sale=-1;setTimeout(()=>flashCombo(mvk?"🏷️ "+MVI()+"+3":"🏷️ ⏱+10"),450)}renderTop();}
   if(S.exp&&t===S.exp.t){S.exp=null;S.score+=200;setTimeout(()=>flashCombo("⏳✨ +200"),650)}
   if(S.bp){const g=Math.min(BP_REF,S.total-S.time);if(g>0){S.time+=g;setTimeout(()=>{const r=$("tag").getBoundingClientRect();floatText(r.left+r.width/2,r.bottom+14,"🧺+"+g,true);renderTop()},380)}}
@@ -3266,7 +3266,7 @@ function render(){
 /* ---------- v58: power products (⚡ lightning, 💣 bomb), chains and the checkout party ---------- */
 // A fast streak puts a power on a product on the shelves: 2 clears inside the combo window give ⚡, 3 give 💣 (from Reyon 7).
 // Clearing that product's trio fires it. Every blast takes whole sets (every copy of a product), so no aisle can lock up.
-const PW_NB_MAX=2,PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🛍️"},PW_COST={z:80,b:120};
+const PW_NB_MAX=2,PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🧺"},PW_COST={z:80,b:120};
 function pwOn(k){if(!S||S.tut||S.fest||S.over)return false;const l=S.mode==="daily"?store.get("level",1):S.mode==="level"?S.level:0;return l>=(PW_LV[k]||999)}
 function pwOf(t){return (S&&S.pw||[]).find(p=>p.t===t)}
 function pwCount(){const c={};S.shelves.forEach(sh=>sh.layers.forEach(L=>L.forEach(x=>{if(x==null)return;const t=x<0?-x-1:x;c[t]=(c[t]||0)+1})));(S.basket||[]).forEach(t=>{c[t]=(c[t]||0)+1});if(S.floor)c[S.floor.t]=(c[S.floor.t]||0)+1;return c}
@@ -3441,7 +3441,7 @@ function pfxCart(bx,cy,hits){if(!fxOn())return;const c=pfxTop("pwcart",-90,cy,"�
 function pfxBag(br,hits,H){if(!fxOn())return;const X=br.left+br.width/2,cy=br.top+br.height*.46;
   pfx({ty:"dim",a:.32,life:1700,z:-10});
   hits.forEach((h,i)=>{const c=H[i%H.length];pfx({ty:"ring",add:1,x:h.x,y:h.y,r0:6,r1:42,w:6,c,life:420,delay:300+i*30});pfx({ty:"glow",add:1,x:h.x,y:h.y,s0:30,s1:100,c,life:700,fade:1,a:.8,delay:300+i*30})});
-  const b=pfxTop("pwbag",X,cy,"🛍️");
+  const b=pfxTop("pwbag",X,cy,"🧺");
   b.animate([{transform:`translate(-50%,-50%) translateY(${-cy-120}px) rotate(-14deg)`},{transform:"translate(-50%,-50%) translateY(10px) scale(1.1,.9)",offset:.75},{transform:"translate(-50%,-50%)"}],{duration:520,delay:300,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
   setTimeout(()=>{pfx({ty:"ring",add:1,x:X,y:cy+30,r0:20,r1:120,w:8,c:"#FFE08A",life:380});for(let i=0;i<6;i++)pfx({ty:"smoke",x:X+pfxR(-40,40),y:cy+38,vx:pfxR(-120,120),vy:pfxR(-40,0),drag:.9,s0:18,s1:50,a:.2,life:500})},690);
   const n=Math.min(14,hits.length);hits.slice(0,n).forEach((h,i)=>{const em=h.n?h.n.textContent.trim():"";if(!em)return;setTimeout(()=>{if(!S||S.over)return;const f=pfxTop("fly",h.x,h.y,em),dx=X-h.x,dy=cy-34-h.y,c=H[i%H.length];
@@ -3497,7 +3497,7 @@ function pwFire(p,si,from,depth){
   const icon=[...k].map(x=>PW_IC[x]).join("");
   if(pair){flashCombo(icon+"💥");pwFlash();buzz([30,30,30,30,60])}
   if(nd){ // disco: the ball comes down and spins, straight coloured lights reach every target at once
-    if(!pair)flashCombo(depth?"🛍️🔗":"🛍️");
+    if(!pair)flashCombo(depth?"🧺🔗":"🧺");
     const br=$("board").getBoundingClientRect(),bx=br.left+br.width/2,by=br.top+44;
     const H=["#ff4d6d","#ffc400","#3ddc84","#3fa7ff","#b04dff"];pfxBag(br,hits,H);
     setTimeout(()=>{if(!S||S.over)return;hits.forEach(h=>{if(h.n)h.n.classList.add("disc")});
@@ -3853,16 +3853,16 @@ function starterBtn(){return SHOP&&SHOP.price("starter")&&!store.get("starterBou
 function startRush(){
   if(S.over||S.rushT>0||(S.rush||0)<100)return;
   S.rush=0;S.rushT=8;stat("rush");track("rush");sfx.rush();buzz([30,40,30]);
-  flashCombo("🛍️ 🔥");confetti(26);
+  flashCombo("🧺 🔥");confetti(26);
   {const n=store.get("rushSeen",0);if(n<3){store.set("rushSeen",n+1);coach(T("Kapış Kapış! Çanta doldu: 8 saniye saat durur, her raf 2x puan. Hızlı ol!"),4200)}}
   renderTop();
 }
 function endRush(){
   S.rushT=0;
   const ra=[...JK.filter(jkOn),"time"],k=ra[Math.floor(Math.random()*ra.length)];
-  if(k==="time"){const mvk=mvl(),tb=mvk?3:10;S.time+=tb;S.total+=tb;flashCombo(mvk?"🛍️ "+MVI()+"+3":"🛍️ ⏱+10")}
-  else{S[k]++;flashCombo("🛍️ +1 "+BOOST[k][0])}
-  sfx.bag();const r=$("rushM").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"🛍️",10);
+  if(k==="time"){const mvk=mvl(),tb=mvk?3:10;S.time+=tb;S.total+=tb;flashCombo(mvk?"🧺 "+MVI()+"+3":"🧺 ⏱+10")}
+  else{S[k]++;flashCombo("🧺 +1 "+BOOST[k][0])}
+  sfx.bag();const r=$("rushM").getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"🧺",10);
   render();
 }
 /* ---------- v11: pinned jokers ---------- */
@@ -3954,7 +3954,7 @@ setInterval(()=>{
     if(!stuck){listHop._n=(listHop._n||0)+1;if(listHop._n%3===0)listHop()}return}
   tipShow(false);
 },1000);
-$("rushM").onclick=()=>{if(S&&!S.over)coach(T("🛍️ Raf temizledikçe yukarıdaki çanta dolar. Dolunca Kapış Kapış başlar: 8 saniye saat durur, puanlar 2x!"),4200)};
+$("rushM").onclick=()=>{if(S&&!S.over)coach(T("🛍️ Raf temizledikçe yukarıdaki çanta dolar. Dolunca Kapış Kapış başlar: 8 saniye saat durur, puanlar 2x!").replace("🛍️","🧺"),4200)};
 
 /* ---------- wiring ---------- */
 $("basket").onclick=tapBasket;$("lvl").onclick=()=>{const t=aisleInfo();if(t&&S.mode&&!S.over)coach(t,5200)};$("bUndo").onclick=doUndo;$("bHint").onclick=doMagnet;$("bShuffle").onclick=doWand;$("bFreeze").onclick=doFreeze;$("bShelf").onclick=doShelf;$("bLook").onclick=doLook;$("bCut").onclick=doCut;$("bPlus").onclick=growBasket;
