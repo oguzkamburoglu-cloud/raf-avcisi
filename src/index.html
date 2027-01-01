@@ -3374,7 +3374,7 @@ function render(){
   {const bk=bank(),cnt=k=>(S[k]||0)+(bk[k]||0)||(SHOP?"+":0);
   $("nUndo").textContent=cnt("undo");$("bUndo").hidden=true;$("nHint").textContent=cnt("hint");$("nShuffle").textContent=cnt("shuf");
   $("bUndo").disabled=!S.hist.length||!cnt("undo")||jkCapped("undo");$("bHint").disabled=!cnt("hint")||jkCapped("hint");$("bShuffle").disabled=!cnt("shuf")||jkCapped("shuf");
-  $("nFreeze").textContent=cnt("frz");$("nShelf").textContent=cnt("shelf");$("bFreeze").hidden=!jkOn("frz")||!jkCtx("frz");$("bShelf").hidden=!jkOn("shelf")||!jkCtx("shelf");
+  $("nFreeze").textContent=cnt("frz");$("nShelf").textContent=cnt("shelf");$("bFreeze").hidden=!jkOn("frz");$("bShelf").hidden=!jkOn("shelf"); // v69c: always on the bar once unlocked (only 4 jokers left)
   $("bFreeze").disabled=!cnt("frz")||S.frzT>0||jkCapped("frz");$("bShelf").disabled=!cnt("shelf")||!shelfRoom()||jkCapped("shelf");
   $("nLook").textContent=cnt("look");$("nCut").textContent=cnt("cut");$("bLook").hidden=true;$("bCut").hidden=true;
   $("bLook").disabled=!cnt("look")||jkCapped("look");$("bCut").disabled=!cnt("cut")||!cutNeeded()||jkCapped("cut");
