@@ -2560,7 +2560,7 @@ function startTimer(){if(!S.wob){wobInit();if(Object.keys(S.wob).length)render()
 const LOCKED=Object.freeze([-999,-999,-999]); // a shuttered shelf looks full of boxes to the game logic
 function front(si){const s=S.shelves[si];return s.lock>0?LOCKED:s.layers[0]}
 function buzz(p){if(store.get("vib",true)===false)return;try{if(window.RAF_NATIVE)RAF_NATIVE.haptic(p);else if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
-const SAVE_KEYS=["level","mode","shelves","list","time","total","score","startScore","undo","hint","shuf","clears","moves","mult","fromList","basket","sale","used","rush","kind","gold","bcap","frz","shelf","xsh","look","cut","lit","belt","beltN","exp","relax","color","big","bp","bpMin","mods","pw","thi"];
+const SAVE_KEYS=["level","mode","shelves","list","time","total","score","startScore","undo","hint","shuf","clears","moves","mult","fromList","basket","sale","used","rush","kind","gold","bcap","frz","shelf","xsh","look","cut","lit","belt","beltN","exp","relax","color","big","bp","bpMin","mods","pw","thi","jkU","pwN"];
 function saveGame(){
   if(!S||S.over||!S.shelves||!S.mode)return;
   const o={day:dayKey()};S.thi=THEMES.indexOf(S.theme);SAVE_KEYS.forEach(k=>o[k]=S[k]);if(S.floor){o.shelves=JSON.parse(JSON.stringify(S.shelves));floorPut(o.shelves,S.floor)}store.set("save",o);
@@ -2658,7 +2658,7 @@ function afterClear(si,t){
   {const pq=pwOf(t);if(pq){S.pw=S.pw.filter(z=>z!==pq);S.pwBusy=(S.pwBusy||0)+1;S.pwT=Date.now();const r=el.getBoundingClientRect(),o={x:r.left+r.width/2,y:r.top+r.height/2,si},so=S.shelves[si];
     setTimeout(()=>{const ci=S.shelves.indexOf(so);pwFire(pq,ci<0?si:ci,o,0)},380)}}
   S.combo++;
-  if(!S.tut){let pk=S.combo===5?"d":S.combo===4?"b":(S.combo===2||(S.combo>=6&&S.combo%2===0))?"z":null;if(pwRich()&&S.combo>=6)pk=S.combo%2?"b":"d";if(pk==="d"&&!pwOn("d"))pk="z";if(pk==="b"&&!pwOn("b"))pk="z";if(pk&&pwOn(pk))setTimeout(()=>pwSpawn(pk,t),430)}S.mxc=Math.max(S.mxc||0,S.combo);clearTimeout(comboTimer);comboTimer=setTimeout(()=>{S.combo=0;comboHide()},4000);
+  if(!S.tut){let pk=S.combo===7?"d":S.combo===5?"b":(S.combo===3||(S.combo>=9&&S.combo%3===0))?"z":null;if(pwRich()&&S.combo>=8)pk=S.combo%2?"b":"d";if(pk==="d"&&!pwOn("d"))pk="z";if(pk==="b"&&!pwOn("b"))pk="z";if(pk&&pwOn(pk)&&(S.pwN||0)<(pwRich()?PW_CAP[1]:PW_CAP[0]))setTimeout(()=>{if(pwSpawn(pk,t))S.pwN=(S.pwN||0)+1},430)}S.mxc=Math.max(S.mxc||0,S.combo);clearTimeout(comboTimer);comboTimer=setTimeout(()=>{S.combo=0;comboHide()},4000);
   if(S.combo>=3)award("combo3");
   if(S.combo===3)track("combo");
   track("clears");stat("clears");statMax("maxCombo",S.combo);{const pc=store.get("prodCount",{});if(!pc[t]&&!S.tut)setTimeout(()=>showToast(PRODUCTS[t][0],T("Albüme eklendi"),PRODUCTS[t][3]),400);pc[t]=(pc[t]||0)+1;store.set("prodCount",pc)}
@@ -3008,9 +3008,14 @@ function coins(){return store.get("coins",0)}
 function addCoins(n){store.set("coins",Math.max(0,coins()+n));document.querySelectorAll(".walletC").forEach(e=>e.textContent=coins())}
 function bank(){return store.get("bank",{undo:0,hint:0,shuf:0,frz:0,shelf:0,look:0,cut:0})}
 function addBank(n){const b=bank();JK.forEach(k=>b[k]=(b[k]||0)+n);store.set("bank",b)}
+// v68: each joker can be used only a few times in one aisle (Reyon 6+ and the daily list)
+const JK_CAP={undo:3,hint:1,shuf:1,look:2,frz:1,shelf:2,cut:2},JK_CAP_LV=6;
+function jkCapped(k){return !!(S&&S.mode&&!S.tut&&(S.mode==="daily"||(S.mode==="level"&&S.level>=JK_CAP_LV))&&((S.jkU||{})[k]||0)>=(JK_CAP[k]||99))}
+function jkUse(k){S.jkU=S.jkU||{};S.jkU[k]=(S.jkU[k]||0)+1;ev("joker_use",{k,n:S.jkU[k],level:S.level||0})}
 function needBooster(k){
-  if(S[k]>0)return true;
-  const b=bank();if(b[k]>0){b[k]--;store.set("bank",b);S[k]++;return true}
+  if(jkCapped(k)){sfx.bad();buzz(40);flashCombo(BOOST[k][0]+"🚫");return false}
+  if(S[k]>0){jkUse(k);return true}
+  const b=bank();if(b[k]>0){b[k]--;store.set("bank",b);S[k]++;jkUse(k);return true}
   ev("booster_empty",{booster:k,level:S.level});openShop(k);return false;
 }
 let shopWasPaused=false,shopBusy=false;
@@ -3362,18 +3367,18 @@ function render(){
   if(!S.over)saveGame();
   {const bk=bank(),cnt=k=>(S[k]||0)+(bk[k]||0)||(SHOP?"+":0);
   $("nUndo").textContent=cnt("undo");$("nHint").textContent=cnt("hint");$("nShuffle").textContent=cnt("shuf");
-  $("bUndo").disabled=!S.hist.length||!cnt("undo");$("bHint").disabled=!cnt("hint");$("bShuffle").disabled=!cnt("shuf");
+  $("bUndo").disabled=!S.hist.length||!cnt("undo")||jkCapped("undo");$("bHint").disabled=!cnt("hint")||jkCapped("hint");$("bShuffle").disabled=!cnt("shuf")||jkCapped("shuf");
   $("nFreeze").textContent=cnt("frz");$("nShelf").textContent=cnt("shelf");$("bFreeze").hidden=!jkOn("frz")||!jkCtx("frz");$("bShelf").hidden=!jkOn("shelf")||!jkCtx("shelf");
-  $("bFreeze").disabled=!cnt("frz")||S.frzT>0;$("bShelf").disabled=!cnt("shelf")||!shelfRoom();
+  $("bFreeze").disabled=!cnt("frz")||S.frzT>0||jkCapped("frz");$("bShelf").disabled=!cnt("shelf")||!shelfRoom()||jkCapped("shelf");
   $("nLook").textContent=cnt("look");$("nCut").textContent=cnt("cut");$("bLook").hidden=!jkOn("look");$("bCut").hidden=!jkOn("cut")||!jkCtx("cut");
-  $("bLook").disabled=!cnt("look");$("bCut").disabled=!cnt("cut")||!cutNeeded();
+  $("bLook").disabled=!cnt("look")||jkCapped("look");$("bCut").disabled=!cnt("cut")||!cutNeeded()||jkCapped("cut");
   document.querySelectorAll(".nav .navbtn .n").forEach(e=>e.classList.toggle("plus",e.textContent==="+"));jkLockShow();document.querySelector(".nav").classList.toggle("many",[...document.querySelectorAll(".nav .navbtn")].filter(x=>!x.hidden).length>=5);jkNewFx();}
   renderJokers();
 }
 /* ---------- v58: power products (⚡ lightning, 💣 bomb), chains and the checkout party ---------- */
 // A fast streak puts a power on a product on the shelves: 2 clears inside the combo window give ⚡, 3 give 💣 (from Reyon 7).
 // Clearing that product's trio fires it. Every blast takes whole sets (every copy of a product), so no aisle can lock up.
-const PW_NB_MAX=2,PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🧺"},PW_COST={z:80,b:120};
+const PW_NB_MAX=1,PW_CAP=[3,5],PW_LV={z:3,b:7,d:12},PW_IC={z:"💳",b:"🏷️",d:"🧺"},PW_COST={z:80,b:120};
 function pwOn(k){if(!S||S.tut||S.fest||S.over)return false;const l=S.mode==="daily"?store.get("level",1):S.mode==="level"?S.level:0;return l>=(PW_LV[k]||999)}
 function pwOf(t){return (S&&S.pw||[]).find(p=>p.t===t)}
 function pwCount(){const c={};S.shelves.forEach(sh=>sh.layers.forEach(L=>L.forEach(x=>{if(x==null)return;const t=x<0?-x-1:x;c[t]=(c[t]||0)+1})));(S.basket||[]).forEach(t=>{c[t]=(c[t]||0)+1});if(S.floor)c[S.floor.t]=(c[S.floor.t]||0)+1;return c}
@@ -3397,10 +3402,12 @@ function pwPts(t){
   S.shelves.forEach((sh,si)=>{const el=b.children[si];if(!el)return;
     sh.layers.forEach((L,li)=>L.forEach((x,k)=>{if(x!==t&&x!==-(t+1))return;
       let n=li===0?el.querySelectorAll(".slot")[k]:li===1&&el.querySelector(".back")?el.querySelector(".back").children[k]:el.querySelector(".layers");
-      if(!n)n=el;const r=n.getBoundingClientRect();o.push({x:r.left+r.width/2,y:r.top+r.height/2,si,n:li===0?n.querySelector(".item"):li===1?n:null})}))});
-  (S.basket||[]).forEach((x,i)=>{if(x===t){const r=bslotEl(i).getBoundingClientRect();o.push({x:r.left+r.width/2,y:r.top+r.height/2,si:-1,n:null})}});
+      if(!n)n=el;const r=n.getBoundingClientRect();o.push({x:r.left+r.width/2,y:r.top+r.height/2,si,li,k,x0:x,lk:sh.lock>0,n:li===0?n.querySelector(".item"):li===1?n:null})}))});
+  (S.basket||[]).forEach((x,i)=>{if(x===t){const r=bslotEl(i).getBoundingClientRect();o.push({x:r.left+r.width/2,y:r.top+r.height/2,si:-1,b:i,n:null})}});
   return o;
 }
+// v68: the 3 copies a blast takes: front rows first, then the basket, then hidden ones (all copies if 3 or fewer)
+function pwPick(t){const a=pwPts(t),pr=q=>q.si<0?1:q.li===0&&q.x0>=0&&!q.lk?0:2;return a.length<=3?a:a.slice().sort((p,q)=>pr(p)-pr(q)).slice(0,3)}
 function pwMost(not){ // the product with the most hidden copies (back rows, boxes, shutters); another power first
   const c=pwCount(),hid={};S.shelves.forEach(sh=>sh.layers.forEach((L,li)=>L.forEach(x=>{if(x==null)return;const t=x<0?-x-1:x;if(x<0||li>0||sh.lock>0)hid[t]=(hid[t]||0)+1})));
   const onl=t=>S.list.some(l=>l.t===t&&!l.done)?1:0;
@@ -3584,19 +3591,20 @@ function pwFire(p,si,from,depth){
   depth=depth||0;S.pwT=Date.now();S.blasts=(S.blasts||0)+1;
   const k=p.k,nz=(k.match(/z/g)||[]).length,nb=(k.match(/b/g)||[]).length,nd=(k.match(/d/g)||[]).length,pair=k.length>1;
   const types=[],add=t=>{if(t!=null&&t>=0&&!types.includes(t))types.push(t)};
-  if(nd===2)S.shelves.forEach(sh=>{if(!(sh.lock>0))sh.layers[0].forEach(x=>{if(types.length<6)add(x)})});
-  else if(nd)pwFam().slice(0,4).forEach(add);
+  if(nd===2)S.shelves.forEach(sh=>{if(!(sh.lock>0))sh.layers[0].forEach(x=>{if(types.length<3)add(x)})});
+  else if(nd)pwFam().slice(0,2).forEach(add);
   const rad=nb===2?2:1,nbs=[];
   if(nb){ // bomb: open the shelves around, then take the sets of what stands at their front
     for(let i=si-rad;i<=si+rad;i++)if(i!==si&&S.shelves[i])nbs.push(i);
     nbs.forEach(i=>{const sh=S.shelves[i];if(sh.lock>0&&!sh.wrap){delete sh.lock;delete sh.ice;const el=$("board").children[i];if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,"🔓",8)}}
       sh.layers[0].forEach((x,j)=>{if(x!=null&&x<0)sh.layers[0][j]=-x-1})});
-    let n=0;const cap=nb===2?3:2; // v62: softer bombs (was 5/4/3)nbs.forEach(i=>S.shelves[i].layers[0].forEach(x=>{if(x!=null&&x>=0&&!types.includes(x)&&n<cap){add(x);n++}}));
+    let n=0;const cap=nb===2?2:1; // v68: softer bombs (v62 3/2)
+    nbs.forEach(i=>S.shelves[i].layers[0].forEach(x=>{if(x!=null&&x>=0&&!types.includes(x)&&n<cap){add(x);n++}}));
   }
   for(let j=0;j<nz;j++)add(pwMost(types));
   if(!types.length)add(pwMost(types));
   if(!types.length){pwDone();render();setTimeout(checkEnd,200);return}
-  const hits=types.flatMap(t=>pwPts(t));pwUnwrap([si-1,si,si+1].concat(hits.map(h=>h.si)));
+  const hits=types.flatMap(t=>pwPick(t));pwUnwrap([si-1,si,si+1].concat(hits.map(h=>h.si)));
   award("pw_first");if(pair)award("pw_pair");if(depth>=2)award("pw_chain");
   ev("power_fired",{k,d:depth,n:types.length,level:S.level||0});
   const go=()=>pwApply(types,depth,k);
@@ -3618,7 +3626,7 @@ function pwFire(p,si,from,depth){
     pfxBoom(from.x,from.y,nb===2);setTimeout(()=>{try{sfx.ching()}catch(e){}},260);
     sfx.boom();buzz(90);pwShake(nb===2?9:6);
     nbs.forEach(i=>{if($("board").children[i])shake(i)});
-    const hs=types.flatMap(t=>pwPts(t));hs.forEach(h=>{if(h.n)h.n.classList.add("zapd","boom")});
+    const hs=types.flatMap(t=>pwPick(t));hs.forEach(h=>{if(h.n)h.n.classList.add("zapd","boom")});
     if(nz){let a=from;hs.forEach((h,i)=>setTimeout(()=>{pwBolt(a,h);a=h;sfx.zap(i)},i*50))}
     setTimeout(go,nz?Math.max(300,hs.length*50+80):280);
   }else{
@@ -3632,16 +3640,16 @@ function pwApply(types,depth,k){
   S.hist.push(snapshot());if(S.hist.length>20)S.hist.shift();
   const chain=[];let total=0;
   types.forEach(t=>{
-    const pts=pwPts(t);
-    S.shelves.forEach(sh=>sh.layers.forEach(L=>L.forEach((x,j)=>{if(x===t||x===-(t+1))L[j]=null})));
-    S.basket=S.basket.filter(x=>x!==t);
-    if(S.floor&&S.floor.t===t)floorKill();
-    const it=S.list.find(x=>x.t===t&&!x.done);if(it){it.done=true;S.justDone=t}
-    const sets=Math.max(1,Math.round(pts.length/3)),pn=120*sets*(S.mult||1)*(S.rushT>0?2:1)*(finOn()?2:1)*(S.kind==="bonus"?3:1)*(1+depth*.5)|0;
+    const all=pwPts(t),pts=pwPick(t),bi=[];
+    pts.forEach(q=>{if(q.si<0)bi.push(q.b);else S.shelves[q.si].layers[q.li][q.k]=null});
+    if(bi.length)S.basket=S.basket.filter((x,i)=>!bi.includes(i));
+    if(S.floor&&S.floor.t===t&&pts.length>=all.length)floorKill();
+    const gone=pts.length>=all.length,it=gone?S.list.find(x=>x.t===t&&!x.done):null;if(it){it.done=true;S.justDone=t}
+    const sets=1,pn=120*sets*(S.mult||1)*(S.rushT>0?2:1)*(finOn()?2:1)*(S.kind==="bonus"?3:1)*(1+depth*.5)|0;
     S.score+=pn;total+=pn;S.clears+=sets;for(let i=0;i<sets;i++){track("clears");stat("clears")}stat("points",pn);
-    if(t===S.sale){const tb=mvl()?3:10;S.time+=tb;S.total+=tb;S.sale=-1}
-    if(t===S.gold){S.gold=-1;const gk=pickJk();S[gk]++;setTimeout(()=>{flashCombo("⭐ +1 "+BOOST[gk][0]);renderJokers()},600)}
-    if(S.exp&&t===S.exp.t)S.exp=null;
+    if(gone&&t===S.sale){const tb=mvl()?3:10;S.time+=tb;S.total+=tb;S.sale=-1}
+    if(gone&&t===S.gold){S.gold=-1;const gk=pickJk();S[gk]++;setTimeout(()=>{flashCombo("⭐ +1 "+BOOST[gk][0]);renderJokers()},600)}
+    if(gone&&S.exp&&t===S.exp.t)S.exp=null;
     if(PRODUCTS[t][2]===evtCat()&&!S.tut)evtAdd();
     pts.slice(0,9).forEach((q,i)=>pfxPop(q,t,PRODUCTS[t][0],i,k&&k.includes("d")));
     if(it&&pts[0])flyTo(pts[0].x,pts[0].y,$("lvlSub"),PRODUCTS[t][0]);
@@ -3686,7 +3694,7 @@ function pwTray(){
 function festOk(){
   if(!S||S.over||S.fest||S.tut||S.pwBusy||S.floor||S.kind==="bonus"||!S.mode)return false;
   if(!(S.mode==="daily"||(S.mode==="level"&&S.level>=3)))return false;
-  const n=itemsLeft()+(S.basket||[]).length;if(!n||n>9)return false;
+  const n=itemsLeft()+(S.basket||[]).length;if(!n||n>6)return false;
   if(document.querySelector("#board .item.pop"))return false;
   return S.relax||(mvl()?S.time>=2:S.time>=6);
 }
@@ -5953,7 +5961,7 @@ function bigFxEl(el){const r=el&&el.getBoundingClientRect?el.getBoundingClientRe
   try{const evq=new URLSearchParams(location.search).get("etkinlik");
     if(evq==="lig"&&lgOn())setTimeout(openLg,2200);
     else if(evq==="zafer"&&window.RAF_V47&&store.get("level",1)>=6)setTimeout(()=>window.RAF_V47.openVr(),2200);}catch(e){}
-  window.RAF_V61={pwUnwrap,pwRich};window.RAF_V60={pfx,pfxBoom,pfxBolt,pfxDisco,pfxPop,pfxConfetti,PFX};window.RAF_V58={pwSpawn,pwFire,pwOn,festOk,fest,pwTray,pwFam};
+  window.RAF_V61={pwUnwrap,pwRich};window.RAF_V60={pfx,pfxBoom,pfxBolt,pfxDisco,pfxPop,pfxConfetti,PFX};window.RAF_V68={pwPick,jkCapped,JK_CAP,PW_CAP,pwCount,pwMost,pwApply,needBooster,newGame,render:()=>render(),S:()=>S};window.RAF_V58={pwSpawn,pwFire,pwOn,festOk,fest,pwTray,pwFam};
   window.RAF_V55={worldOf,tierOf,worldMods,levelSpec,buildKind,simPlay,isDark};
   window.RAF_V53={pkIntro,pkPickyList,pkHello,pkHome,mkPkTask,pkStageClose,tipShow,tipClear,hintMove,tip:()=>TIP,st:()=>S,newGame,setIdle:ms=>{S.lastAct=Date.now()-ms}};
   window.RAF_V48={lgState,lgList,lgRank,lgAdd,lgRefresh,openLg,lgWeek,lgCC,drStart,drMile,drState:()=>DR,drEnd,drTap,pkSay,setLg:g=>store.set("lg",g)};
